@@ -1,0 +1,11 @@
+{
+  "name": "ROOM 12",
+  "short_name": "ROOM 12",
+  "description": "ROOM 12 is an AI-generated fictional thriller in short vertical episodes. Demo build.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b0e",
+  "theme_color": "#0b0b0e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0b0e">
+  <meta name="description" content="ROOM 12 is an AI-generated fictional thriller in short vertical episodes. Demo build.">
+  <title>ROOM 12</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip_to_content"></a>
+  <div id="app">
+    <main id="main" tabindex="-1">
+      <section id="home" hidden>
+        <div class="hero">
+          <img id="heroImg" alt="" width="360" height="520" decoding="async">
+          <div class="hero-text">
+            <span class="badge" id="aiBadge"></span>
+            <h1 id="title"></h1>
+            <p id="tagline"></p>
+            <button class="cta" id="watchBtn" type="button" hidden></button>
+          </div>
+        </div>
+        <h2 class="sec" id="epsHeading" data-t="home_episodes_heading"></h2>
+        <p id="emptyMsg" hidden></p>
+        <ul id="episodes" class="eps" aria-labelledby="epsHeading"></ul>
+      </section>
+
+      <section id="player" hidden aria-label="Player" data-t-aria="player_region_aria">
+        <div class="stage" id="stage">
+          <video id="video" playsinline preload="metadata"></video>
+          <h1 class="sr-only" id="playerH1"></h1>
+          <div class="tap" id="tapArea" aria-hidden="true"></div>
+          <div class="top">
+            <button id="backBtn" class="icon" type="button" data-t-aria="player_back_aria">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <span id="epLabel" class="eplabel"></span>
+            <span class="badge small" id="playerBadge" data-t="ai_badge"></span>
+          </div>
+          <div id="captions" class="captions" aria-hidden="true"></div>
+          <button id="playBtn" class="playmark" type="button">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+          </button>
+          <div id="spinner" class="spinner" hidden aria-hidden="true"></div>
+          <div class="bottom" id="bottom">
+            <div class="barwrap">
+              <div id="bar" class="bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" data-t-aria="player_seek_aria"><div class="track"><div class="fill"></div></div><div class="thumb"></div></div>
+              <span id="timeText" class="time" aria-hidden="true">0:00 / 0:00</span>
+            </div>
+            <div class="row">
+              <button id="ccBtn" class="icon cc" type="button" aria-pressed="true" data-t-aria="player_captions_name"><span aria-hidden="true" data-t="player_cc_visible"></span></button>
+              <button id="muteBtn" class="icon" type="button" data-muted="false">
+                <svg class="i-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="grow"></span>
+              <button id="nextBtn" class="icon next" type="button" data-t-aria="player_next_aria"><span aria-hidden="true" data-t="player_next"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div id="vErr" class="verr" hidden role="group" aria-labelledby="vErrTitle" aria-describedby="vErrBody">
+            <h2 id="vErrTitle"></h2><p id="vErrBody"></p>
+            <button class="cta" id="vRetry" type="button"></button>
+            <button class="ghost" id="vBackList" type="button"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="endscreen" class="panel" hidden>
+        <span class="badge" data-t="ai_badge_series"></span>
+        <h1 id="endTitle"></h1><p id="endBody"></p>
+        <button class="cta" id="endAgain" type="button"></button>
+        <button class="ghost" id="endHome" type="button"></button>
+      </section>
+
+      <section id="catErr" class="panel" hidden role="group" aria-labelledby="catErrTitle" aria-describedby="catErrBody">
+        <span class="badge" data-t="ai_badge_series"></span>
+        <h1 id="catErrTitle"></h1><p id="catErrBody"></p>
+        <button class="cta" id="catRetry" type="button"></button>
+      </section>
+
+      <section id="legal" class="panel" hidden>
+        <p class="banner" data-t="legal_placeholder_banner"></p>
+        <h1 id="legalTitle"></h1><p id="legalBody"></p>
+        <h2 id="legalTodoTitle"></h2><p id="legalTodo"></p>
+        <button class="cta" id="legalBack" type="button" data-t="legal_back"></button>
+      </section>
+    </main>
+
+    <footer class="foot" id="foot">
+      <p data-t="ai_footer"></p>
+      <p data-t="age_note"></p>
+      <p data-t="demo_notice_footer"></p>
+      <nav aria-label="Legal links" data-t-aria="footer_links_aria">
+        <a href="#/terms" data-route="terms" data-t="home_footer_terms"></a>
+        <a href="#/privacy" data-route="privacy" data-t="home_footer_privacy"></a>
+        <button type="button" class="linkbtn" id="resetBtn" data-t="home_reset_demo"></button>
+      </nav>
+    </footer>
+  </div>
+
+  <div id="paywall" class="sheet-wrap" hidden>
+    <div class="sheet" id="pwSheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle" aria-describedby="pwDesc">
+      <h2 id="pwTitle" data-t="paywall_title"></h2>
+      <div id="pwDesc">
+        <p id="pwBody"></p>
+        <p class="demo"><span class="demo-pill" data-t="demo_badge"></span> <span data-t="paywall_demo_line"></span></p>
+        <p class="small" data-t="ai_badge_series"></p>
+      </div>
+      <button class="plan" id="planWeek" type="button"><strong data-t="paywall_week_title"></strong><span data-t="paywall_week_desc"></span></button>
+      <button class="plan alt" id="planCoins" type="button"><strong data-t="paywall_coins_title"></strong><span id="coinsDesc"></span></button>
+      <button class="later" id="laterBtn" type="button" data-t="paywall_close"></button>
+      <p class="small links"><a href="#/terms" data-route="terms" data-t="paywall_terms_link"></a> <a href="#/privacy" data-route="privacy" data-t="paywall_privacy_link"></a></p>
+    </div>
+  </div>
+
+  <div id="confirm" class="sheet-wrap" hidden>
+    <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">
+      <h2 id="cfTitle" data-t="home_reset_title"></h2>
+      <p id="cfText" data-t="home_reset_confirm"></p>
+      <button class="later" id="cfNo" type="button" data-t="home_reset_confirm_no"></button>
+      <button class="plan alt" id="cfYes" type="button" data-t="home_reset_confirm_yes"></button>
+    </div>
+  </div>
+
+  <div id="status" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

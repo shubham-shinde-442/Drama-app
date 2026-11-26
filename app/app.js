@@ -1,0 +1,249 @@
+// ROOM 12 - app wiring. Logic lives in core/*, this file only connects it to the DOM.
+import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
+import { createStore } from "./core/store.js";
+import { validateCatalog } from "./core/catalog.js";
+import { episodeAccess } from "./core/entitlements.js";
+import { homeTarget, nextAction } from "./core/progress.js";
+import { createDialog } from "./dialog.js";
+import { createPlayer } from "./player.js";
+
+const $ = (id) => document.getElementById(id);
+let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0;
+const t = (k, vars) => {
+  let s = Object.prototype.hasOwnProperty.call(copy, k) ? copy[k] : k;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
+  return s;
+};
+const now = () => Date.now() + clockOffset;
+const store = createStore({ getStorage: () => window.localStorage, now });
+
+// ---- announcements (persistent live region, text swapped, never display-toggled) ----
+let toastTimer = 0, toastTimer2 = 0;
+function announce(msg) {
+  const s = $("status");
+  clearTimeout(toastTimer); clearTimeout(toastTimer2); s.classList.remove("show"); s.textContent = "";
+  toastTimer2 = setTimeout(() => { s.textContent = msg; s.classList.add("show"); toastTimer = setTimeout(() => s.classList.remove("show"), 6000); }, 30);
+}
+store.subscribe(() => { if (store.takeStorageNotice()) announce(t("toast_storage_blocked")); });
+
+// ---- navigation: pushState for home->watch / ->unlock / legal, replaceState for episode-to-episode ----
+const depth = () => (history.state && Number.isInteger(history.state.d) ? history.state.d : 0);
+function go(route, { replace = false } = {}) {
+  const url = buildHash(route);
+  if (replace) history.replaceState({ d: depth() }, "", url); else history.pushState({ d: depth() + 1 }, "", url);
+  render();
+}
+function goBack() { if (backPlan(depth()) === "back") history.back(); else go({ name: "home" }, { replace: true }); }
+function goHome() { if (depth() > 0) history.go(-depth()); else go({ name: "home" }, { replace: true }); }
+
+// Reset demo also drops this app's service-worker caches (named r12-shell-*), nothing else (Q-C-3).
+function clearShellCaches() {
+  if (!("caches" in window)) return;
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("r12-shell-")).map((k) => caches.delete(k)))).catch(() => {});
+}
+
+// ---- dialogs ----
+const paywall = createDialog({ wrap: $("paywall"), inertEls: [$("app")], onRequestClose: () => goBack() });
+const confirmDlg = createDialog({ wrap: $("confirm"), inertEls: [$("app")], onRequestClose: () => confirmDlg.close() });
+
+const player = createPlayer({
+  els: { root: $("player"), video: $("video"), bar: $("bar"), timeText: $("timeText"), captions: $("captions"), playBtn: $("playBtn"), ccBtn: $("ccBtn"),
+    muteBtn: $("muteBtn"), nextBtn: $("nextBtn"), spinner: $("spinner"), vErr: $("vErr"), vErrTitle: $("vErrTitle"), vErrBody: $("vErrBody"), vRetry: $("vRetry"),
+    h1: $("playerH1"), label: $("epLabel"), back: $("backBtn"), backList: $("vBackList"), tap: $("tapArea") },
+  t, store, now, announce,
+  onBack: () => goBack(),
+  onRetryBack: () => goBack(),
+  onEnded: (n, manual) => advance(n),
+});
+
+function advance(n) {
+  const a = nextAction({ catalog, currentN: n, entitlements: store.entitlements(), now: now() });
+  if (a.type === "play") { go({ name: "watch", n: a.n }, { replace: true }); announce(t("toast_episode_changed", { n: a.n })); }
+  else if (a.type === "paywall") { player.pause(); pwOpener = $("nextBtn"); go({ name: "unlock", n: a.n }, { replace: true }); }
+  else { endPending = a.type; announce(t(a.type === "soon" ? "toast_more_soon" : "toast_end_of_series")); goHome(); }
+}
+
+// ---- rendering ----
+const SECTIONS = ["home", "player", "endscreen", "catErr", "legal"];
+function show(name) {
+  SECTIONS.forEach((s) => { $(s).hidden = s !== name; });
+  $("foot").hidden = name === "player";
+  screen = name;
+}
+function setTitle(s) { document.title = s; }
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function renderHome() {
+  const s = catalog.series, eps = catalog.episodes, free = s.freeEpisodes;
+  $("title").textContent = s.title; $("tagline").textContent = s.tagline || ""; $("aiBadge").textContent = s.aiLabel;
+  const first = eps.find((e) => e.poster); const poster = s.poster || (first && first.poster) || "";
+  if (poster) $("heroImg").src = poster; else $("heroImg").removeAttribute("src");
+  const tgt = homeTarget({ catalog, state: store.get(), now: now() });
+  const cta = $("watchBtn");
+  cta.hidden = !tgt;
+  if (tgt) {
+    cta.textContent = tgt.kind === "continue" ? t("home_cta_continue", { n: tgt.n }) : tgt.kind === "again" ? t("home_cta_again_n", { n: tgt.n }) : t("home_cta_watch_n", { n: tgt.n });
+    cta.onclick = () => openEpisode(tgt.n, cta);
+  }
+  $("emptyMsg").hidden = eps.length > 0; $("emptyMsg").textContent = t("home_empty");
+  $("epsHeading").hidden = eps.length === 0;
+  const list = $("episodes"); list.textContent = "";
+  for (const e of eps) {
+    const acc = episodeAccess(e, free, store.entitlements(), now());
+    const li = el("li"), b = el("button", "ep"); b.type = "button"; b.dataset.n = e.n;
+    if (acc === "soon") b.setAttribute("aria-disabled", "true");
+    const th = el("div", "th");
+    if (e.poster) { const im = el("img"); im.src = e.poster; im.alt = ""; im.loading = "lazy"; im.width = 64; im.height = 96; im.addEventListener("error", () => im.remove()); th.appendChild(im); }
+    const meta = el("div", "meta");
+    meta.appendChild(el("b", "", t("ep_label", { n: e.n })));
+    meta.appendChild(el("span", "", acc === "soon" ? t("ep_title_soon") : e.title + (e.placeholder ? " " + t("ep_sample_video") : "")));
+    b.append(th, meta, el("span", "tag " + acc, t("ep_tag_" + acc)));
+    b.addEventListener("click", () => openEpisode(e.n, b));
+    li.appendChild(b); list.appendChild(li);
+  }
+}
+
+function openEpisode(n, opener) {
+  const e = catalog.episodes.find((x) => x.n === n);
+  if (!e) return;
+  const acc = episodeAccess(e, catalog.series.freeEpisodes, store.entitlements(), now());
+  if (acc === "soon") { announce(t("toast_soon")); return; }
+  if (acc === "locked") { pwOpener = opener; restoreN = n; go({ name: "unlock", n }); return; }
+  restoreN = n; go({ name: "watch", n });
+}
+
+function fillPaywall(n) {
+  $("pwBody").textContent = t("paywall_unlock_line", { n }) + " " + t("paywall_body");
+  $("coinsDesc").textContent = t("paywall_coins_desc", { n });
+  $("planWeek").setAttribute("aria-label", t("paywall_week_button_aria"));
+  $("planCoins").setAttribute("aria-label", t("paywall_coins_button_aria", { n }));
+}
+
+function render() {
+  if (!catalog) return;
+  const raw = parseHash(location.hash);
+  const r = resolveRoute(raw, catalog, store.entitlements(), now());
+  if (raw.invalid || raw.name !== r.name || raw.n !== r.n) history.replaceState(history.state || { d: 0 }, "", buildHash(r));
+  const prev = screen;
+
+  const closedPw = r.name !== "unlock" && paywall.isOpen();
+  if (closedPw) { paywall.close(true); pwOpener = null; }
+
+  if (r.name === "watch") {
+    const ep = catalog.episodes.find((e) => e.n === r.n);
+    show("player"); restoreN = ep.n;
+    setTitle(t("page_title_player", { n: ep.n, title: ep.title }));
+    if (player.current() !== ep.n) {
+      player.start(ep, ep.n === catalog.episodes[catalog.episodes.length - 1].n);
+      if (prev !== "player") player.focusBack();
+    }
+    return;
+  }
+  if (r.name === "unlock") {
+    fillPaywall(r.n); pwN = r.n; restoreN = r.n;
+    if (player.current() !== null) { player.pause(); show("player"); } else if (screen !== "home") { show("home"); setTitle(catalog.series.title); renderHome(); }
+    if (!paywall.isOpen()) paywall.open(pwOpener);
+    return;
+  }
+  if (r.name === "terms" || r.name === "privacy") {
+    player.stop(); show("legal");
+    $("legalTitle").textContent = t(r.name + "_title"); $("legalBody").textContent = t(r.name + "_body");
+    $("legalTodoTitle").textContent = t(r.name + "_owner_todo_title"); $("legalTodo").textContent = t(r.name + "_owner_todo");
+    setTitle(t(r.name + "_title") + " - " + catalog.series.title);
+    $("legalTitle").setAttribute("tabindex", "-1"); $("legalTitle").focus();
+    return;
+  }
+  // home
+  const wasPlayer = prev === "player";
+  player.stop();
+  if (endPending) {
+    const kind = endPending; endPending = null;
+    show("endscreen"); setTitle(t("end_title") + " - " + catalog.series.title);
+    $("endTitle").textContent = t("end_title"); $("endBody").textContent = t("end_body");
+    $("endAgain").textContent = t("end_watch_again"); $("endHome").textContent = t("end_home");
+    $("endTitle").setAttribute("tabindex", "-1"); $("endTitle").focus();
+    return;
+  }
+  show("home"); setTitle(catalog.series.title); renderHome();
+  if (wasPlayer || prev === "legal" || prev === "endscreen" || prev === "catErr") { const row = document.querySelector(`.ep[data-n="${restoreN}"]`); (row || $("watchBtn")).focus(); }
+  const a0 = document.activeElement;
+  if (a0 === document.body || (closedPw && (!a0.isConnected || a0.closest("[hidden]")))) { const row = document.querySelector(`.ep[data-n="${restoreN}"]`) || $("watchBtn"); if (row && !row.hidden) row.focus(); }
+}
+
+// ---- boot / catalog ----
+async function loadCatalog() {
+  $("catErr").hidden = true;
+  try {
+    const r = await fetch("data/catalog.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const v = validateCatalog(await r.json());
+    if (!v.ok) throw new Error("invalid catalog: " + v.errors.join("; "));
+    catalog = v.catalog;
+  } catch (err) {
+    console.error("catalog:", err.message);
+    show("catErr");
+    $("catErrTitle").textContent = t("error_catalog_title"); $("catErrBody").textContent = t("error_catalog_body"); $("catRetry").textContent = t("error_retry");
+    setTitle(t("app_name")); $("catErrTitle").setAttribute("tabindex", "-1"); $("catErrTitle").focus();
+    return;
+  }
+  render();
+}
+
+async function boot() {
+  try { const r = await fetch("data/copy.json"); if (r.ok) copy = await r.json(); } catch (err) { console.error("copy:", err.message); }
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-t-aria]").forEach((e) => e.setAttribute("aria-label", t(e.dataset.tAria)));
+  $("playBtn").setAttribute("aria-label", t("player_play"));
+  $("vRetry").textContent = t("error_retry"); $("vBackList").textContent = t("error_back_to_episodes");
+  if (!history.state) history.replaceState({ d: 0 }, "");
+  if (store.takeStorageNotice()) announce(t("toast_storage_blocked"));
+
+  $("catRetry").addEventListener("click", loadCatalog);
+  $("endAgain").addEventListener("click", () => { go({ name: "watch", n: 1 }); });
+  $("endHome").addEventListener("click", () => { show("home"); setTitle(catalog.series.title); renderHome(); $("watchBtn").focus(); });
+  $("legalBack").addEventListener("click", goBack);
+  document.querySelector(".skip").addEventListener("click", (ev) => { ev.preventDefault(); $("main").focus(); });
+  window.addEventListener("popstate", render);
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest("a[data-route]");
+    if (!a) return;
+    ev.preventDefault(); go({ name: a.dataset.route });
+  });
+
+  // paywall actions (300 ms guard against double taps)
+  let busy = false;
+  const unlock = (kind) => {
+    if (busy || pwN === null) return; busy = true; setTimeout(() => { busy = false; }, 300);
+    const n = pwN;
+    if (kind === "week") store.grantWeekly(); else store.grantEpisode(n);
+    paywall.close(false);
+    announce(t(kind === "week" ? "toast_unlocked_week" : "toast_unlocked_coins", { n }));
+    go({ name: "watch", n }, { replace: true });
+    player.focusBack();
+  };
+  $("planWeek").addEventListener("click", () => unlock("week"));
+  $("planCoins").addEventListener("click", () => unlock("coins"));
+  $("laterBtn").addEventListener("click", () => goBack());
+
+  $("resetBtn").addEventListener("click", (ev) => confirmDlg.open(ev.currentTarget));
+  $("cfNo").addEventListener("click", () => confirmDlg.close());
+  $("cfYes").addEventListener("click", () => {
+    store.resetDemo(); clearShellCaches(); confirmDlg.close(false); restoreN = null;
+    if (catalog) renderHome(); $("resetBtn").focus(); announce(t("home_reset_done"));
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || ev.defaultPrevented) return;
+    if (confirmDlg.isOpen()) { confirmDlg.close(); return; }
+    if (paywall.isOpen()) { goBack(); return; }
+    if (screen === "player" || screen === "legal") goBack();
+  });
+
+  if (["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("test") === "1") {
+    window.__r12 = { state: () => store.get(), setClockOffset: (ms) => { clockOffset = ms; render(); } }; // tests only
+  }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  await loadCatalog();
+}
+boot();
