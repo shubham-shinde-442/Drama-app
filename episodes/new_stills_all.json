@@ -1,0 +1,83 @@
+{
+  "style": "cinematic night rain, 9:16 vertical, shot on 35mm film, anamorphic lens, fine film grain, practical neon lighting, realistic, natural unretouched skin with visible pores and fine lines, matte skin, subtle imperfections, no airbrushing",
+  "shots": [
+    {
+      "id": "s12",
+      "stills_source": "new:n02",
+      "image_prompt": "Mara seen from behind, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, holding a smartphone up in front of her with a glowing red recording dot, rooftop car park at night in heavy rain, neon bokeh",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s14",
+      "stills_source": "new:n05",
+      "image_prompt": "extreme close-up of a thumb on a smartphone screen that glows with a small red recording dot, wet skin with natural texture, raindrops, shallow depth of field, neon reflections",
+      "refs": []
+    },
+    {
+      "id": "s15",
+      "stills_source": "new:n01",
+      "image_prompt": "Jonah, young man in his late 20s, thin, dark hooded jacket with the hood up, seen only as a silhouette or from behind, fictional character, standing in a stairwell doorway as a dark silhouette backlit by cold white light, face completely in shadow, rain falling in the foreground, rooftop at night",
+      "refs": []
+    },
+    {
+      "id": "s16",
+      "stills_source": "new:n03",
+      "image_prompt": "Mara seen from behind, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, shoulders low and head slightly bowed, rain soaking her red coat, rooftop at night, neon bokeh in the distance",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s19",
+      "stills_source": "new:n06",
+      "image_prompt": "close-up of a man's open empty palm, wet skin with natural texture and fine lines, raindrops, neon reflections, shallow depth of field, rooftop at night",
+      "refs": []
+    },
+    {
+      "id": "s23",
+      "stills_source": "new:n08",
+      "image_prompt": "a hooded dark-sleeved hand closing over a woman's hand holding a smartphone, the screen glow being covered, rain, shallow depth of field, rooftop at night, faces out of frame",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s26",
+      "stills_source": "new:n09",
+      "image_prompt": "close-up of a charcoal suit jacket pocket, the fabric lit from inside by the glow of a buzzing smartphone, raindrops on the cloth, shallow depth of field",
+      "refs": []
+    },
+    {
+      "id": "s27",
+      "stills_source": "new:n10",
+      "image_prompt": "a man's hand holding a glowing smartphone in the rain, the screen is a soft blank glow with no readable text, charcoal suit sleeve, shallow depth of field, rooftop at night",
+      "refs": []
+    },
+    {
+      "id": "s04",
+      "stills_source": "new:e2a",
+      "image_prompt": "wide high-angle view of a bare concrete stairwell landing, one caged bulb, a metal railing, a door open to the rain, a hooded figure seen from behind facing the wall, two small blurred figures in a red coat and a dark suit behind, no signs or text, night, cinematic",
+      "refs": []
+    },
+    {
+      "id": "s06",
+      "stills_source": "new:e2b",
+      "image_prompt": "close view of a hooded figure from behind in a dark hooded jacket, one gloved hand gripping a metal railing, face fully turned away, no reflections, concrete stairwell, rain light, shallow depth of field",
+      "refs": []
+    },
+    {
+      "id": "s17",
+      "stills_source": "new:e2c",
+      "image_prompt": "a scratched old smartphone lying on a concrete step, screen glowing with a blank abstract glow, a gloved hand leaving the frame, shallow depth of field, no readable text, dim stairwell",
+      "refs": []
+    },
+    {
+      "id": "s22",
+      "stills_source": "new:e2d",
+      "image_prompt": "top-down view of a stairwell shaft, concentric metal railings spiralling into darkness, one tiny cold glow on a distant step, no signs numbers or floor markings, cinematic",
+      "refs": []
+    }
+  ]
+}

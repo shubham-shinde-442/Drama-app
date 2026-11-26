@@ -1,0 +1,437 @@
+{
+  "title": "ROOM 12 - Episode 1 (cold open + new material)",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "style": "cinematic night rain, 9:16 vertical, shot on 35mm film, anamorphic lens, fine film grain, practical neon lighting, realistic, natural unretouched skin with visible pores and fine lines, matte skin, subtle imperfections, no airbrushing",
+  "characters": {
+    "Mara": {
+      "voice": "af_heart",
+      "look": "woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character"
+    },
+    "Ellis": {
+      "voice": "am_michael",
+      "look": "man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character"
+    },
+    "Jonah": {
+      "voice": "am_onyx",
+      "look": "young man in his late 20s, thin, dark hooded jacket with the hood up, seen only as a silhouette or from behind, fictional character",
+      "note": "voice tentative - audition"
+    },
+    "Warden": {
+      "voice": "bm_george",
+      "look": "voice only, never shown",
+      "note": "voice tentative - audition"
+    }
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "duration": 3.0,
+      "description": "HOOK. Mara looks straight into the camera and holds the brass key out toward it.",
+      "image_prompt": "three-quarter profile of Mara, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, face half in deep shadow, her lower face turned away, a brass key held out toward camera sharp in the foreground, shallow depth of field, rooftop car park at night, neon edge light",
+      "motion_prompt": "Mara's eyes stay locked on the camera. She holds the gold key out steadily and it sways very slightly on its ring. Slow push-in, rain falling, her face and expression stay the same.",
+      "speaker": "Mara",
+      "dialogue": "Eight years. You let me think it was an accident.",
+      "caption": "Eight years. You let me think it was an accident.",
+      "delivery": "controlled anger, quiet and tight, a tremor on 'eight years'",
+      "tts_speed": 0.92,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s02",
+      "duration": 3.0,
+      "description": "Ellis seen from behind, standing at the roof edge, shrugging.",
+      "image_prompt": "medium shot of Ellis from behind, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, looking out over the rain-soaked rooftop car park, neon glow on wet ground, back of his head and shoulders in focus",
+      "motion_prompt": "Ellis shrugs his shoulders and lets his head drop slightly, then looks away to the left. The camera drifts slowly left. His coat shifts in the wind, rain falls, the background lights stay still.",
+      "speaker": "Ellis",
+      "dialogue": "It was an accident, Mara. Let it go.",
+      "caption": "It was an accident, Mara. Let it go.",
+      "delivery": "dismissive and tired, falsely calm, slight sigh before 'Let it go'",
+      "tts_speed": 0.95,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s03",
+      "duration": 3.0,
+      "description": "Mara's boots and coat hem walking toward camera through puddles.",
+      "image_prompt": "low angle tracking shot of Mara walking toward the camera, waist down, red wool coat hem and black boots splashing through puddles on a rooftop car park at night, neon reflections, shallow depth of field",
+      "motion_prompt": "Mara walks toward the camera at a steady pace. Her boots splash through the puddle with each step and the coat hem swings. The camera tracks backward at walking speed. Rain falls, reflections ripple.",
+      "speaker": "Mara",
+      "dialogue": "Then why did you keep this?",
+      "caption": "Then why did you keep this?",
+      "delivery": "cold and deliberate, rising slightly on 'keep'",
+      "tts_speed": 0.92,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s04",
+      "duration": 2.5,
+      "description": "Insert: key in her palm, a tag reading Room 12.",
+      "image_prompt": "extreme close-up of a wet open palm holding an old brass key with a paper tag reading 'Room 12', raindrops on the skin, natural skin texture, neon reflections, shallow depth of field",
+      "motion_prompt": "The wet palm trembles slightly and the key swings gently on its ring. Raindrops hit the skin. Very slow push-in, the paper tag and its text stay still and readable.",
+      "speaker": "",
+      "dialogue": "",
+      "caption": "Room 12",
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s05",
+      "duration": 3.0,
+      "description": "Ellis freezes, half his face in shadow, mouth hidden.",
+      "image_prompt": "medium shot of Ellis in profile, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, half his face in deep shadow, mouth in shadow, eyes catching a neon highlight, rain streaming down, rooftop at night",
+      "motion_prompt": "Ellis's jaw tightens and he slowly turns his head toward the camera, eyes widening. Slow push-in, rain streaks across the frame, the neon bokeh stays soft.",
+      "speaker": "Ellis",
+      "dialogue": "Where did you find that?",
+      "caption": "Where did you find that?",
+      "delivery": "startled, breath caught, voice drops on 'that'",
+      "tts_speed": 0.9,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s06",
+      "duration": 3.5,
+      "description": "Mara over Ellis's shoulder, hair across her mouth.",
+      "image_prompt": "over-the-shoulder shot from behind Ellis, in soft focus Mara facing him, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, wet hair across the lower half of her face, scarf up, only her eyes visible, rooftop at night, neon bokeh",
+      "motion_prompt": "Mara slowly lifts her chin and her eyes narrow. Wet hair and the scarf move in the wind. Slight handheld sway, rain falls, the foreground shoulder stays still.",
+      "speaker": "Mara",
+      "dialogue": "In my brother's coat. The one you said was lost.",
+      "caption": "In my brother's coat. The one you said was lost.",
+      "delivery": "flat and cutting, controlled grief underneath, slow on 'lost'",
+      "tts_speed": 0.88,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s07",
+      "duration": 3.0,
+      "description": "TWIST. Ellis in silhouette, head lowered, backlit by neon.",
+      "image_prompt": "Ellis in silhouette, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, head lowered, backlit by neon so his face stays in deep shadow, rain dripping from his hair, rooftop at night",
+      "motion_prompt": "Ellis slowly raises his head a few degrees and breathes out, shoulders sinking. Rain drips from his hair. The camera pushes in very slowly, his face stays in deep shadow.",
+      "speaker": "Ellis",
+      "dialogue": "He was not supposed to be in that room.",
+      "caption": "He was not supposed to be in that room.",
+      "delivery": "broken whisper, guilt, long pause after 'room'",
+      "tts_speed": 0.85,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s08",
+      "duration": 2.5,
+      "description": "Mara raises her phone: a red recording dot hides her face.",
+      "image_prompt": "Mara holding up a smartphone with a glowing red recording dot on screen, the phone covers her face, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, rooftop at night, cinematic",
+      "motion_prompt": "Mara's hand stays steady while the red recording dot on the phone pulses. Slow push-in on the phone, rain falls, wet hair moves slightly in the wind.",
+      "speaker": "Mara",
+      "dialogue": "Say it again.",
+      "caption": "Say it again.",
+      "delivery": "low, steady, almost a command",
+      "tts_speed": 0.9,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s09",
+      "duration": 3.5,
+      "description": "CLIFFHANGER. A rooftop door opens behind them; a silhouette steps out.",
+      "image_prompt": "wide shot of a rooftop stairwell door opening behind two people, a dark silhouette of a man standing in the doorway backlit by white light, rain, neon glow, cinematic, 9:16",
+      "motion_prompt": "The silhouette takes two steps forward out of the doorway toward the camera. The white light behind it flares. Slow push-in, rain falls hard.",
+      "speaker": "Ellis",
+      "dialogue": "Too late. He is already here.",
+      "caption": "Too late. He is already here.",
+      "delivery": "hushed and fearful, trailing off on 'here'",
+      "tts_speed": 0.88,
+      "method": "clip",
+      "stills_source": "picked (stills_v2_picks)"
+    },
+    {
+      "id": "s10",
+      "duration": 2.5,
+      "description": "Wide back view of the stairwell door; hooded silhouette stands in the light; rain.",
+      "image_prompt": "(reuse s09 still)",
+      "motion_prompt": "The hooded silhouette stays in the doorway while rain falls. Very slow push-in. The light behind it flickers once.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "rain only",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion",
+      "stills_source": "reuse:s09"
+    },
+    {
+      "id": "s11",
+      "duration": 3.0,
+      "description": "Over-shoulder from Mara; Ellis in profile, calm.",
+      "image_prompt": "(reuse s05 still)",
+      "motion_prompt": "Slow push-in on Ellis in profile; rain streaks across the frame.",
+      "speaker": "Ellis",
+      "dialogue": "You were never meant to come up here.",
+      "delivery": "quiet, tired",
+      "tts_speed": 0.92,
+      "caption": "You were never meant to come up here.",
+      "method": "still_motion",
+      "stills_source": "reuse:s05"
+    },
+    {
+      "id": "s12",
+      "duration": 2.5,
+      "description": "Mara from behind, phone raised, red recording dot.",
+      "image_prompt": "Mara seen from behind, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, holding a smartphone up in front of her with a glowing red recording dot, rooftop car park at night in heavy rain, neon bokeh",
+      "motion_prompt": "Her arm stays raised and steady while the red dot pulses. Slow push-in, rain falls.",
+      "speaker": "Mara",
+      "dialogue": "Everyone here is on this recording.",
+      "delivery": "cold, steady",
+      "tts_speed": 0.95,
+      "caption": "Everyone here is on this recording.",
+      "method": "still_motion",
+      "stills_source": "new:n02",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s13",
+      "duration": 3.0,
+      "description": "Ellis in profile, jaw tight.",
+      "image_prompt": "(reuse s05 still, tighter crop)",
+      "motion_prompt": "Slow zoom toward his jaw and eye; rain falls.",
+      "speaker": "Ellis",
+      "dialogue": "Too late means he heard you coming.",
+      "delivery": "low, resigned",
+      "tts_speed": 0.9,
+      "caption": "Too late means he heard you coming.",
+      "method": "still_motion",
+      "stills_source": "reuse:s05"
+    },
+    {
+      "id": "s14",
+      "duration": 2.5,
+      "description": "Insert: Mara's thumb over the glowing phone, recording running.",
+      "image_prompt": "extreme close-up of a thumb on a smartphone screen that glows with a small red recording dot, wet skin with natural texture, raindrops, shallow depth of field, neon reflections",
+      "motion_prompt": "The thumb presses once and holds while the red dot pulses. Raindrops hit the skin. Very slow push-in.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "rain and a soft beep",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion",
+      "stills_source": "new:n05",
+      "sfx": [
+        "beep"
+      ]
+    },
+    {
+      "id": "s15",
+      "duration": 3.0,
+      "description": "Jonah's silhouette takes one step out of the doorway.",
+      "image_prompt": "Jonah, young man in his late 20s, thin, dark hooded jacket with the hood up, seen only as a silhouette or from behind, fictional character, standing in a stairwell doorway as a dark silhouette backlit by cold white light, face completely in shadow, rain falling in the foreground, rooftop at night",
+      "motion_prompt": "The silhouette takes one step forward out of the doorway toward the camera. Rain falls, slow push-in, his face stays in shadow.",
+      "speaker": "Jonah",
+      "dialogue": "You told someone where I was.",
+      "delivery": "hoarse, hurt",
+      "tts_speed": 0.9,
+      "caption": "You told someone where I was.",
+      "method": "clip",
+      "stills_source": "new:n01"
+    },
+    {
+      "id": "s16",
+      "duration": 2.5,
+      "description": "Mara from behind, shoulders drop.",
+      "image_prompt": "Mara seen from behind, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, shoulders low and head slightly bowed, rain soaking her red coat, rooftop at night, neon bokeh in the distance",
+      "motion_prompt": "Her shoulders sink slowly and her head bows. Rain falls, very slow push-in, the coat stays still otherwise.",
+      "speaker": "Mara",
+      "dialogue": "I called to save you.",
+      "delivery": "cracked, quiet",
+      "tts_speed": 0.9,
+      "caption": "I called to save you.",
+      "method": "still_motion",
+      "stills_source": "new:n03",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s17",
+      "duration": 3.0,
+      "description": "Ellis turns slowly away (back view).",
+      "image_prompt": "(reuse s02 still)",
+      "motion_prompt": "Slow drift left as Ellis lowers his head; rain falls.",
+      "speaker": "Ellis",
+      "dialogue": "She told him first. Then she called me.",
+      "delivery": "low, guilty",
+      "tts_speed": 0.9,
+      "caption": "She told him first. Then she called me.",
+      "method": "still_motion",
+      "stills_source": "reuse:s02"
+    },
+    {
+      "id": "s18",
+      "duration": 2.5,
+      "description": "Mara, scarf over her mouth, rain.",
+      "image_prompt": "(reuse s06 still)",
+      "motion_prompt": "Slow push-in; wet hair moves in the wind.",
+      "speaker": "Mara",
+      "dialogue": "That is not how I remember it.",
+      "delivery": "tight, denying",
+      "tts_speed": 0.92,
+      "caption": "That is not how I remember it.",
+      "method": "still_motion",
+      "stills_source": "reuse:s06"
+    },
+    {
+      "id": "s19",
+      "duration": 3.0,
+      "description": "Insert: Ellis's empty open palm (no ring).",
+      "image_prompt": "close-up of a man's open empty palm, wet skin with natural texture and fine lines, raindrops, neon reflections, shallow depth of field, rooftop at night",
+      "motion_prompt": "The palm trembles slightly while raindrops hit the skin. Very slow push-in.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "silence, then rain",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion",
+      "stills_source": "new:n06"
+    },
+    {
+      "id": "s20",
+      "duration": 3.5,
+      "description": "Ellis in silhouette, head lowered.",
+      "image_prompt": "(reuse s07 still)",
+      "motion_prompt": "Very slow push-in; rain drips; his face stays in shadow.",
+      "speaker": "Ellis",
+      "dialogue": "I took the key from the lock. The door was open.",
+      "delivery": "barely audible",
+      "tts_speed": 0.88,
+      "caption": "I took the key from the lock. The door was open.",
+      "method": "still_motion",
+      "stills_source": "reuse:s07"
+    },
+    {
+      "id": "s21",
+      "duration": 2.5,
+      "description": "Mara from behind, hand drops.",
+      "image_prompt": "(reuse n03 still)",
+      "motion_prompt": "Slow drift right; rain falls.",
+      "speaker": "Mara",
+      "dialogue": "Open? Who opened it?",
+      "delivery": "shaking",
+      "tts_speed": 0.92,
+      "caption": "Open? Who opened it?",
+      "method": "still_motion",
+      "stills_source": "new:n03",
+      "refs": [
+        "mara"
+      ]
+    },
+    {
+      "id": "s22",
+      "duration": 3.0,
+      "description": "Jonah's silhouette, hand reaching out.",
+      "image_prompt": "(reuse n01 still)",
+      "motion_prompt": "Slow push-in; rain falls; his face stays in shadow.",
+      "speaker": "Jonah",
+      "dialogue": "Ask the man you called first.",
+      "delivery": "flat, sharp",
+      "tts_speed": 0.9,
+      "caption": "Ask the man you called first.",
+      "method": "still_motion",
+      "stills_source": "new:n01"
+    },
+    {
+      "id": "s23",
+      "duration": 2.5,
+      "description": "Insert: a hooded hand closes over Mara's phone; the glow vanishes.",
+      "image_prompt": "a hooded dark-sleeved hand closing over a woman's hand holding a smartphone, the screen glow being covered, rain, shallow depth of field, rooftop at night, faces out of frame",
+      "motion_prompt": "The hooded hand closes over the phone and the glow disappears. Rain falls, slow push-in, faces stay out of frame.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "click, then silence",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "clip",
+      "stills_source": "new:n08",
+      "refs": [
+        "mara"
+      ],
+      "sfx": [
+        {
+          "type": "click",
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "duration": 3.0,
+      "description": "Mara over the shoulder, breathing hard, scarf up.",
+      "image_prompt": "(reuse s06 still)",
+      "motion_prompt": "Slow zoom in; her breath fogs slightly; rain falls.",
+      "speaker": "Mara",
+      "dialogue": "Say his name.",
+      "delivery": "whisper",
+      "tts_speed": 0.88,
+      "caption": "Say his name.",
+      "method": "still_motion",
+      "stills_source": "reuse:s06"
+    },
+    {
+      "id": "s25",
+      "duration": 3.0,
+      "description": "Ellis in profile, eyes closed, long pause.",
+      "image_prompt": "(reuse s05 still)",
+      "motion_prompt": "Almost still; slow push-in; rain falls.",
+      "speaker": "Ellis",
+      "dialogue": "Listen.",
+      "delivery": "gentle, ominous",
+      "tts_speed": 0.85,
+      "caption": "Listen.",
+      "method": "still_motion",
+      "stills_source": "reuse:s05"
+    },
+    {
+      "id": "s26",
+      "duration": 3.0,
+      "description": "Insert: Ellis's coat pocket, a phone buzzing, lighting only the fabric.",
+      "image_prompt": "close-up of a charcoal suit jacket pocket, the fabric lit from inside by the glow of a buzzing smartphone, raindrops on the cloth, shallow depth of field",
+      "motion_prompt": "The glow pulses with the buzz. Raindrops hit the cloth. Very slow push-in.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "buzz, rising",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion",
+      "stills_source": "new:n09",
+      "sfx": [
+        "buzz"
+      ]
+    },
+    {
+      "id": "s27",
+      "duration": 3.0,
+      "description": "Ellis's phone glowing in his hand, nothing readable; cut to black.",
+      "image_prompt": "a man's hand holding a glowing smartphone in the rain, the screen is a soft blank glow with no readable text, charcoal suit sleeve, shallow depth of field, rooftop at night",
+      "motion_prompt": "The phone glow brightens slightly as the call rings. Rain falls, slow push-in, no readable text.",
+      "speaker": "Warden",
+      "dialogue": "Hello, Ellis. Is she there?",
+      "delivery": "calm, low, warm",
+      "tts_speed": 0.88,
+      "caption": "Hello, Ellis. Is she there?",
+      "method": "clip",
+      "stills_source": "new:n10",
+      "audio_fx": "phone"
+    }
+  ],
+  "sound": {
+    "rain": 0.1,
+    "room": 0.3,
+    "drone": 0.05
+  }
+}

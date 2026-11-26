@@ -1,0 +1,347 @@
+{
+  "title": "ROOM 12 - Episode 2 (draft)",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "style": "cinematic night rain, 9:16 vertical, shot on 35mm film, anamorphic lens, fine film grain, practical neon lighting, realistic, natural unretouched skin with visible pores and fine lines, matte skin, subtle imperfections, no airbrushing",
+  "characters": {
+    "Mara": {
+      "voice": "af_heart",
+      "look": "woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character"
+    },
+    "Ellis": {
+      "voice": "am_michael",
+      "look": "man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character"
+    },
+    "Jonah": {
+      "voice": "am_onyx",
+      "look": "young man in his late 20s, thin, dark hooded jacket with the hood up, seen only as a silhouette or from behind, fictional character",
+      "note": "voice tentative - audition"
+    },
+    "Warden": {
+      "voice": "bm_george",
+      "look": "voice only, never shown",
+      "note": "voice tentative - audition"
+    }
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "duration": 2.5,
+      "description": "Landing top, rain behind, Mara from the back.",
+      "stills_source": "reuse:e01/n03",
+      "motion_prompt": "Her shoulders sink and her head bows. Rain falls, very slow push-in.",
+      "speaker": "Mara",
+      "dialogue": "Eight years. Why hide, Jonah?",
+      "delivery": "barely voiced, cracking",
+      "tts_speed": 0.9,
+      "caption": "Eight years. Why hide, Jonah?",
+      "method": "still_motion"
+    },
+    {
+      "id": "s02",
+      "duration": 3.0,
+      "description": "Jonah in the doorway, backlit, slowly turns his hood away.",
+      "stills_source": "reuse:e01/n01",
+      "motion_prompt": "Jonah slowly turns his hooded head away from the camera. Rain falls, slow push-in, his face stays completely dark.",
+      "speaker": "Jonah",
+      "dialogue": "Because the dead stay safe, Mara.",
+      "delivery": "hoarse, flat",
+      "tts_speed": 0.9,
+      "caption": "Because the dead stay safe, Mara.",
+      "method": "clip"
+    },
+    {
+      "id": "s03",
+      "duration": 2.5,
+      "description": "Ellis's thumb ends the call; a tinny voice cut off mid-word.",
+      "stills_source": "reuse:e01/n05",
+      "motion_prompt": "The thumb presses the screen and the glow goes out. Raindrops, very slow push-in.",
+      "speaker": "Warden",
+      "dialogue": "Ellis? Is she--",
+      "delivery": "tinny, cut off",
+      "tts_speed": 0.95,
+      "caption": "Ellis? Is she--",
+      "method": "still_motion",
+      "audio_fx": "phone",
+      "sfx": [
+        {
+          "type": "beep",
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "duration": 3.0,
+      "description": "Landing wide: bare concrete, caged bulb, Jonah's back to camera facing the wall.",
+      "stills_source": "new:a",
+      "motion_prompt": "Slow drift right across the landing; the caged bulb flickers once.",
+      "speaker": "Ellis",
+      "dialogue": "Inside. Rooftops carry voices.",
+      "delivery": "dry, quiet",
+      "tts_speed": 0.92,
+      "caption": "Inside. Rooftops carry voices.",
+      "method": "still_motion",
+      "image_prompt": "wide high-angle view of a bare concrete stairwell landing, one caged bulb, a metal railing, a door open to the rain, a hooded figure seen from behind facing the wall, two small blurred figures in a red coat and a dark suit behind, no signs or text, night, cinematic"
+    },
+    {
+      "id": "s05",
+      "duration": 2.5,
+      "description": "Mara, scarf over mouth, stares at camera.",
+      "stills_source": "reuse:e01/s06",
+      "motion_prompt": "Slow push-in; wet hair moves slightly.",
+      "speaker": "Mara",
+      "dialogue": "Show me your face.",
+      "delivery": "muffled by the scarf",
+      "tts_speed": 0.92,
+      "caption": "Show me your face.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s06",
+      "duration": 3.0,
+      "description": "Jonah's hooded back, gloved hand tight on the railing.",
+      "stills_source": "new:b",
+      "motion_prompt": "His gloved hand tightens on the railing. Very slow push-in.",
+      "speaker": "Jonah",
+      "dialogue": "No. Faces get found.",
+      "delivery": "low, final",
+      "tts_speed": 0.9,
+      "caption": "No. Faces get found.",
+      "method": "still_motion",
+      "image_prompt": "close view of a hooded figure from behind in a dark hooded jacket, one gloved hand gripping a metal railing, face fully turned away, no reflections, concrete stairwell, rain light, shallow depth of field"
+    },
+    {
+      "id": "s07",
+      "duration": 2.5,
+      "description": "Ellis lowers his head.",
+      "stills_source": "reuse:e01/s07",
+      "motion_prompt": "Very slow push-in; rain hiss.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "held beat, rain hiss",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion"
+    },
+    {
+      "id": "s08",
+      "duration": 2.5,
+      "description": "Empty open palm (Jonah's).",
+      "stills_source": "reuse:e01/n06",
+      "motion_prompt": "The palm trembles slightly; raindrops hit the skin.",
+      "speaker": "Jonah",
+      "dialogue": "I kept your voicemail. All eight years.",
+      "delivery": "soft",
+      "tts_speed": 0.9,
+      "caption": "I kept your voicemail. All eight years.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s09",
+      "duration": 3.0,
+      "description": "Hand holding a glowing phone.",
+      "stills_source": "reuse:e01/n10",
+      "motion_prompt": "The phone glow pulses once; slow push-in.",
+      "speaker": "Jonah",
+      "dialogue": "One condition. You play your side first.",
+      "delivery": "measured",
+      "tts_speed": 0.92,
+      "caption": "One condition. You play your side first.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s10",
+      "duration": 2.5,
+      "description": "Mara lowers her raised phone.",
+      "stills_source": "reuse:e01/n02",
+      "motion_prompt": "Her arm lowers slowly; rain falls.",
+      "speaker": "Mara",
+      "dialogue": "I never heard my own side.",
+      "delivery": "shaken",
+      "tts_speed": 0.9,
+      "caption": "I never heard my own side.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s11",
+      "duration": 3.5,
+      "description": "Ellis in profile, rain blowing in through the open door.",
+      "stills_source": "reuse:e01/s05",
+      "motion_prompt": "Slow push-in; rain blows across the frame.",
+      "speaker": "Ellis",
+      "dialogue": "I carried him out. His coat came too.",
+      "delivery": "heavy, confessional",
+      "tts_speed": 0.88,
+      "caption": "I carried him out. His coat came too.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s12",
+      "duration": 2.5,
+      "description": "Coat pocket lit by a buzzing phone.",
+      "stills_source": "reuse:e01/n09",
+      "motion_prompt": "The glow pulses with a buzz; slow push-in.",
+      "speaker": "Ellis",
+      "dialogue": "I hid the key in its pocket.",
+      "delivery": "low, with a buzz underneath",
+      "tts_speed": 0.9,
+      "caption": "I hid the key in its pocket.",
+      "method": "still_motion",
+      "sfx": [
+        "buzz"
+      ]
+    },
+    {
+      "id": "s13",
+      "duration": 2.5,
+      "description": "Brass key in a palm; tag defocused.",
+      "stills_source": "reuse:e01/s04",
+      "motion_prompt": "Very slow push-in; the key sways slightly; tag stays out of focus.",
+      "speaker": "Ellis",
+      "dialogue": "It was never a hotel key.",
+      "delivery": "quiet",
+      "tts_speed": 0.9,
+      "caption": "It was never a hotel key.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s14",
+      "duration": 3.0,
+      "description": "Slow push-in on Mara from behind.",
+      "stills_source": "reuse:e01/n03",
+      "motion_prompt": "Very slow push-in; rain falls.",
+      "speaker": "Mara",
+      "dialogue": "Whose key is it, then?",
+      "delivery": "barely voiced",
+      "tts_speed": 0.9,
+      "caption": "Whose key is it, then?",
+      "method": "still_motion"
+    },
+    {
+      "id": "s15",
+      "duration": 2.5,
+      "description": "Ellis shakes his head.",
+      "stills_source": "reuse:e01/s07",
+      "motion_prompt": "Slow drift left.",
+      "speaker": "Ellis",
+      "dialogue": "Not here. Play it first.",
+      "delivery": "evasive",
+      "tts_speed": 0.92,
+      "caption": "Not here. Play it first.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s16",
+      "duration": 2.5,
+      "description": "Mara's hand held out.",
+      "stills_source": "reuse:e01/n06",
+      "motion_prompt": "The palm steadies and holds; slow push-in.",
+      "speaker": "Mara",
+      "dialogue": "Give me the phone.",
+      "delivery": "steadier",
+      "tts_speed": 0.92,
+      "caption": "Give me the phone.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s17",
+      "duration": 3.5,
+      "description": "Old phone glowing on a concrete step, a gloved hand withdrawing.",
+      "stills_source": "new:c",
+      "motion_prompt": "The gloved hand sets the phone down and withdraws; the glow flickers. Slow push-in.",
+      "speaker": "Jonah",
+      "dialogue": "Press play. Hear what I heard.",
+      "delivery": "quiet menace",
+      "tts_speed": 0.88,
+      "caption": "Press play. Hear what I heard.",
+      "method": "clip",
+      "image_prompt": "a scratched old smartphone lying on a concrete step, screen glowing with a blank abstract glow, a gloved hand leaving the frame, shallow depth of field, no readable text, dim stairwell"
+    },
+    {
+      "id": "s18",
+      "duration": 2.5,
+      "description": "Ellis in profile, wet light on his face.",
+      "stills_source": "reuse:e01/s05",
+      "motion_prompt": "Slow zoom toward his eye.",
+      "speaker": "Ellis",
+      "dialogue": "You won't like what you said.",
+      "delivery": "gentle warning",
+      "tts_speed": 0.9,
+      "caption": "You won't like what you said.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s19",
+      "duration": 3.0,
+      "description": "Boots and red coat hem step down toward the phone.",
+      "stills_source": "reuse:e01/s03",
+      "motion_prompt": "Mara steps down toward the camera; water drips; the camera tracks backward slowly.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "footsteps, drips, rising low drone",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "clip"
+    },
+    {
+      "id": "s20",
+      "duration": 2.5,
+      "description": "Mara's thumb hovers over the glowing phone.",
+      "stills_source": "reuse:e01/n05",
+      "motion_prompt": "The thumb hovers and trembles; the glow pulses.",
+      "speaker": "Jonah",
+      "dialogue": "Your turn, Mara.",
+      "delivery": "almost gentle",
+      "tts_speed": 0.9,
+      "caption": "Your turn, Mara.",
+      "method": "still_motion"
+    },
+    {
+      "id": "s21",
+      "duration": 2.5,
+      "description": "Mara, eyes wet, stares at camera.",
+      "stills_source": "reuse:e01/s06",
+      "motion_prompt": "Very slow push-in.",
+      "speaker": "",
+      "dialogue": "",
+      "delivery": "breath, a click, a hiss of static",
+      "tts_speed": 1.0,
+      "caption": "",
+      "method": "still_motion",
+      "sfx": [
+        {
+          "type": "click",
+          "at": 0.9
+        },
+        {
+          "type": "static",
+          "at": 1.1
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "duration": 3.5,
+      "description": "Looking down the stairwell shaft: spiral rails falling into black, a tiny phone glow on a step far below.",
+      "stills_source": "new:d",
+      "motion_prompt": "Slow push-in down the shaft; the tiny glow pulses once. No text, no signs.",
+      "speaker": "Mara",
+      "dialogue": "I told someone where you are. I am coming.",
+      "delivery": "young, urgent, echoing; hard cut to black on the last echo",
+      "tts_speed": 1.0,
+      "caption": "I told someone where you are. I am coming.",
+      "method": "clip",
+      "audio_fx": "echo",
+      "image_prompt": "top-down view of a stairwell shaft, concentric metal railings spiralling into darkness, one tiny cold glow on a distant step, no signs numbers or floor markings, cinematic"
+    }
+  ],
+  "sound": {
+    "rain": 0.1,
+    "room": 0.3,
+    "drone": 0.05
+  }
+}
