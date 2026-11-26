@@ -13,3 +13,6 @@ Updated 2026-11-15. Times are measured unless marked "estimate". GPU = shared RT
 | Best-of-N clips (planned) | N x 5.7 min per key shot | $0 | estimate |
 | Human time (owner) | each GPU session 2-4 h hands-on | n/a | mostly waiting on downloads and SSH drops |
 Per-episode GPU time with the mixed method (about 20 stills, 4-7 clips): roughly 30-60 min (estimate). All-clip episodes: about 2.5-3 h.
+| Demo rebuild on the Mac from v3 clips (9 shots, voices cached, sound, grade) | about 20 s | $0 | measured 2026-11-26 |
+| Clip motion measurement, 20 clips (`scripts/clip_motion.py`) | a few seconds | $0 | measured |
+| v3 all-clip run, 704x1280 | not logged | $0 | done 2026-11-14/16; at about 5.7 min per clip the estimate is about 55 min |

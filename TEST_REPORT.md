@@ -110,3 +110,22 @@ Per-clip visual review (Claude, from frames):
 Open risk: Claude cannot verify whether any generated face resembles a real person. Rule is "no real people's faces"; the owner should look at the faces with that in mind.
 
 Fix list: ~~normalise loudness~~ done; ~~remove freeze holds~~ done; still open: add rain/ambience or music; re-roll s02, s03, s07 with other seeds; transcribe the audio with a speech-to-text tool to confirm the lines are intelligible (needs a new dependency, owner approval required).
+
+## v3 clips (704x1280, motion prompts rewritten) and rebuild (2026-11-26)
+Clips are `assets/clips_v3/` (made 2026-11-14/16 on the GPU machine; the run was not logged then). Method: `scripts/clip_motion.py` (frame-difference numbers) plus Claude viewing first/middle/last frames of every clip and 8 frames of the rebuilt video. **Not done:** watching in motion, listening, A/V sync by ear (owner).
+
+| Clip | Motion step (old, same shot) | Frames review | Verdict |
+|---|---|---|---|
+| s01 | 0.61 (1.18) | Hand-and-fist held out, almost no movement. The alternate `s01_b` (1.37) shows the key swinging and a push-in | Use `s01_b` |
+| s02 | 2.19 (0.63) | Turns from his back to profile, coat moves. Turns right (prompt said left). **Face and beard now clearly visible** | Fixed, but face visible |
+| s03 | 6.36 (3.11) | Big puddle splash, strong movement. **Walks away from camera** (prompt said toward) | Good motion, wrong direction (harmless) |
+| s04 | 1.05 (1.54) | Key and "Room 12" tag readable, small motion | Fine |
+| s05 | 1.63 (2.14) | Turns and leans to camera, face fully visible | Good motion, mouth visible |
+| s06 | 1.07 (0.91) | Eyes to camera, hand comes up at the end. Scarf/hair do not hide the mouth | Fine, mouth visible |
+| s07 | 0.42 (1.41) | Silhouette, almost no movement | **Weaker than before; re-roll** |
+| s08 | 1.62 (0.81) | Phone and red dot steady, hair moves | Fine for the beat |
+| s09 | 0.59 (1.21) | Figure in doorway is small and barely walks | **Weaker than before; re-roll** |
+
+Summary: motion is clearly better on s02, s03, s08 (and s01 via `s01_b`); worse on s07 and s09. Faces and mouths are visible in s01, s02, s05, s06, s08, so the lip-sync question (decision A or B in the GPU plan) is now real. Identity looks plausible between s01/s06/s08 (Mara) and s02/s05 (Ellis) in a frame review only; not measured. Claude cannot confirm that no face resembles a real person; the owner should look.
+
+Rebuild `out/demo_v3.mp4` (`build.py --mode clip`, voices, sound, film grade, TEST ONLY label): 1080x1920, H.264/AAC, 30.4 s (slightly over the 30 s target), 16.5 MB, built in about 20 s. Loudness -14.1 LUFS, true peak -1.9 dBFS. No frozen or black frames found. Silences of 1.0-4.2 s between lines remain (longest at 9.7-13.9 s, around s04-s05).
