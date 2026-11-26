@@ -1,0 +1,13 @@
+# Install torch FIRST using the command from https://pytorch.org/get-started/locally/ for your CUDA version
+# (Blackwell cards need a CUDA 12.8+ build; the n7 driver reports CUDA 13.2). Then:
+git+https://github.com/huggingface/diffusers
+transformers
+accelerate
+bitsandbytes>=0.46.1
+sentencepiece
+protobuf
+ftfy
+imageio
+imageio-ffmpeg
+pillow
+huggingface_hub
