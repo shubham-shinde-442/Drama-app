@@ -1,0 +1,128 @@
+{
+  "title": "The Key (Phase 0 demo, prompts v3: motion rewritten)",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "style": "cinematic night rain, 9:16 vertical, shot on 35mm film, anamorphic lens, fine film grain, practical neon lighting, realistic, natural unretouched skin with visible pores and fine lines, matte skin, subtle imperfections, no airbrushing",
+  "characters": {
+    "Mara": {
+      "voice": "af_heart",
+      "look": "woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character"
+    },
+    "Ellis": {
+      "voice": "am_michael",
+      "look": "man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character"
+    }
+  },
+  "location": "a rain-soaked rooftop car park at night, neon sign glow, puddles",
+  "shots": [
+    {
+      "id": "s01",
+      "duration": 3.0,
+      "description": "HOOK. Mara looks straight into the camera and holds the brass key out toward it.",
+      "image_prompt": "three-quarter profile of Mara, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, face half in deep shadow, her lower face turned away, a brass key held out toward camera sharp in the foreground, shallow depth of field, rooftop car park at night, neon edge light",
+      "motion_prompt": "Mara thrusts the brass key out toward the camera with a sharp arm movement and it swings back and forth on its ring. The camera pushes in fast toward the key. Heavy rain streams down, wet hair whips in the wind, her eyes stay locked on the lens.",
+      "speaker": "Mara",
+      "dialogue": "Eight years. You let me think it was an accident.",
+      "caption": "Eight years. You let me think it was an accident.",
+      "delivery": "controlled anger, quiet and tight, a tremor on 'eight years'",
+      "tts_speed": 0.92
+    },
+    {
+      "id": "s02",
+      "duration": 3.0,
+      "description": "Ellis seen from behind, standing at the roof edge, shrugging.",
+      "image_prompt": "medium shot of Ellis from behind, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, looking out over the rain-soaked rooftop car park, neon glow on wet ground, back of his head and shoulders in focus",
+      "motion_prompt": "Ellis lifts both shoulders in a big visible shrug, then his head drops and he turns his whole body away to the left. His coat flaps in the wind. The camera arcs clearly to the left around him. Heavy rain falls, neon reflections shimmer on the wet ground.",
+      "speaker": "Ellis",
+      "dialogue": "It was an accident, Mara. Let it go.",
+      "caption": "It was an accident, Mara. Let it go.",
+      "delivery": "dismissive and tired, falsely calm, slight sigh before 'Let it go'",
+      "tts_speed": 0.95
+    },
+    {
+      "id": "s03",
+      "duration": 3.0,
+      "description": "Mara's boots and coat hem walking toward camera through puddles.",
+      "image_prompt": "low angle tracking shot of Mara walking toward the camera, waist down, red wool coat hem and black boots splashing through puddles on a rooftop car park at night, neon reflections, shallow depth of field",
+      "motion_prompt": "Mara strides quickly toward the camera, each boot stepping hard into a puddle with a big splash, the red coat hem swinging wide. The camera tracks backward fast to stay ahead of her. Heavy rain, water ripples and neon reflections wobble.",
+      "speaker": "Mara",
+      "dialogue": "Then why did you keep this?",
+      "caption": "Then why did you keep this?",
+      "delivery": "cold and deliberate, rising slightly on 'keep'",
+      "tts_speed": 0.92
+    },
+    {
+      "id": "s04",
+      "duration": 2.5,
+      "description": "Insert: key in her palm, a tag reading Room 12.",
+      "image_prompt": "extreme close-up of a wet open palm holding an old brass key with a paper tag reading 'Room 12', raindrops on the skin, natural skin texture, neon reflections, shallow depth of field",
+      "motion_prompt": "The open palm shakes noticeably and the brass key swings back and forth on its ring, the paper tag swaying with it. Raindrops hit the skin and splash. The camera pushes in steadily on the key, the tag text stays readable.",
+      "speaker": "",
+      "dialogue": "",
+      "caption": "Room 12"
+    },
+    {
+      "id": "s05",
+      "duration": 3.0,
+      "description": "Ellis freezes, half his face in shadow, mouth hidden.",
+      "image_prompt": "medium shot of Ellis in profile, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, half his face in deep shadow, mouth in shadow, eyes catching a neon highlight, rain streaming down, rooftop at night",
+      "motion_prompt": "Ellis snaps his head from profile toward the camera, his shoulders stiffen and his whole body jolts in a startled flinch. Rain streaks across the frame. The camera pushes in quickly, neon lights flicker.",
+      "speaker": "Ellis",
+      "dialogue": "Where did you find that?",
+      "caption": "Where did you find that?",
+      "delivery": "startled, breath caught, voice drops on 'that'",
+      "tts_speed": 0.9
+    },
+    {
+      "id": "s06",
+      "duration": 3.5,
+      "description": "Mara over Ellis's shoulder, hair across her mouth.",
+      "image_prompt": "over-the-shoulder shot from behind Ellis, in soft focus Mara facing him, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, wet hair across the lower half of her face, scarf up, only her eyes visible, rooftop at night, neon bokeh",
+      "motion_prompt": "Mara tilts her head up sharply and steps one pace closer, her scarf and wet hair blowing hard in the wind. The camera sways with a clear handheld motion and drifts slowly right. Heavy rain falls, the foreground shoulder stays still.",
+      "speaker": "Mara",
+      "dialogue": "In my brother's coat. The one you said was lost.",
+      "caption": "In my brother's coat. The one you said was lost.",
+      "delivery": "flat and cutting, controlled grief underneath, slow on 'lost'",
+      "tts_speed": 0.88
+    },
+    {
+      "id": "s07",
+      "duration": 3.0,
+      "description": "TWIST. Ellis in silhouette, head lowered, backlit by neon.",
+      "image_prompt": "Ellis in silhouette, man in his mid 40s, short grey hair, grey stubble, charcoal suit, no tie, rain-soaked, natural weathered skin, fictional character, head lowered, backlit by neon so his face stays in deep shadow, rain dripping from his hair, rooftop at night",
+      "motion_prompt": "Ellis raises his head and straightens up slowly but clearly, taking a deep shuddering breath, his shoulders heaving. Rain drips and runs off his hair and jacket. The camera pushes in with visible speed, neon backlight flickers, his face stays in shadow.",
+      "speaker": "Ellis",
+      "dialogue": "He was not supposed to be in that room.",
+      "caption": "He was not supposed to be in that room.",
+      "delivery": "broken whisper, guilt, long pause after 'room'",
+      "tts_speed": 0.85
+    },
+    {
+      "id": "s08",
+      "duration": 2.5,
+      "description": "Mara raises her phone: a red recording dot hides her face.",
+      "image_prompt": "Mara holding up a smartphone with a glowing red recording dot on screen, the phone covers her face, woman in her early 30s, shoulder-length dark brown hair, red wool coat, rain-soaked, natural unretouched skin, fictional character, rooftop at night, cinematic",
+      "motion_prompt": "Mara jerks the phone up in front of her face and holds it steady while the red recording dot blinks on and off. The camera pushes in fast on the phone. Heavy rain, her wet hair and coat collar whip in the wind.",
+      "speaker": "Mara",
+      "dialogue": "Say it again.",
+      "caption": "Say it again.",
+      "delivery": "low, steady, almost a command",
+      "tts_speed": 0.9
+    },
+    {
+      "id": "s09",
+      "duration": 3.5,
+      "description": "CLIFFHANGER. A rooftop door opens behind them; a silhouette steps out.",
+      "image_prompt": "wide shot of a rooftop stairwell door opening behind two people, a dark silhouette of a man standing in the doorway backlit by white light, rain, neon glow, cinematic, 9:16",
+      "motion_prompt": "The silhouette walks out of the doorway with three strong strides toward the camera, getting larger in frame, door swinging wide behind it. The white backlight flares and spills across the wet ground. The camera pushes in fast, rain pours hard.",
+      "speaker": "Ellis",
+      "dialogue": "Too late. He is already here.",
+      "caption": "Too late. He is already here.",
+      "delivery": "hushed and fearful, trailing off on 'here'",
+      "tts_speed": 0.88
+    }
+  ]
+}
