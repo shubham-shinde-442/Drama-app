@@ -1,0 +1,5 @@
+# Python 3.12 venv. All free / open source.
+pillow
+numpy
+soundfile
+kokoro>=0.9.4   # TTS (Apache-2.0); needs espeak-ng installed (brew install espeak-ng)

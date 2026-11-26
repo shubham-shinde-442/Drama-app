@@ -1,0 +1,11 @@
+.venv/
+out/
+assets/stills/*
+assets/clips/*
+!assets/stills/.gitkeep
+!assets/clips/.gitkeep
+__pycache__/
+.DS_Store
+node_modules/
+gen2_out/
+native/.claude/
