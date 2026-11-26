@@ -39,6 +39,6 @@ Assets: `assets/stills/<id>.png|jpg`, `assets/clips/<id>.mp4` (ids from shots.js
 - [x] Step 4 notebook: FLUX.1-schnell stills + Wan 2.2 clips (UNTESTED — no GPU here) + clip mode (tested with synthetic clip)
 - [x] Step 5 TEST_REPORT.md filled in with the 2026-11-13 run (owner to review unreviewed rows)
 - [x] Real run done: FLUX stills + Wan clips on a 24 GB NVIDIA GPU (scripts/gen_visuals.py), out/demo_ai.mp4 built
-- [ ] Next: resume from the progress log at the end of GPU_SESSION_PLAN.md (testing paused 2026-11-13); then voice and lip-sync tests (TESTS_NEXT_GPU.md)
+- [ ] Next: re-roll s07 and s09 (weak motion in v3); voice and lip-sync tests on the GPU (progress log at the end of GPU_SESSION_PLAN.md, TESTS_NEXT_GPU.md). v3 clips reviewed and `out/demo_v3.mp4` rebuilt 2026-11-26
 - [ ] Still open: character consistency, licence verification
 - [x] First GPU session cleaned up 2026-11-13. A SECOND session set up the same day is NOT cleaned up yet: ~/gen-work, ~/gen-cache (about 69 GB), ~/gen-venv on the GPU machine, and the Hugging Face token (owner to revoke).

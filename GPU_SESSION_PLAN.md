@@ -62,3 +62,10 @@ Lessons from this session:
 - Downloads can stall for minutes; restart the same command and it resumes. Check progress with the size of `*.incomplete` files in `~/gen-cache`, not `du -sh` (it rounds to GB).
 - The GPU machine's cache is about 69 GB (FLUX ~36 GB, Wan ~33 GB, plus ~5 GB of stale partial files). If it is deleted, re-downloading took over an hour this time.
 - `pip install` everything with `--no-cache-dir`.
+
+## Progress log update (2026-11-26)
+- Stage 4 was already run on 2026-11-14/16: `assets/clips_v3/` has s01-s09 (plus alternate `s01_b`) at 704x1280, 73 frames, with the rewritten motion prompts (`shots.json` is v3). The earlier "next when resuming" steps 1-3 above are done.
+- Reviewed in `TEST_REPORT.md` ("v3 clips"). Most clips moved more. **s07 and s09 are weaker; re-roll them** (`--only s07,s09 --seed <new>`) in the next session.
+- Stage 7 done for the v3 clips: `out/demo_v3.mp4` rebuilt and QA'd on the Mac.
+- Stage 5 inputs are ready: `scripts/voice_test_lines.py` writes `out/voice_test/lines.json` (s06, s07 text, delivery notes) and the Kokoro baseline WAVs. The per-model commands are still not written: they must come from each project's own example code and weights licence, which have not been read.
+- Still open: stage 5 (voice) and stage 6 (lip-sync) on the GPU machine, and stage 8 cleanup plus token revoke.
