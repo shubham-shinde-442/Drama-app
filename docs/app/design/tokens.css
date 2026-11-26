@@ -1,0 +1,150 @@
+/* ROOM 12 design tokens. Dark only. System font stack, no external assets.
+   Contrast ratios for every pair are listed in VISUAL.md section 2 (calculated, WCAG 2.x formula). */
+:root {
+  color-scheme: dark;
+
+  /* ---- Colour: surfaces ---- */
+  --c-bg: #0b0b0e;          /* page */
+  --c-surface: #15151b;     /* sheet, row hover/focus */
+  --c-surface-2: #1e1e26;   /* secondary button fill */
+  --c-black: #000000;       /* player background */
+
+  /* ---- Colour: text ---- */
+  --c-text: #f3f0ee;
+  --c-text-muted: #b4b1bb;  /* old #a29fa8 passed too; lifted for headroom on surface-2 */
+  --c-on-primary: #ffffff;  /* old #f3f0ee on red was 4.40:1 (fail) */
+  --c-toast-text: #111111;
+  --c-toast-bg: #f3f0ee;
+
+  /* ---- Colour: brand and status ---- */
+  --c-primary: #d6282f;         /* kept from v0 */
+  --c-primary-pressed: #a8141b; /* replaces #ff4a52 pressed fill (white text was 2.91:1) */
+  --c-accent: #ff6a70;          /* text-sized accent on dark (links, "Continue") */
+  --c-free: #79d68f;
+  --c-locked: #ffb5b8;
+  --c-soon: #e8d28a;
+  --c-unlocked: #8fd0ff;
+  --c-demo: #ffd479;
+  --c-demo-text: #1a1300;
+  --c-border: #6b6a76;      /* UI component boundary, >= 3:1 on bg/surface/surface-2 */
+  --c-divider: #26262f;     /* decorative only, never the sole boundary of a control */
+
+  /* ---- Colour: over-video (must work on any frame, worst case = white video) ---- */
+  --c-scrim-chip: rgba(0, 0, 0, 0.72);   /* badge, icon buttons, caption background */
+  --c-scrim-top: linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  --c-scrim-bottom: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.78) 45%);
+  --c-on-video: #ffffff;
+  --c-on-video-ring: rgba(255, 255, 255, 0.7);
+  --c-progress-track: #8a8a8a;           /* solid; 3.4:1 vs worst-case scrim, white fill 3.45:1 vs track */
+  --c-progress-fill: #ffffff;
+  --c-overlay: rgba(0, 0, 0, 0.66);      /* behind paywall sheet */
+  --hero-shade: linear-gradient(180deg, rgba(11, 11, 14, 0.05) 15%, rgba(11, 11, 14, 0.78) 58%, #0b0b0e 100%);
+
+  /* ---- Type (system stack only) ---- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --fs-xs: 0.8125rem;   /* 13 px: footer, tags */
+  --fs-sm: 0.875rem;    /* 14 px */
+  --fs-md: 1rem;        /* 16 px body */
+  --fs-lg: 1.0625rem;   /* 17 px buttons (bold) */
+  --fs-xl: 1.5rem;      /* 24 px sheet title */
+  --fs-hero: clamp(2.25rem, 9vw + 0.5rem, 2.75rem); /* 36-44 px, large text */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.05;
+  --lh-body: 1.45;
+  --ls-hero: 0.08em;
+  --ls-label: 0.12em;
+
+  /* ---- Spacing (4 px base) ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --app-max-width: 480px;
+
+  /* ---- Radii ---- */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.6);
+  --shadow-toast: 0 6px 20px rgba(0, 0, 0, 0.55);
+
+  /* ---- Z-index layers ---- */
+  --z-base: 0;
+  --z-hero-shade: 1;
+  --z-player: 5;
+  --z-player-tap: 6;
+  --z-player-chrome: 7;
+  --z-captions: 6;      /* above video, below chrome so controls stay tappable */
+  --z-sheet: 10;
+  --z-toast: 20;
+
+  /* ---- Motion ---- */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---- Controls ---- */
+  --hit-min: 44px;            /* all player controls and primary buttons */
+  --hit-row: 56px;            /* episode row minimum height */
+  --icon-size: 24px;          /* glyph inside a 44 px target */
+  --player-btn: 44px;
+  --player-btn-lg: 52px;      /* play/pause centre mark */
+  --bar-hit: 44px;            /* seek bar touch height; visible track is thinner */
+  --bar-track: 4px;
+  --bar-track-focus: 6px;
+  --bar-thumb: 14px;
+  --controls-h: 120px;        /* bottom control cluster incl. bar and row, excl. safe area */
+
+  /* ---- Captions (over video) ---- */
+  --cc-color: var(--c-on-video);
+  --cc-bg: var(--c-scrim-chip);
+  --cc-font-size: clamp(1rem, 4.2vw, 1.25rem);   /* 16-20 px */
+  --cc-line-height: 1.35;
+  --cc-weight: 600;
+  --cc-max-width: min(86%, 34ch);
+  --cc-pad: 4px 10px;
+  --cc-radius: var(--r-sm);
+  /* lift above the control cluster and the OS home indicator */
+  --cc-bottom: calc(var(--controls-h) + var(--safe-b) + var(--sp-3));
+  --cc-bottom-controls-hidden: calc(var(--safe-b) + var(--sp-8));
+
+  /* ---- Focus ---- */
+  --focus-width: 3px;
+  --focus-color: #ffffff;
+  --focus-halo: 0 0 0 5px rgba(0, 0, 0, 0.85);   /* dark halo so the ring reads over light video */
+  --focus-offset: 2px;
+}
+
+/* Focus ring: use on every interactive element. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+  box-shadow: var(--focus-halo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows high contrast / forced colours: keep boundaries and focus visible. */
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; box-shadow: none; }
+}
