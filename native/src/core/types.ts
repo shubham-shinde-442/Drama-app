@@ -1,0 +1,45 @@
+export interface Episode {
+  n: number;
+  title?: string;
+  video?: string;
+  poster?: string;
+  captions?: string;
+  durationSec?: number;
+  placeholder?: boolean;
+  publishedAt?: string;
+}
+export interface Series {
+  id?: string;
+  title?: string;
+  tagline?: string;
+  genre?: string;
+  aiLabel?: string;
+  freeEpisodes?: number;
+  poster?: string;
+}
+export interface Catalog { schema: 1; series: Series; episodes: Episode[] }
+export interface Entitlements { weeklyUntil: number; episodes: number[] }
+export interface Settings { muted: boolean; captions: boolean }
+export interface AppState {
+  v: 1;
+  /** last episode OPENED (not necessarily played or finished) */
+  last: number | null;
+  progress: Record<string, number>;
+  entitlements: Entitlements;
+  settings: Settings;
+  noticeShown: { storage: boolean };
+  /** Liked episode numbers (sorted, unique). */
+  likes: number[];
+  /** Series is on My List. Stage 1 has a single series, so this is a boolean; it becomes a list of series ids when there are more. */
+  myList: boolean;
+}
+export interface StorageLike {
+  getItem(k: string): string | null | Promise<string | null>;
+  setItem(k: string, v: string): void | Promise<void>;
+  removeItem(k: string): void | Promise<void>;
+}
+export interface SyncStorage {
+  getItem(k: string): string | null;
+  setItem(k: string, v: string): void;
+  removeItem(k: string): void;
+}

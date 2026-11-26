@@ -1,0 +1,94 @@
+import assert from "../testing/assert";
+import { continueWatching, unlockedEpisodes, timeLeftSec, formatTimeLeft, progressFraction, headerOpacity, parseUiPrefs, serializeUiPrefs, defaultUiPrefs, displayName } from "../screens/tabs/logic";
+import type { AppState, Catalog } from "../core/types";
+
+const cat: Catalog = {
+  schema: 1,
+  series: { freeEpisodes: 2 },
+  episodes: [
+    { n: 1, title: "A", video: "a.mp4", durationSec: 60 },
+    { n: 2, title: "B", video: "b.mp4", durationSec: 90 },
+    { n: 3, title: "C", video: "c.mp4", durationSec: 100 },
+    { n: 4, title: "D", video: "d.mp4", durationSec: 100 },
+    { n: 5, title: "E" },
+  ],
+};
+const base = (over: Partial<AppState> = {}): AppState => ({
+  v: 1, last: null, progress: {}, entitlements: { weeklyUntil: 0, episodes: [] },
+  settings: { muted: false, captions: true }, noticeShown: { storage: false }, likes: [], myList: false, ...over,
+});
+const NOW = 1_000_000;
+
+test("continueWatching: none without progress", () => {
+  assert.equal(continueWatching(cat, base(), NOW), null);
+});
+test("continueWatching: prefers state.last when it has progress", () => {
+  const r = continueWatching(cat, base({ last: 2, progress: { "1": 10, "2": 30 } }), NOW);
+  assert.equal(r && r.episode.n, 2);
+  assert.equal(r && r.positionSec, 30);
+  assert.equal(r && r.leftSec, 60);
+});
+test("continueWatching: falls back to highest episode with progress", () => {
+  const r = continueWatching(cat, base({ last: 3, progress: { "1": 10, "2": 20 } }), NOW);
+  assert.equal(r && r.episode.n, 2);
+});
+test("continueWatching: ignores locked and unplayable episodes", () => {
+  assert.equal(continueWatching(cat, base({ progress: { "3": 20, "5": 5 } }), NOW), null);
+});
+test("continueWatching: ignores zero or bad progress", () => {
+  assert.equal(continueWatching(cat, base({ last: 1, progress: { "1": 0 } }), NOW), null);
+  assert.equal(continueWatching(cat, base({ progress: { "1": NaN as unknown as number } }), NOW), null);
+});
+test("continueWatching: progress >= duration is not resumable", () => {
+  assert.equal(continueWatching(cat, base({ last: 1, progress: { "1": 60 } }), NOW), null);
+});
+test("unlockedEpisodes: only paid unlocks", () => {
+  assert.deepEqual(unlockedEpisodes(cat, base(), NOW).map((e) => e.n), []);
+  assert.deepEqual(unlockedEpisodes(cat, base({ entitlements: { weeklyUntil: 0, episodes: [4] } }), NOW).map((e) => e.n), [4]);
+  assert.deepEqual(unlockedEpisodes(cat, base({ entitlements: { weeklyUntil: NOW + 1000, episodes: [] } }), NOW).map((e) => e.n), [3, 4]);
+});
+test("timeLeftSec and progressFraction", () => {
+  assert.equal(timeLeftSec(30, 90), 60);
+  assert.equal(timeLeftSec(200, 90), 0);
+  assert.equal(timeLeftSec(30, undefined), null);
+  assert.equal(progressFraction(45, 90), 0.5);
+  assert.equal(progressFraction(500, 90), 1);
+  assert.equal(progressFraction(5, 0), 0);
+  assert.equal(progressFraction(-5, 90), 0);
+});
+test("formatTimeLeft", () => {
+  assert.equal(formatTimeLeft(null), "");
+  assert.equal(formatTimeLeft(0), "Almost done");
+  assert.equal(formatTimeLeft(45), "45 s left");
+  assert.equal(formatTimeLeft(60), "1 min left");
+  assert.equal(formatTimeLeft(61), "2 min left");
+  assert.equal(formatTimeLeft(150), "3 min left");
+});
+test("headerOpacity ramps 0..1 between 24 and 96", () => {
+  assert.equal(headerOpacity(0), 0);
+  assert.equal(headerOpacity(24), 0);
+  assert.equal(headerOpacity(60), 0.5);
+  assert.equal(headerOpacity(96), 1);
+  assert.equal(headerOpacity(1000), 1);
+  assert.equal(headerOpacity(-50), 0);
+  assert.equal(headerOpacity(NaN), 0);
+});
+test("ui prefs parse/serialize", () => {
+  assert.deepEqual(parseUiPrefs(null), defaultUiPrefs);
+  assert.deepEqual(parseUiPrefs("not json"), defaultUiPrefs);
+  assert.deepEqual(parseUiPrefs('{"haptics":false}'), { ...defaultUiPrefs, haptics: false });
+  assert.deepEqual(parseUiPrefs('{"haptics":"no"}'), defaultUiPrefs);
+  assert.deepEqual(parseUiPrefs(serializeUiPrefs({ ...defaultUiPrefs, haptics: false })), { ...defaultUiPrefs, haptics: false });
+});
+test("displayName falls back to Guest", () => {
+  assert.equal(displayName(null, "Guest"), "Guest");
+  assert.equal(displayName({ displayName: "  ", email: "a@b.c" }, "Guest"), "a@b.c");
+  assert.equal(displayName({ displayName: "Ana", email: "a@b.c" }, "Guest"), "Ana");
+});
+
+test("ui prefs: new playback toggles default on, older saved prefs keep working, bad types fall back", () => {
+  assert.deepEqual(defaultUiPrefs, { haptics: true, autoHideControls: true, autoAdvance: true });
+  assert.deepEqual(parseUiPrefs('{"haptics":false}'), { haptics: false, autoHideControls: true, autoAdvance: true });
+  assert.deepEqual(parseUiPrefs('{"autoHideControls":false,"autoAdvance":"no"}'), { haptics: true, autoHideControls: false, autoAdvance: true });
+  assert.deepEqual(parseUiPrefs(serializeUiPrefs({ haptics: false, autoHideControls: false, autoAdvance: false })), { haptics: false, autoHideControls: false, autoAdvance: false });
+});

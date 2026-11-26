@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "series": {
+    "id": "room-12",
+    "title": "ROOM 12",
+    "tagline": "Eight years ago she made one call. Tonight she hears who answered.",
+    "genre": "Thriller",
+    "aiLabel": "AI-generated fictional series",
+    "freeEpisodes": 2
+  },
+  "episodes": [
+    { "n": 1, "title": "Too Late", "video": "media/ep1.mp4", "poster": "media/ep1.jpg", "captions": "media/ep1.vtt", "durationSec": 87, "placeholder": true },
+    { "n": 2, "title": "Say Your Side", "video": "media/ep2.mp4", "poster": "media/ep2.jpg", "captions": "media/ep2.vtt", "durationSec": 69, "placeholder": true },
+    { "n": 3, "title": "The Key", "video": "media/ep3.mp4", "poster": "media/ep3.jpg", "captions": "media/ep3.vtt", "durationSec": 30, "placeholder": true },
+    { "n": 4, "title": "Coming soon" },
+    { "n": 5, "title": "Coming soon" },
+    { "n": 6, "title": "Coming soon" }
+  ]
+}
