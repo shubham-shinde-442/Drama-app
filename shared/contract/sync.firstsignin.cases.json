@@ -1,0 +1,1025 @@
+{
+ "_doc": "firstSignInMerge(local, remote, meta, seriesId, now, opts) -> {state, meta, toPush, backup, reset}. expect.state is the full resulting state (settings and entitlements must be untouched); expect.dirty = meta.dirty; expect.userId/migrated checked on meta.",
+ "cases": [
+  {
+   "name": "legacy local, empty server: everything is pushed with t=0",
+   "local": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 2,
+     "progress": {
+      "2": 30
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "last/room12",
+      "value": 2,
+      "t": 0
+     },
+     {
+      "key": "progress/room12/2",
+      "value": 30,
+      "t": 0
+     }
+    ],
+    "dirty": [
+     "last/room12",
+     "progress/room12/2"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "legacy local conflict: server wins (t=0), local-only keys kept and pushed",
+   "local": {
+    "last": 4,
+    "progress": {
+     "3": 40,
+     "4": 8
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 4,
+     "progress": {
+      "3": 10,
+      "4": 8
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "last/room12",
+      "value": 4,
+      "t": 0
+     },
+     {
+      "key": "progress/room12/4",
+      "value": 8,
+      "t": 0
+     }
+    ],
+    "dirty": [
+     "last/room12",
+     "progress/room12/4"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "server-only data is adopted (likes, myList, last)",
+   "local": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 50
+    },
+    {
+     "key": "myList/room12",
+     "value": true,
+     "t": 60
+    },
+    {
+     "key": "last/room12",
+     "value": 5,
+     "t": 70
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 5,
+     "progress": {},
+     "likes": [
+      1
+     ],
+     "myList": true,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "stamped local newer than server wins and is pushed",
+   "local": {
+    "last": null,
+    "progress": {
+     "3": 44
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 500
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "3": 44
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "progress/room12/3",
+      "value": 44,
+      "t": 500
+     }
+    ],
+    "dirty": [
+     "progress/room12/3"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "last: legacy local (t=0) loses to server last",
+   "local": {
+    "last": 2,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "last/room12",
+     "value": 5,
+     "t": 100
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 5,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "server tombstone removes a legacy position",
+   "local": {
+    "last": 3,
+    "progress": {
+     "3": 55
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 300
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 3,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "last/room12",
+      "value": 3,
+      "t": 0
+     }
+    ],
+    "dirty": [
+     "last/room12"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "server unlike beats a legacy like",
+   "local": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     2
+    ],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "like/room12/2",
+     "value": false,
+     "t": 100
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "identical data on both sides: nothing to push",
+   "local": {
+    "last": null,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 30,
+     "t": 100
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 30
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "different user, default: local progress/likes/list/last reset, settings and entitlements kept",
+   "local": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "likes": [
+     1
+    ],
+    "myList": true,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "userId": "u1",
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/7",
+     "value": 3,
+     "t": 9
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u2"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "7": 3
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": true,
+    "migrated": true,
+    "userId": "u2"
+   }
+  },
+  {
+   "name": "different user, keep local: merged and pushed",
+   "local": {
+    "last": null,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "userId": "u1"
+   },
+   "remote": [
+    {
+     "key": "progress/room12/7",
+     "value": 3,
+     "t": 9
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u2",
+    "keepLocalForNewUser": true
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 30,
+      "7": 3
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "progress/room12/2",
+      "value": 30,
+      "t": 0
+     }
+    ],
+    "dirty": [
+     "progress/room12/2"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u2"
+   }
+  },
+  {
+   "name": "same user again after migration: no backup, dirty records pushed",
+   "local": {
+    "last": null,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "userId": "u1",
+    "migrated": true,
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "remote": [],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 30
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "progress/room12/2",
+      "value": 30,
+      "t": 100
+     }
+    ],
+    "dirty": [
+     "progress/room12/2"
+    ],
+    "backup": false,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "same user again: remote winner leaves dirty and is not pushed",
+   "local": {
+    "last": null,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "userId": "u1",
+    "migrated": true,
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 5
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": false,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "hostile remote: other series, junk, far-future clamp (local stamped last wins and is pushed)",
+   "local": {
+    "last": 2,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "fields": {
+     "last/room12": {
+      "t": 1060000
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "last/other",
+     "value": 9,
+     "t": 1
+    },
+    null,
+    "x",
+    {
+     "key": "last/room12",
+     "value": 4,
+     "t": 260200000
+    },
+    {
+     "key": "like/room12/1",
+     "value": "x",
+     "t": 1
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": 2,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [
+     {
+      "key": "last/room12",
+      "value": 2,
+      "t": 1060000
+     }
+    ],
+    "dirty": [
+     "last/room12"
+    ],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "hostile remote: duplicates of one key resolve by the normal rule",
+   "local": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 200
+    },
+    {
+     "key": "progress/room12/2",
+     "value": 1,
+     "t": 100
+    },
+    {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "opts": {
+    "userId": "u1"
+   },
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 9
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  },
+  {
+   "name": "no opts: userId stays as in meta",
+   "local": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true,
+     "captions": false
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {
+    "userId": "u1"
+   },
+   "remote": [],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true,
+      "captions": false
+     },
+     "entitlements": {
+      "weeklyUntil": 5,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": false,
+    "migrated": true,
+    "userId": "u1"
+   }
+  }
+ ]
+}

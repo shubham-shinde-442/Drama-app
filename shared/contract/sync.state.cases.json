@@ -1,0 +1,1282 @@
+{
+ "_doc": "noteLocalChange(prev,next,meta,seriesId,now) -> meta.fields/dirty; applyRecords(state,meta,remote,seriesId,now) -> state/dirty(/fields). meta in a case is a partial override of newSyncMeta('client-0001'); fields in expect are compared as a subset when 'fields' is given for apply cases and exactly for note cases (only keys listed plus those in meta).",
+ "noteCases": [
+  {
+   "name": "first play: progress and last stamped",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {
+     "3": 12
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 5000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 5000
+     },
+     "last/room12": {
+      "t": 5000
+     }
+    },
+    "dirty": [
+     "last/room12",
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "recordPlayed under 3 s is a no-op (state unchanged)",
+   "prev": {
+    "last": 3,
+    "progress": {
+     "3": 12
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {
+     "3": 12
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 5000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "position moves forward",
+   "prev": {
+    "last": 3,
+    "progress": {
+     "3": 12
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {
+     "3": 17
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 1000
+     },
+     "last/room12": {
+      "t": 1000
+     }
+    }
+   },
+   "now": 6000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 6000
+     },
+     "last/room12": {
+      "t": 1000
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "markEnded: progress tombstone, last unchanged",
+   "prev": {
+    "last": 3,
+    "progress": {
+     "3": 55
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 7000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 7000,
+      "del": true
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "markEnded on a new episode: tombstone and last",
+   "prev": {
+    "last": 2,
+    "progress": {
+     "3": 55
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 7000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 7000,
+      "del": true
+     },
+     "last/room12": {
+      "t": 7000
+     }
+    },
+    "dirty": [
+     "last/room12",
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "rewatch after tombstone: position stamp replaces del",
+   "prev": {
+    "last": 3,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": 3,
+    "progress": {
+     "3": 8
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 100,
+      "del": true
+     }
+    }
+   },
+   "now": 9000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 9000
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "like on",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     2
+    ],
+    "myList": false
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "like/room12/2": {
+      "t": 100,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "like off keeps a stamp (tombstone-like)",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     2
+    ],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 200,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "like/room12/2": {
+      "t": 200,
+      "on": false
+     }
+    },
+    "dirty": [
+     "like/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "two likes at once",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     1,
+     4
+    ],
+    "myList": false
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "like/room12/1": {
+      "t": 100,
+      "on": true
+     },
+     "like/room12/4": {
+      "t": 100,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/1",
+     "like/room12/4"
+    ]
+   }
+  },
+  {
+   "name": "myList on",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "myList/room12": {
+      "t": 100,
+      "on": true
+     }
+    },
+    "dirty": [
+     "myList/room12"
+    ]
+   }
+  },
+  {
+   "name": "myList off",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "myList/room12": {
+      "t": 100,
+      "on": false
+     }
+    },
+    "dirty": [
+     "myList/room12"
+    ]
+   }
+  },
+  {
+   "name": "stamp never goes backwards when the device clock does",
+   "prev": {
+    "last": null,
+    "progress": {
+     "3": 5
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {
+     "3": 9
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 500
+     }
+    }
+   },
+   "now": 400,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 500
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "existing dirty keys are kept and merged, sorted, unique",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {
+    "dirty": [
+     "progress/room12/1",
+     "myList/room12"
+    ]
+   },
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "myList/room12": {
+      "t": 100,
+      "on": true
+     }
+    },
+    "dirty": [
+     "myList/room12",
+     "progress/room12/1"
+    ]
+   }
+  },
+  {
+   "name": "web state without likes/myList: only progress and last",
+   "prev": {
+    "last": null,
+    "progress": {}
+   },
+   "next": {
+    "last": 2,
+    "progress": {
+     "2": 4
+    }
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     },
+     "last/room12": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "last/room12",
+     "progress/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "settings and entitlements changes are not synced",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": false
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true
+    },
+    "entitlements": {
+     "weeklyUntil": 9,
+     "episodes": [
+      1
+     ]
+    }
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "hostile: junk progress keys and values are ignored",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {
+     "0": 5,
+     "2": -4,
+     "3": null,
+     "4": "x",
+     "abc": 5,
+     "-1": 5
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "hostile: invalid now leaves meta untouched",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {},
+   "now": null,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "hostile: negative now leaves meta untouched",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {},
+   "now": -1,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "last reset to null is not synced",
+   "prev": {
+    "last": 2,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  }
+ ],
+ "applyCases": [
+  {
+   "name": "ex1 two devices, different episodes: both kept",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     },
+     "last/room12": {
+      "t": 100
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 12,
+     "t": 110
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": 2,
+     "progress": {
+      "2": 30,
+      "3": 12
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": [],
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     },
+     "last/room12": {
+      "t": 100
+     },
+     "progress/room12/3": {
+      "t": 110
+     }
+    }
+   }
+  },
+  {
+   "name": "ex2 restart on tablet beats older longer position; key leaves dirty",
+   "state": {
+    "last": null,
+    "progress": {
+     "3": 40
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "3": 10
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "local newer than remote: state kept, key stays dirty",
+   "state": {
+    "last": null,
+    "progress": {
+     "3": 40
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 300
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "3": 40
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "ex3 offline web receives tombstone @300 for its @250 position",
+   "state": {
+    "last": 3,
+    "progress": {
+     "3": 55
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 250
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 300
+    },
+    {
+     "key": "last/room12",
+     "value": 3,
+     "t": 300
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": 3,
+     "progress": {},
+     "likes": [],
+     "myList": false
+    },
+    "dirty": [],
+    "fields": {
+     "progress/room12/3": {
+      "t": 300,
+      "del": true
+     },
+     "last/room12": {
+      "t": 300
+     }
+    }
+   }
+  },
+  {
+   "name": "ex3 reverse: rewatch @350 beats tombstone @300",
+   "state": {
+    "last": 3,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 300,
+      "del": true
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": 20,
+     "t": 350
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": 3,
+     "progress": {
+      "3": 20
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "ex3 local rewatch @350 is not removed by tombstone @300",
+   "state": {
+    "last": null,
+    "progress": {
+     "3": 20
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 350
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 300
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "3": 20
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "ex7 stale myList=false @50 loses to server true @400; leaves dirty",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "myList/room12": {
+      "t": 50,
+      "on": false
+     }
+    },
+    "dirty": [
+     "myList/room12"
+    ]
+   },
+   "remote": [
+    {
+     "key": "myList/room12",
+     "value": true,
+     "t": 400
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {},
+     "likes": [],
+     "myList": true
+    },
+    "dirty": [],
+    "fields": {
+     "myList/room12": {
+      "t": 400,
+      "on": true
+     }
+    }
+   }
+  },
+  {
+   "name": "like from server adds, sorted unique",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     3
+    ],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "like/room12/3": {
+      "t": 10,
+      "on": true
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 20
+    },
+    {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 20
+    },
+    {
+     "key": "like/room12/5",
+     "value": true,
+     "t": 30
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {},
+     "likes": [
+      1,
+      3,
+      5
+     ],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "unlike from server removes",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     1,
+     3
+    ],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "like/room12/3": {
+      "t": 10,
+      "on": true
+     }
+    }
+   },
+   "remote": [
+    {
+     "key": "like/room12/3",
+     "value": false,
+     "t": 20
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {},
+     "likes": [
+      1
+     ],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "remote order and duplicates do not matter (older duplicate loses)",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 200
+    },
+    {
+     "key": "progress/room12/2",
+     "value": 4,
+     "t": 100
+    },
+    {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 200
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 9
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "other series records are skipped",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/other/2",
+     "value": 5,
+     "t": 1
+    },
+    {
+     "key": "progress/room12/1",
+     "value": 5,
+     "t": 1
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "1": 5
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "hostile entries are skipped, valid ones applied",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "remote": [
+    null,
+    7,
+    "x",
+    [],
+    {
+     "key": 5
+    },
+    {
+     "key": "progress/room12/2",
+     "value": "5",
+     "t": 1
+    },
+    {
+     "key": "progress/room12/3",
+     "value": 5,
+     "t": 1,
+     "evil": 1
+    },
+    {
+     "key": "like/room12/1",
+     "value": "yes",
+     "t": 5
+    },
+    {
+     "key": "myList/room12",
+     "value": true,
+     "t": -1
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "3": 5
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "remote from the far future is clamped: later local write wins",
+   "state": {
+    "last": null,
+    "progress": {
+     "2": 9
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/2": {
+      "t": 1060000
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 260200000
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "2": 9
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "settings and entitlements are never touched",
+   "state": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false,
+    "settings": {
+     "muted": true
+    },
+    "entitlements": {
+     "weeklyUntil": 7,
+     "episodes": [
+      2
+     ]
+    }
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/1",
+     "value": 5,
+     "t": 1
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "1": 5
+     },
+     "likes": [],
+     "myList": false,
+     "settings": {
+      "muted": true
+     },
+     "entitlements": {
+      "weeklyUntil": 7,
+      "episodes": [
+       2
+      ]
+     }
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "web state without likes/myList: progress applies, nothing else added",
+   "state": {
+    "last": null,
+    "progress": {}
+   },
+   "meta": {},
+   "remote": [
+    {
+     "key": "progress/room12/1",
+     "value": 5,
+     "t": 1
+    }
+   ],
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "1": 5
+     }
+    },
+    "dirty": []
+   }
+  },
+  {
+   "name": "empty or non-array remote is a no-op",
+   "state": {
+    "last": null,
+    "progress": {
+     "1": 5
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {},
+   "remote": "nope",
+   "seriesId": "room12",
+   "now": 1000000,
+   "expect": {
+    "state": {
+     "last": null,
+     "progress": {
+      "1": 5
+     },
+     "likes": [],
+     "myList": false
+    },
+    "dirty": []
+   }
+  }
+ ]
+}

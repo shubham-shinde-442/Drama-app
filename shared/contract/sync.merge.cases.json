@@ -1,0 +1,1173 @@
+{
+ "_doc": "Shared by app/tests/sync.test.mjs and native/src/__tests__/sync.test.ts. mergeRecord(local, remote, serverNow) -> {winner, changedLocal}. Times are ms; serverNow defaults 1000000. Worked examples ex1..ex7 are PHASE_B_DESIGN 5.3.",
+ "cases": [
+  {
+   "name": "no local: remote wins",
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 30,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 30,
+     "t": 100
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex1 different keys are independent records (remote only)",
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 12,
+    "t": 110
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": 12,
+     "t": 110
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex2 newer wins: restart beats longer older position",
+   "local": {
+    "key": "progress/room12/3",
+    "value": 40,
+    "t": 100
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 10,
+    "t": 200
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex2 reverse: older remote loses",
+   "local": {
+    "key": "progress/room12/3",
+    "value": 10,
+    "t": 200
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 40,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": 10,
+     "t": 200
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "ex3 tombstone @300 beats older position @250",
+   "local": {
+    "key": "progress/room12/3",
+    "value": 55,
+    "t": 250
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": null,
+    "deleted": true,
+    "t": 300
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 300
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex3 newer position @350 (rewatch) beats tombstone @300",
+   "local": {
+    "key": "progress/room12/3",
+    "value": null,
+    "deleted": true,
+    "t": 300
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 20,
+    "t": 350
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": 20,
+     "t": 350
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex3 older position @250 does not resurrect tombstone @300",
+   "local": {
+    "key": "progress/room12/3",
+    "value": null,
+    "deleted": true,
+    "t": 300
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 55,
+    "t": 250
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 300
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "ex4 clock skew: +3 days clamped to serverNow, later honest write wins",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 1060000
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 260200000
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 1060000
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "ex4 clamped remote still beats an older local",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 940000
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 260200000
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 1000000
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "clamp boundary: exactly +5min is not clamped",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 1100000
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 1300000
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 1300000
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "clamp boundary: +5min+1ms is clamped",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 1100000
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 1300001
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 9,
+     "t": 1100000
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "local clock also clamped",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 260200000
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 1000010
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 1000010
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex5 tie on t: higher serverT wins (remote)",
+   "local": {
+    "key": "like/room12/1",
+    "value": false,
+    "t": 100,
+    "serverT": 5
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100,
+    "serverT": 9
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 100,
+     "serverT": 9
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex5 tie on t: higher serverT wins (local)",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100,
+    "serverT": 9
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": false,
+    "t": 100,
+    "serverT": 5
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 100,
+     "serverT": 9
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "ex5 tie on t and serverT: like on:true wins (remote on)",
+   "local": {
+    "key": "like/room12/1",
+    "value": false,
+    "t": 100,
+    "serverT": 7
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100,
+    "serverT": 7
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 100,
+     "serverT": 7
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex5 tie on t and serverT: like on:true wins (local on)",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100,
+    "serverT": 7
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": false,
+    "t": 100,
+    "serverT": 7
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 100,
+     "serverT": 7
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "tie: serverT present beats serverT missing",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": false,
+    "t": 100,
+    "serverT": 3
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": false,
+     "t": 100,
+     "serverT": 3
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "tie: myList on:true wins",
+   "local": {
+    "key": "myList/room12",
+    "value": false,
+    "t": 100
+   },
+   "remote": {
+    "key": "myList/room12",
+    "value": true,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "myList/room12",
+     "value": true,
+     "t": 100
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "tie: last, larger episode wins",
+   "local": {
+    "key": "last/room12",
+    "value": 3,
+    "t": 100
+   },
+   "remote": {
+    "key": "last/room12",
+    "value": 5,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "last/room12",
+     "value": 5,
+     "t": 100
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "tie: progress tombstone beats position",
+   "local": {
+    "key": "progress/room12/3",
+    "value": 30,
+    "t": 100
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": null,
+    "deleted": true,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": null,
+     "deleted": true,
+     "t": 100
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "tie: progress larger position wins",
+   "local": {
+    "key": "progress/room12/3",
+    "value": 30,
+    "t": 100
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 50,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/3",
+     "value": 50,
+     "t": 100
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "ex6 idempotent retry: same key and t",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 100
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 100
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "ex7 stale: offline myList=false @50 loses to server true @400",
+   "local": {
+    "key": "myList/room12",
+    "value": false,
+    "t": 50
+   },
+   "remote": {
+    "key": "myList/room12",
+    "value": true,
+    "t": 400
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "myList/room12",
+     "value": true,
+     "t": 400
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "last: LWW",
+   "local": {
+    "key": "last/room12",
+    "value": 2,
+    "t": 100
+   },
+   "remote": {
+    "key": "last/room12",
+    "value": 4,
+    "t": 200
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "last/room12",
+     "value": 4,
+     "t": 200
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "hostile: unknown fields dropped from winner",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": 20,
+    "extra": "x",
+    "admin": true,
+    "constructor": 1
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 6,
+     "t": 20
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "hostile: remote tombstone value ignored",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 12,
+    "deleted": true,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": null,
+     "deleted": true,
+     "t": 20
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "hostile: remote value as string -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": "6",
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote position over a day -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 86401,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote negative position -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": -1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote t negative -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": -5
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote t float -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": 10.5
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote t string -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": "99"
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote t beyond safe integer -> local kept",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": 1e+300
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: like value not boolean -> local kept",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 10
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: tombstone on a like is invalid",
+   "local": {
+    "key": "like/room12/1",
+    "value": true,
+    "t": 10
+   },
+   "remote": {
+    "key": "like/room12/1",
+    "value": null,
+    "deleted": true,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: deleted not boolean -> remote invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": 20,
+    "deleted": "yes"
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: last value 0 invalid",
+   "local": {
+    "key": "last/room12",
+    "value": 2,
+    "t": 10
+   },
+   "remote": {
+    "key": "last/room12",
+    "value": 0,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "last/room12",
+     "value": 2,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: last value fractional invalid",
+   "local": {
+    "key": "last/room12",
+    "value": 2,
+    "t": 10
+   },
+   "remote": {
+    "key": "last/room12",
+    "value": 2.5,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "last/room12",
+     "value": 2,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: episode 0 key invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/0",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: episode with leading zero invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/02",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: episode 5 digits invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/10000",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: uppercase series invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/ROOM/2",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: 41-char series invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/2",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: extra path segment invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/2/x",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: unknown kind invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "entitlement/room12/2",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: key traversal invalid",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/../2",
+    "value": 1,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote not an object",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": "progress",
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote null",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": null,
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: remote array",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 6,
+     "t": 20
+    }
+   ],
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: local invalid, remote valid -> remote",
+   "local": {
+    "key": "progress/room12/2",
+    "value": "x",
+    "t": 1
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 6,
+    "t": 2
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 6,
+     "t": 2
+    },
+    "changedLocal": true
+   }
+  },
+  {
+   "name": "hostile: both invalid -> null winner",
+   "local": {
+    "nope": 1
+   },
+   "remote": "x",
+   "serverNow": 1000000,
+   "expect": {
+    "winner": null,
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "hostile: key mismatch keeps local",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 10
+   },
+   "remote": {
+    "key": "progress/room12/3",
+    "value": 6,
+    "t": 20
+   },
+   "serverNow": 1000000,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    },
+    "changedLocal": false
+   }
+  },
+  {
+   "name": "no serverNow: no clamping",
+   "local": {
+    "key": "progress/room12/2",
+    "value": 9,
+    "t": 100
+   },
+   "remote": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "t": 259200000
+   },
+   "serverNow": null,
+   "expect": {
+    "winner": {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 259200000
+    },
+    "changedLocal": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,421 @@
+{
+ "_doc": "evaluateDelete(input) -> {ui, calls, resume, claimDeleted, effects}. Order and rules: PHASE_B_DESIGN 9.4 (owner: immediate hard delete). Steps after a failed step are not looked at.",
+ "cases": [
+  {
+   "name": "happy path, clear local progress",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "deleted",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData",
+     "deleteIdentity"
+    ],
+    "resume": null,
+    "claimDeleted": true,
+    "effects": {
+     "signOut": true,
+     "dropSyncMeta": true,
+     "removeBackup": true,
+     "clearLocalProgress": true
+    }
+   }
+  },
+  {
+   "name": "happy path, keep local progress",
+   "input": {
+    "online": true,
+    "clearLocal": false,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "deleted",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData",
+     "deleteIdentity"
+    ],
+    "resume": null,
+    "claimDeleted": true,
+    "effects": {
+     "signOut": true,
+     "dropSyncMeta": true,
+     "removeBackup": true,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "offline: no calls, never queued",
+   "input": {
+    "online": false,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "needs_connection",
+    "calls": [],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "offline while resuming identity step keeps the resume point",
+   "input": {
+    "online": false,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "ok",
+    "resume": "identity"
+   },
+   "expect": {
+    "ui": "needs_connection",
+    "calls": [],
+    "resume": "identity",
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "reauth cancelled: nothing deleted",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "cancelled",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "reauth_cancelled",
+    "calls": [
+     "reauthenticate"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "reauth fails (server error)",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "server",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "reauth_failed",
+    "calls": [
+     "reauthenticate"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "reauth fails (offline mid-way)",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "offline",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "reauth_failed",
+    "calls": [
+     "reauthenticate"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "reauth unauthorized: already signed out",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "unauthorized",
+    "deleteData": "ok",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "signed_out",
+    "calls": [
+     "reauthenticate"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteAllData fails: nothing happened, retry, never success",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "server",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "retry",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteAllData rate limited: retry",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "rate_limited",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "retry",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteAllData offline: retry",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "offline",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "retry",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteAllData unauthorized: signed out",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "unauthorized",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "signed_out",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData"
+    ],
+    "resume": null,
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteIdentity fails after data deleted: almost done, resume at identity",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "server"
+   },
+   "expect": {
+    "ui": "almost_done",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData",
+     "deleteIdentity"
+    ],
+    "resume": "identity",
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "deleteIdentity offline: almost done",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "offline"
+   },
+   "expect": {
+    "ui": "almost_done",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData",
+     "deleteIdentity"
+    ],
+    "resume": "identity",
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "resume at identity succeeds: only the identity call",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "resume": "identity",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "ui": "deleted",
+    "calls": [
+     "deleteIdentity"
+    ],
+    "resume": null,
+    "claimDeleted": true,
+    "effects": {
+     "signOut": true,
+     "dropSyncMeta": true,
+     "removeBackup": true,
+     "clearLocalProgress": true
+    }
+   }
+  },
+  {
+   "name": "resume at identity fails again",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "resume": "identity",
+    "deleteIdentity": "unknown"
+   },
+   "expect": {
+    "ui": "almost_done",
+    "calls": [
+     "deleteIdentity"
+    ],
+    "resume": "identity",
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  },
+  {
+   "name": "missing outcome is treated as failure (never claim success)",
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok"
+   },
+   "expect": {
+    "ui": "almost_done",
+    "calls": [
+     "reauthenticate",
+     "deleteAllData",
+     "deleteIdentity"
+    ],
+    "resume": "identity",
+    "claimDeleted": false,
+    "effects": {
+     "signOut": false,
+     "dropSyncMeta": false,
+     "removeBackup": false,
+     "clearLocalProgress": false
+    }
+   }
+  }
+ ]
+}

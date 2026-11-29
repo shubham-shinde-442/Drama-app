@@ -1,0 +1,1164 @@
+{
+ "_doc": "Wire sanitizers. {$repeat:n,item} in an input means an array of n copies of item (expanded by the tests). Res shape as in PHASE_B_DESIGN 4.",
+ "records": [
+  {
+   "name": "valid progress",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 12.5,
+    "t": 100
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": 12.5,
+    "t": 100
+   }
+  },
+  {
+   "name": "valid like with serverT",
+   "input": {
+    "key": "like/room12/2",
+    "value": true,
+    "t": 100,
+    "serverT": 120
+   },
+   "expect": {
+    "key": "like/room12/2",
+    "value": true,
+    "t": 100,
+    "serverT": 120
+   }
+  },
+  {
+   "name": "valid tombstone",
+   "input": {
+    "key": "progress/room12/2",
+    "value": null,
+    "deleted": true,
+    "t": 100
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": null,
+    "deleted": true,
+    "t": 100
+   }
+  },
+  {
+   "name": "tombstone: value dropped",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 5,
+    "deleted": true,
+    "t": 100
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": null,
+    "deleted": true,
+    "t": 100
+   }
+  },
+  {
+   "name": "unknown fields dropped",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5,
+    "x": 1,
+    "nested": {
+     "a": [
+      1
+     ]
+    }
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5
+   }
+  },
+  {
+   "name": "deleted:false is a normal record",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5,
+    "deleted": false
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5
+   }
+  },
+  {
+   "name": "position exactly one day is allowed",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 86400,
+    "t": 5
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": 86400,
+    "t": 5
+   }
+  },
+  {
+   "name": "position over a day rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 86400.5,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "negative position rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": -0.1,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "string position rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": "5",
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "null position rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": null,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "t=0 allowed (legacy stamp)",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 0
+   },
+   "expect": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 0
+   }
+  },
+  {
+   "name": "t negative rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": -1
+   },
+   "expect": null
+  },
+  {
+   "name": "t float rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 1.5
+   },
+   "expect": null
+  },
+  {
+   "name": "t string rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": "5"
+   },
+   "expect": null
+  },
+  {
+   "name": "t missing rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1
+   },
+   "expect": null
+  },
+  {
+   "name": "serverT wrong type rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5,
+    "serverT": "9"
+   },
+   "expect": null
+  },
+  {
+   "name": "serverT negative rejected",
+   "input": {
+    "key": "progress/room12/2",
+    "value": 1,
+    "t": 5,
+    "serverT": -1
+   },
+   "expect": null
+  },
+  {
+   "name": "like needs boolean",
+   "input": {
+    "key": "like/room12/2",
+    "value": "true",
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "tombstone only for progress (like)",
+   "input": {
+    "key": "like/room12/2",
+    "value": null,
+    "deleted": true,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "tombstone only for progress (last)",
+   "input": {
+    "key": "last/room12",
+    "value": null,
+    "deleted": true,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "last must be a positive integer",
+   "input": {
+    "key": "last/room12",
+    "value": 0,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "last above 9999 rejected",
+   "input": {
+    "key": "last/room12",
+    "value": 10000,
+    "t": 5
+   },
+   "expect": null
+  },
+  {
+   "name": "key not a string",
+   "input": {
+    "key": 5,
+    "value": 1,
+    "t": 1
+   },
+   "expect": null
+  },
+  {
+   "name": "key too long",
+   "input": {
+    "key": "progress/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/1",
+    "value": 1,
+    "t": 1
+   },
+   "expect": null
+  },
+  {
+   "name": "key: grammar mismatch",
+   "input": {
+    "key": "progress/room12",
+    "value": 1,
+    "t": 1
+   },
+   "expect": null
+  },
+  {
+   "name": "key: myList with episode",
+   "input": {
+    "key": "myList/room12/1",
+    "value": true,
+    "t": 1
+   },
+   "expect": null
+  },
+  {
+   "name": "array is not a record",
+   "input": [],
+   "expect": null
+  },
+  {
+   "name": "string is not a record",
+   "input": "x",
+   "expect": null
+  },
+  {
+   "name": "null is not a record",
+   "input": null,
+   "expect": null
+  }
+ ],
+ "pull": [
+  {
+   "name": "valid pull",
+   "input": {
+    "v": 1,
+    "records": [
+     {
+      "key": "progress/room12/2",
+      "value": 5,
+      "t": 10
+     }
+    ],
+    "cursor": "7",
+    "serverNow": 1000
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "records": [
+      {
+       "key": "progress/room12/2",
+       "value": 5,
+       "t": 10
+      }
+     ],
+     "cursor": "7",
+     "serverNow": 1000
+    }
+   }
+  },
+  {
+   "name": "invalid and unknown-field records are dropped/cleaned",
+   "input": {
+    "v": 1,
+    "extra": 1,
+    "records": [
+     {
+      "key": "progress/room12/2",
+      "value": 5,
+      "t": 10
+     },
+     {
+      "key": "bad",
+      "value": 1,
+      "t": 1
+     },
+     {
+      "key": "like/room12/1",
+      "value": true,
+      "t": 3,
+      "z": 1
+     },
+     null
+    ],
+    "cursor": "7",
+    "serverNow": 1000
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "records": [
+      {
+       "key": "progress/room12/2",
+       "value": 5,
+       "t": 10
+      },
+      {
+       "key": "like/room12/1",
+       "value": true,
+       "t": 3
+      }
+     ],
+     "cursor": "7",
+     "serverNow": 1000
+    }
+   }
+  },
+  {
+   "name": "empty pull",
+   "input": {
+    "v": 1,
+    "records": [],
+    "cursor": "",
+    "serverNow": 0
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "records": [],
+     "cursor": "",
+     "serverNow": 0
+    }
+   }
+  },
+  {
+   "name": "higher v = upgrade_required",
+   "input": {
+    "v": 2,
+    "records": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "missing v = upgrade_required",
+   "input": {
+    "records": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "v=0 = upgrade_required",
+   "input": {
+    "v": 0,
+    "records": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "v string = upgrade_required",
+   "input": {
+    "v": "1",
+    "records": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "not an object = upgrade_required",
+   "input": "oops",
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "null = upgrade_required",
+   "input": null,
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "records not an array = server",
+   "input": {
+    "v": 1,
+    "records": {},
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "oversized pull (1001 records) = server",
+   "input": {
+    "v": 1,
+    "records": {
+     "$repeat": 1001,
+     "item": {
+      "key": "progress/room12/2",
+      "value": 1,
+      "t": 1
+     }
+    },
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "exactly 1000 records is accepted",
+   "input": {
+    "v": 1,
+    "records": {
+     "$repeat": 1000,
+     "item": {
+      "key": "progress/room12/2",
+      "value": 1,
+      "t": 1
+     }
+    },
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": true,
+    "count": 1000
+   }
+  },
+  {
+   "name": "cursor not a string = server",
+   "input": {
+    "v": 1,
+    "records": [],
+    "cursor": 7,
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "cursor over 256 chars = server",
+   "input": {
+    "v": 1,
+    "records": [],
+    "cursor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "serverNow negative = server",
+   "input": {
+    "v": 1,
+    "records": [],
+    "cursor": "1",
+    "serverNow": -1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "serverNow string = server",
+   "input": {
+    "v": 1,
+    "records": [],
+    "cursor": "1",
+    "serverNow": "1"
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  }
+ ],
+ "push": [
+  {
+   "name": "valid push result",
+   "input": {
+    "v": 1,
+    "accepted": [
+     "progress/room12/2"
+    ],
+    "rejected": [
+     {
+      "key": "myList/room12",
+      "kind": "stale"
+     }
+    ],
+    "cursor": "9",
+    "serverNow": 5
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "accepted": [
+      "progress/room12/2"
+     ],
+     "rejected": [
+      {
+       "key": "myList/room12",
+       "kind": "stale"
+      }
+     ],
+     "cursor": "9",
+     "serverNow": 5
+    }
+   }
+  },
+  {
+   "name": "unknown reject kind becomes invalid; bad keys dropped",
+   "input": {
+    "v": 1,
+    "accepted": [
+     "progress/room12/2",
+     "junk",
+     5
+    ],
+    "rejected": [
+     {
+      "key": "myList/room12",
+      "kind": "weird"
+     },
+     {
+      "key": "junk",
+      "kind": "stale"
+     },
+     3
+    ],
+    "cursor": "9",
+    "serverNow": 5
+   },
+   "expect": {
+    "ok": true,
+    "value": {
+     "accepted": [
+      "progress/room12/2"
+     ],
+     "rejected": [
+      {
+       "key": "myList/room12",
+       "kind": "invalid"
+      }
+     ],
+     "cursor": "9",
+     "serverNow": 5
+    }
+   }
+  },
+  {
+   "name": "higher v = upgrade_required",
+   "input": {
+    "v": 3,
+    "accepted": [],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "upgrade_required"
+   }
+  },
+  {
+   "name": "accepted not an array = server",
+   "input": {
+    "v": 1,
+    "accepted": "x",
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "oversized accepted list = server",
+   "input": {
+    "v": 1,
+    "accepted": {
+     "$repeat": 1001,
+     "item": "myList/room12"
+    },
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 1
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "known kind kept",
+   "input": {
+    "ok": false,
+    "kind": "rate_limited",
+    "retryAfterMs": 30000
+   },
+   "expect": {
+    "ok": false,
+    "kind": "rate_limited",
+    "retryAfterMs": 30000
+   }
+  },
+  {
+   "name": "unknown kind -> unknown",
+   "input": {
+    "ok": false,
+    "kind": "teapot"
+   },
+   "expect": {
+    "ok": false,
+    "kind": "unknown"
+   }
+  },
+  {
+   "name": "retryAfterMs capped at 24 h",
+   "input": {
+    "kind": "rate_limited",
+    "retryAfterMs": 999999999999
+   },
+   "expect": {
+    "ok": false,
+    "kind": "rate_limited",
+    "retryAfterMs": 86400000
+   }
+  },
+  {
+   "name": "negative retryAfterMs dropped",
+   "input": {
+    "kind": "server",
+    "retryAfterMs": -5
+   },
+   "expect": {
+    "ok": false,
+    "kind": "server"
+   }
+  },
+  {
+   "name": "garbage -> unknown",
+   "input": "boom",
+   "expect": {
+    "ok": false,
+    "kind": "unknown"
+   }
+  },
+  {
+   "name": "null -> unknown",
+   "input": null,
+   "expect": {
+    "ok": false,
+    "kind": "unknown"
+   }
+  }
+ ],
+ "schedule": {
+  "backoff": [
+   {
+    "attempt": 1,
+    "ms": 5000
+   },
+   {
+    "attempt": 2,
+    "ms": 30000
+   },
+   {
+    "attempt": 3,
+    "ms": 120000
+   },
+   {
+    "attempt": 4,
+    "ms": 600000
+   },
+   {
+    "attempt": 5,
+    "ms": 3600000
+   },
+   {
+    "attempt": 6,
+    "ms": 3600000
+   },
+   {
+    "attempt": 99,
+    "ms": 3600000
+   },
+   {
+    "attempt": 0,
+    "ms": 5000
+   },
+   {
+    "attempt": -3,
+    "ms": 5000
+   },
+   {
+    "attempt": 1.5,
+    "ms": 5000
+   },
+   {
+    "attempt": null,
+    "ms": 5000
+   }
+  ],
+  "plan": [
+   {
+    "name": "signed out",
+    "meta": {},
+    "online": true,
+    "now": 100,
+    "expect": "idle"
+   },
+   {
+    "name": "signed in, online",
+    "meta": {
+     "userId": "u1"
+    },
+    "online": true,
+    "now": 100,
+    "expect": "pull_then_push"
+   },
+   {
+    "name": "signed in, offline",
+    "meta": {
+     "userId": "u1"
+    },
+    "online": false,
+    "now": 100,
+    "expect": "idle"
+   },
+   {
+    "name": "backing off",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 500
+    },
+    "online": true,
+    "now": 100,
+    "expect": "backoff"
+   },
+   {
+    "name": "backoff elapsed (retryAt == now)",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 100
+    },
+    "online": true,
+    "now": 100,
+    "expect": "pull_then_push"
+   },
+   {
+    "name": "paused unauthorized",
+    "meta": {
+     "userId": "u1",
+     "paused": "unauthorized"
+    },
+    "online": true,
+    "now": 100,
+    "expect": "idle"
+   },
+   {
+    "name": "paused upgrade_required",
+    "meta": {
+     "userId": "u1",
+     "paused": "upgrade_required"
+    },
+    "online": true,
+    "now": 100,
+    "expect": "idle"
+   }
+  ],
+  "failures": [
+   {
+    "name": "first failure: 5 s",
+    "meta": {
+     "userId": "u1"
+    },
+    "err": {
+     "kind": "offline"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 1,
+     "retryAt": 6000,
+     "paused": null
+    }
+   },
+   {
+    "name": "third failure: 2 min",
+    "meta": {
+     "userId": "u1",
+     "failures": 2
+    },
+    "err": {
+     "kind": "server"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 3,
+     "retryAt": 121000,
+     "paused": null
+    }
+   },
+   {
+    "name": "server retryAfter overrides",
+    "meta": {
+     "userId": "u1",
+     "failures": 2
+    },
+    "err": {
+     "kind": "rate_limited",
+     "retryAfterMs": 777
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 3,
+     "retryAt": 1777,
+     "paused": null
+    }
+   },
+   {
+    "name": "unauthorized pauses",
+    "meta": {
+     "userId": "u1"
+    },
+    "err": {
+     "kind": "unauthorized"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 0,
+     "retryAt": 0,
+     "paused": "unauthorized"
+    }
+   },
+   {
+    "name": "upgrade_required pauses",
+    "meta": {
+     "userId": "u1"
+    },
+    "err": {
+     "kind": "upgrade_required"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 0,
+     "retryAt": 0,
+     "paused": "upgrade_required"
+    }
+   }
+  ]
+ },
+ "batches": [
+  {
+   "name": "one record",
+   "input": [
+    {
+     "key": "progress/room12/2",
+     "value": 1,
+     "t": 1
+    }
+   ],
+   "expect": {
+    "sizes": [
+     1
+    ],
+    "dropped": []
+   }
+  },
+  {
+   "name": "invalid dropped and listed",
+   "input": [
+    {
+     "key": "progress/room12/2",
+     "value": 1,
+     "t": 1
+    },
+    {
+     "key": "bad",
+     "value": 1,
+     "t": 1
+    },
+    null,
+    {
+     "key": "progress/room12/2",
+     "value": "x",
+     "t": 1
+    }
+   ],
+   "expect": {
+    "sizes": [
+     1
+    ],
+    "dropped": [
+     "bad",
+     "?",
+     "progress/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "201 records split 200 + 1",
+   "input": {
+    "$repeat": 201,
+    "item": {
+     "key": "progress/room12/2",
+     "value": 1,
+     "t": 1
+    }
+   },
+   "expect": {
+    "sizes": [
+     200,
+     1
+    ],
+    "dropped": []
+   }
+  },
+  {
+   "name": "empty",
+   "input": [],
+   "expect": {
+    "sizes": [],
+    "dropped": []
+   }
+  },
+  {
+   "name": "not an array",
+   "input": "x",
+   "expect": {
+    "sizes": [],
+    "dropped": []
+   }
+  }
+ ],
+ "meta": [
+  {
+   "name": "junk -> defaults",
+   "input": "x",
+   "expect": {
+    "clientId": "fallback-client",
+    "userId": null,
+    "fields": {},
+    "dirty": [],
+    "cursor": null,
+    "migrated": false,
+    "failures": 0,
+    "retryAt": 0,
+    "paused": null
+   }
+  },
+  {
+   "name": "wrong v -> defaults",
+   "input": {
+    "v": 2,
+    "userId": "u1"
+   },
+   "expect": {
+    "clientId": "fallback-client",
+    "userId": null,
+    "fields": {},
+    "dirty": [],
+    "cursor": null,
+    "migrated": false,
+    "failures": 0,
+    "retryAt": 0,
+    "paused": null
+   }
+  },
+  {
+   "name": "good meta kept, junk removed",
+   "input": {
+    "v": 1,
+    "clientId": "abcdefgh1234",
+    "userId": "u1",
+    "fields": {
+     "progress/room12/2": {
+      "t": 5,
+      "del": true,
+      "evil": 1
+     },
+     "like/room12/1": {
+      "t": 3,
+      "on": true
+     },
+     "like/room12/2": {
+      "t": 3
+     },
+     "junk": {
+      "t": 1
+     },
+     "last/room12": {
+      "t": -1
+     }
+    },
+    "cursor": "12",
+    "dirty": [
+     "like/room12/1",
+     "like/room12/1",
+     "junk",
+     5
+    ],
+    "migrated": true,
+    "failures": 2,
+    "retryAt": 9,
+    "paused": "unauthorized",
+    "extra": 1
+   },
+   "expect": {
+    "clientId": "abcdefgh1234",
+    "userId": "u1",
+    "fields": {
+     "progress/room12/2": {
+      "t": 5,
+      "del": true
+     },
+     "like/room12/1": {
+      "t": 3,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ],
+    "cursor": "12",
+    "migrated": true,
+    "failures": 2,
+    "retryAt": 9,
+    "paused": "unauthorized"
+   }
+  },
+  {
+   "name": "bad scalar fields fall back",
+   "input": {
+    "v": 1,
+    "clientId": "x",
+    "userId": "",
+    "fields": [],
+    "cursor": 5,
+    "dirty": "no",
+    "migrated": "true",
+    "failures": -1,
+    "retryAt": "9",
+    "paused": "banana"
+   },
+   "expect": {
+    "clientId": "fallback-client",
+    "userId": null,
+    "fields": {},
+    "dirty": [],
+    "cursor": null,
+    "migrated": false,
+    "failures": 0,
+    "retryAt": 0,
+    "paused": null
+   }
+  }
+ ]
+}
