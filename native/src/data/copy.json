@@ -62,7 +62,7 @@
  "terms_owner_todo_title": "The owner must supply",
  "terms_owner_todo": "Legal name and contact of the service owner. Rules for using the service. Rules for payments, passes, coins and refunds. Content and AI-use rules. Age rule (16+) and how it is enforced. Governing law and where disputes go. Last-updated date. A review by a qualified lawyer.",
  "privacy_title": "Privacy (placeholder)",
- "privacy_body": "This demo sends no data anywhere and has no accounts online. It saves on this device only, in the app's local storage: your watch progress, demo unlocks, likes, My List and preferences (keys r12:v1 and r12:ui). If you sign in, it also saves your display name, email, how you signed in (Apple, Google or email) and that you confirmed you are 16 or older (key r12:auth:v1). Passwords are not used and no sign-in tokens are kept. Sign out, Delete account or Reset demo remove the sign-in data; Reset demo also clears progress and unlocks. Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
+ "privacy_body": "This demo sends no data anywhere and has no accounts online. It saves on this device only, in the app's local storage: your watch progress, demo unlocks, likes, My List and preferences (keys r12:v1 and r12:ui). If you sign in, it also saves your display name, email, how you signed in (Apple, Google or email) and that you confirmed you are 16 or older (key r12:auth:v1). Passwords are not used and no sign-in tokens are kept. Sign out, Delete account or Reset demo remove the sign-in data; Reset demo also clears progress and unlocks. Likes, My List and preferences are kept unless you choose \"Also clear my likes and My List\". Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
  "privacy_owner_todo_title": "The owner must supply",
  "privacy_owner_todo": "Name and contact of the data controller. What is collected once accounts, payments or analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer.",
  "legal_back": "Back",
@@ -146,7 +146,7 @@
  "profile_demo_banner_free": "Nothing is saved online. Your sign-in details stay on this device.",
  "terms_body_free": "These terms are a placeholder. They are not legal advice and are not final. This build is a test and is free to watch for now.",
  "terms_owner_todo_free": "Legal name and contact of the service owner. Rules for using the service. Content and AI-use rules. Age rule (16+) and how it is enforced. Governing law and where disputes go. Last-updated date. A review by a qualified lawyer.",
- "privacy_body_free": "This app sends no data anywhere and has no accounts online. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). If you sign in, it also saves your display name, email, how you signed in (Apple, Google or email) and that you confirmed you are 16 or older (key r12:auth:v1). Passwords are not used and no sign-in tokens are kept. Sign out, Delete account or Reset progress remove the sign-in data; Reset progress also clears your watch progress. Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
+ "privacy_body_free": "This app sends no data anywhere and has no accounts online. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). If you sign in, it also saves your display name, email, how you signed in (Apple, Google or email) and that you confirmed you are 16 or older (key r12:auth:v1). Passwords are not used and no sign-in tokens are kept. Sign out, Delete account or Reset progress remove the sign-in data; Reset progress also clears your watch progress. Likes, My List and preferences are kept unless you choose \"Also clear my likes and My List\". Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
  "privacy_owner_todo_free": "Name and contact of the data controller. What is collected once accounts or analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer.",
  "series_back_aria": "Back to Home",
  "series_details_button": "About this series",
@@ -168,7 +168,7 @@
  "home_free_line": "",
  "home_free_line_free": "Free to watch for now.",
  "home_reset_confirm_free_noacct": "Clear your watch progress on this device?",
- "privacy_body_free_noacct": "This app sends no data anywhere. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). Reset progress clears your watch progress. Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
+ "privacy_body_free_noacct": "This app sends no data anywhere. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). Reset progress clears your watch progress. Likes, My List and preferences are kept unless you choose \"Also clear my likes and My List\". Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
  "privacy_owner_todo_free_noacct": "Name and contact of the data controller. What is collected once analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer.",
  "report_open": "Report this episode",
  "report_btn": "Report",
@@ -179,5 +179,7 @@
  "report_reason_copyright": "Copyright",
  "report_reason_other": "Other",
  "report_close": "Cancel",
- "report_fallback": "No mail app? Write to {address} and say which series and episode, and why."
+ "report_fallback": "No mail app? Write to {address} and say which series and episode, and why.",
+ "home_reset_also_clear": "Also clear my likes and My List",
+ "home_reset_done_all": "Progress, likes and My List cleared."
 }

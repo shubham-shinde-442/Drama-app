@@ -12,6 +12,9 @@ export const defaultState = (): AppState => ({
 });
 
 const MAX_ITEMS = 1000;
+const MAX_SCAN = MAX_ITEMS * 5; // RT-14: keys looked at per map before giving up (valid integer keys enumerate first)
+/** RT-14: a stored value longer than this is junk (a full legit state is ~40k chars) and is not parsed. */
+export const MAX_STATE_CHARS = 256 * 1024;
 const isObj = (x: unknown): x is Record<string, any> => x !== null && typeof x === "object" && !Array.isArray(x);
 const posInt = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1;
 const bool = (v: unknown, d: boolean): boolean => (typeof v === "boolean" ? v : d);
@@ -19,9 +22,12 @@ const bool = (v: unknown, d: boolean): boolean => (typeof v === "boolean" ? v : 
 export function sanitizeProgress(p: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!isObj(p)) return out;
-  for (const [k, t] of Object.entries(p)) {
-    if (Object.keys(out).length >= MAX_ITEMS) break;
-    if (/^[1-9]\d*$/.test(k) && typeof t === "number" && Number.isFinite(t) && t >= 0) out[k] = t;
+  let kept = 0, seen = 0;
+  for (const k in p) { // counters, not Object.keys(out) per entry (RT-14: was quadratic)
+    if (kept >= MAX_ITEMS || ++seen > MAX_SCAN) break;
+    if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
+    const t = p[k];
+    if (/^[1-9]\d*$/.test(k) && typeof t === "number" && Number.isFinite(t) && t >= 0) { out[k] = t; kept++; }
   }
   return out;
 }
@@ -73,7 +79,7 @@ export function loadState(getStorage: unknown, now: number): { state: AppState; 
   const txt = read(s, STATE_KEY);
   if (txt === undefined) return { state: defaultState(), persistent: false };
   if (txt !== null) {
-    const parsed = parse(txt);
+    const parsed = typeof txt === "string" && txt.length <= MAX_STATE_CHARS ? parse(txt) : undefined; // RT-14: oversized -> defaults
     return { state: sanitizeState(parsed, now), persistent: true };
   }
   return { state: defaultState(), persistent: true };
@@ -106,3 +112,13 @@ export function setLike(state: AppState, n: unknown, on: unknown): AppState {
   return { ...state, likes: sanitizeLikes(on ? [...state.likes, n] : state.likes.filter((x) => x !== n)) };
 }
 export const toggleMyList = (state: AppState): AppState => ({ ...state, myList: !state.myList });
+/** RT-11: the explicit "also clear my likes and My List" option of Reset. Progress, settings and unlocks are untouched. */
+export const clearLikesAndList = (state: AppState): AppState => ({ ...state, likes: [], myList: false });
+/**
+ * The Reset confirm, as one transition (one commit). money on: resetDemo. Off: progress and last only (same as homeView.resetProgressOnly,
+ * unlocks kept). Likes and My List are cleared only when the viewer ticked the box (RT-11, unchecked by default).
+ */
+export function applyReset(state: AppState, opts: { money: boolean; clearLikes: boolean }): AppState {
+  const base = opts.money ? resetDemo(state) : { ...state, last: null, progress: {} };
+  return opts.clearLikes === true ? clearLikesAndList(base) : base;
+}

@@ -1,13 +1,13 @@
-import React from "react";
-import { Alert, View } from "react-native";
+import React, { useState } from "react";
+import { Alert, Pressable, View } from "react-native";
 import { useApp } from "../../state/AppContext";
 import { useAuth } from "../../state/auth";
 import { t, tm } from "../../data/copy";
 import { moneyOn, monetizationOf } from "../../core/entitlements";
-import { resetProgressOnly } from "../../core/homeView";
+import { applyReset } from "../../core/state";
 import { ta } from "../../data/copyAuth";
 import { maskEmail } from "../../core/authValidation";
-import { GlassCard, GlassIcon, GlassListRow, GlassSurface, GlassText, GlassTag, radius as R, space, type GlassIconName } from "../../components/glass";
+import { GlassButton, GlassCard, GlassIcon, GlassListRow, GlassSheet, GlassSurface, GlassText, GlassTag, MIN_TOUCH, radius as R, space, useGlassColors, type GlassIconName } from "../../components/glass";
 import { displayName, profileAccountRows, resetClearsAuth, showProfileBanner } from "./logic";
 import { accountsEnabled } from "../../core/accounts";
 import { Scaffold } from "./Scaffold";
@@ -28,11 +28,17 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
   const rows = profileAccountRows(accounts, !!user);
   const name = displayName(user, t("profile_guest"));
 
-  const reset = () =>
-    Alert.alert(tm("home_reset_demo", mode), tm("home_reset_confirm", mode), [
-      { text: t("home_reset_confirm_no"), style: "cancel" },
-      { text: t("home_reset_confirm_yes"), style: "destructive", onPress: () => { if (moneyOn(mode)) store.resetDemo(); else store.update(resetProgressOnly); if (resetClearsAuth(accounts)) signOut(); announce(tm("home_reset_done", mode)); } }, // NX-2: Reset demo also clears local auth data
-    ]);
+  // RT-11: a sheet, not Alert.alert, so Reset can offer "Also clear my likes and My List" (unchecked every time it opens).
+  const [resetOpen, setResetOpen] = useState(false);
+  const [clearLikes, setClearLikes] = useState(false);
+  const reset = () => { setClearLikes(false); setResetOpen(true); };
+  const confirmReset = () => {
+    const all = clearLikes;
+    store.update((s) => applyReset(s, { money: moneyOn(mode), clearLikes: all }));
+    if (resetClearsAuth(accounts)) signOut(); // NX-2: Reset demo also clears local auth data
+    setResetOpen(false); setClearLikes(false);
+    announce(all ? t("home_reset_done_all") : tm("home_reset_done", mode));
+  };
 
   const del = () =>
     Alert.alert(ta("delete_title"), ta("delete_body"), [
@@ -87,10 +93,35 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
       </GlassCard>
 
       <GlassText variant="caption" muted style={{ textAlign: "center" }}>{t("profile_version", { v: VERSION })}</GlassText>
+
+      <GlassSheet visible={resetOpen} onClose={() => setResetOpen(false)} title={tm("home_reset_demo", mode)}>
+        <View style={{ gap: space[3] }}>
+          <GlassText variant="body">{tm("home_reset_confirm", mode)}</GlassText>
+          <CheckRow label={t("home_reset_also_clear")} checked={clearLikes} onToggle={() => setClearLikes((v) => !v)} />
+          <GlassButton variant="secondary" label={t("home_reset_confirm_no")} onPress={() => setResetOpen(false)} testID="reset-cancel" />
+          <GlassButton variant="destructive" label={t("home_reset_confirm_yes")} onPress={confirmReset} testID="reset-confirm" />
+        </View>
+      </GlassSheet>
     </Scaffold>
   );
 }
 
 function Row({ icon, title, onPress }: { icon: GlassIconName; title: string; onPress: () => void }) {
   return <GlassListRow icon={icon} title={title} onPress={onPress} />;
+}
+
+/** Checkbox row: the whole row is the 44pt+ target; role checkbox with its checked state; the visible text is the name. */
+function CheckRow({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
+  const g = useGlassColors();
+  return (
+    <Pressable
+      accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={onToggle} testID="reset-also-clear"
+      style={{ minHeight: MIN_TOUCH, flexDirection: "row", alignItems: "center", gap: space[3], paddingVertical: space[2] }}
+    >
+      <View style={{ width: 26, height: 26, borderRadius: 6, borderWidth: 2, borderColor: g.textColor, alignItems: "center", justifyContent: "center", backgroundColor: checked ? "rgba(255,255,255,0.2)" : "transparent" }}>
+        {checked ? <GlassIcon name="check" size={18} color={g.textColor} /> : null}
+      </View>
+      <GlassText variant="body" style={{ flex: 1 }}>{label}</GlassText>
+    </Pressable>
+  );
 }
