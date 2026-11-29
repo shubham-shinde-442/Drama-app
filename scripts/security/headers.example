@@ -1,0 +1,28 @@
+# Host-agnostic security headers for the static web app (Phase A). NEEDS VERIFICATION on the chosen host.
+# Netlify/Cloudflare Pages `_headers` style: path pattern, then indented header lines. See docs/app/SECURITY_HEADERS.md.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  # Only once the host serves HTTPS on the final domain; start with a short max-age:
+  # Strict-Transport-Security: max-age=300
+  # then max-age=31536000; includeSubDomains (add preload only deliberately; hard to undo)
+
+# The service worker and its entry points must always revalidate so a bad version can be replaced.
+/sw.js
+  Cache-Control: no-cache
+  Service-Worker-Allowed: /
+/index.html
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-cache
+
+# Media is large and immutable per filename. If a file is replaced, give it a new name.
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+  Accept-Ranges: bytes
