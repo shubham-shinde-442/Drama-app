@@ -1,0 +1,183 @@
+{
+ "_doc": "Shared by app/tests/report.test.mjs and native/src/__tests__/report.test.ts. buildReportMailto(input[, maxLength]) must return url exactly (null = refused). reasons: ids in on-screen order with the English label used in the mail and in copy.json (report_reason_<id>).",
+ "reasons": [
+  {
+   "id": "offensive",
+   "label": "Offensive or harmful"
+  },
+  {
+   "id": "realperson",
+   "label": "Looks like a real person"
+  },
+  {
+   "id": "copyright",
+   "label": "Copyright"
+  },
+  {
+   "id": "other",
+   "label": "Other"
+  }
+ ],
+ "cases": [
+  {
+   "name": "plain",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 3,
+    "reason": "copyright"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%203%20-%20Copyright&body=Series%3A%20room-12%0D%0AEpisode%3A%203%0D%0AReason%3A%20Copyright%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "each reason offensive",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 1,
+    "reason": "offensive"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Offensive%20or%20harmful&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Offensive%20or%20harmful%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "each reason realperson",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 12,
+    "reason": "realperson"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%2012%20-%20Looks%20like%20a%20real%20person&body=Series%3A%20room-12%0D%0AEpisode%3A%2012%0D%0AReason%3A%20Looks%20like%20a%20real%20person%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "each reason other",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 2,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "unknown reason falls back to other",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 2,
+    "reason": "x&y"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "hostile series id",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "a&body=evil\r\nBcc: x@y.z",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "hostile series with percent and unicode",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "%0d%0aBcc:x‮",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "episode not a positive integer",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": "1; DROP",
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "episode zero",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 0,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "episode fraction",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 1.5,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "overlong series id",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "hostile email query injection",
+   "input": {
+    "email": "a@b.co?bcc=evil@x.com",
+    "series": "room-12",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": null
+  },
+  {
+   "name": "hostile email second recipient",
+   "input": {
+    "email": "a@b.co,evil@x.com",
+    "series": "room-12",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": null
+  },
+  {
+   "name": "empty email",
+   "input": {
+    "email": "",
+    "series": "room-12",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": null
+  },
+  {
+   "name": "email missing",
+   "input": {
+    "series": "room-12",
+    "episode": 1,
+    "reason": "other"
+   },
+   "url": null
+  },
+  {
+   "name": "too long for the limit returns null",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 1,
+    "reason": "other"
+   },
+   "maxLength": 50,
+   "url": null
+  }
+ ]
+}

@@ -103,6 +103,8 @@ h1#title { font-size: var(--fs-hero); letter-spacing: var(--ls-hero); line-heigh
 .sheet { width: 100%; max-width: 480px; max-height: 90dvh; overflow: auto; background: var(--c-surface); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: var(--sp-6) var(--sp-4) calc(var(--sp-6) + var(--safe-b)); box-shadow: var(--shadow-sheet); display: grid; gap: var(--sp-3); }
 .sheet h2 { font-size: var(--fs-xl); }
 .plan { background: var(--c-primary); color: var(--c-on-primary); text-align: left; min-height: 64px; display: grid; gap: 2px; }
+a.plan { text-decoration: none; align-content: center; }
+.reasons { display: grid; gap: var(--sp-2); }
 .plan span { font-weight: var(--fw-regular); font-size: var(--fs-sm); }
 .plan.alt { background: var(--c-surface-2); color: var(--c-text); border-color: var(--c-border); }
 .demo { font-size: var(--fs-sm); }

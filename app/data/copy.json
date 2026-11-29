@@ -96,5 +96,15 @@
  "privacy_owner_todo_free": "Name, address and contact of the data controller. Which host or CDN serves the app, and what server logs it keeps and for how long. What is collected once accounts or analytics exist, and why. Legal basis and retention periods. Services that receive data and any transfers between countries. Rights (access, deletion, complaint) and how to use them. Rules for children and the age rating. Cookie and storage notice if needed. Contact for privacy complaints. A review by a qualified lawyer.",
  "terms_owner_todo_free": "Legal name, address and contact of the service owner. Rules for using the service. Content, AI-disclosure and AI-use rules. Complaints and content takedown route. Age rating and how it is enforced. Governing law and where disputes go. Last-updated date. A review by a qualified lawyer.",
  "home_free_line": "",
- "home_free_line_free": "Free to watch for now."
+ "home_free_line_free": "Free to watch for now.",
+ "report_open": "Report this episode",
+ "report_btn": "Report",
+ "report_title": "Report this episode",
+ "report_intro": "Choose a reason. Your mail app will open with a message already filled in. Nothing is sent until you send it yourself.",
+ "report_reason_offensive": "Offensive or harmful",
+ "report_reason_realperson": "Looks like a real person",
+ "report_reason_copyright": "Copyright",
+ "report_reason_other": "Other",
+ "report_close": "Cancel",
+ "report_fallback": "No mail app? Write to {address} and say which series and episode, and why."
 }

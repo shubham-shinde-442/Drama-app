@@ -6,6 +6,7 @@ import { accessFor } from "./core/entitlements.js";
 import { homeTargetFor, nextActionFor, isLastPlayable, showMoney, resetProgressOnly } from "./core/flow.js";
 import { createDialog } from "./dialog.js";
 import { createPlayer } from "./player.js";
+import { REPORT_EMAIL, REPORT_REASONS, buildReportMailto } from "./core/report.js";
 
 const $ = (id) => document.getElementById(id);
 let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
@@ -48,6 +49,8 @@ function clearShellCaches() {
 const paywall = createDialog({ wrap: $("paywall"), inertEls: [$("app")], onRequestClose: () => goBack() });
 const confirmDlg = createDialog({ wrap: $("confirm"), inertEls: [$("app")], onRequestClose: () => confirmDlg.close() });
 
+const reportDlg = createDialog({ wrap: $("report"), inertEls: [$("app")], onRequestClose: () => reportDlg.close() });
+
 const player = createPlayer({
   els: { root: $("player"), video: $("video"), bar: $("bar"), timeText: $("timeText"), captions: $("captions"), playBtn: $("playBtn"), ccBtn: $("ccBtn"),
     muteBtn: $("muteBtn"), nextBtn: $("nextBtn"), spinner: $("spinner"), vErr: $("vErr"), vErrTitle: $("vErrTitle"), vErrBody: $("vErrBody"), vRetry: $("vRetry"),
@@ -57,6 +60,24 @@ const player = createPlayer({
   onRetryBack: () => goBack(),
   onEnded: (n, manual) => advance(n),
 });
+
+// Report this episode: each reason is a plain link (href set with DOM APIs, no markup strings). Tapping it hands off to the user's mail app; the app sends nothing.
+function openReport(opener) {
+  const n = player.current();
+  if (n === null) return;
+  player.pause();
+  const box = $("rpReasons"); box.textContent = "";
+  for (const r of REPORT_REASONS) {
+    const url = buildReportMailto({ email: REPORT_EMAIL, series: catalog.series.id, episode: n, reason: r });
+    const a = el("a", "plan alt", t("report_reason_" + r));
+    if (url) a.setAttribute("href", url);
+    else a.setAttribute("aria-disabled", "true");
+    a.addEventListener("click", () => setTimeout(() => reportDlg.close(), 0));
+    box.appendChild(a);
+  }
+  $("rpFallback").textContent = t("report_fallback", { address: REPORT_EMAIL });
+  reportDlg.open(opener);
+}
 
 function advance(n) {
   const a = nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(), now: now() });
@@ -131,6 +152,7 @@ function render() {
   if (raw.invalid || raw.name !== r.name || raw.n !== r.n) history.replaceState(history.state || { d: 0 }, "", buildHash(r));
   const prev = screen;
 
+  if (r.name !== "watch" && reportDlg.isOpen()) reportDlg.close(false);
   const closedPw = r.name !== "unlock" && paywall.isOpen();
   if (closedPw) { paywall.close(true); pwOpener = null; }
 
@@ -242,6 +264,8 @@ async function boot() {
     $("laterBtn").addEventListener("click", () => goBack());
   }
 
+  $("reportBtn").addEventListener("click", (ev) => openReport(ev.currentTarget));
+  $("rpClose").addEventListener("click", () => reportDlg.close());
   $("resetBtn").addEventListener("click", (ev) => confirmDlg.open(ev.currentTarget));
   $("cfNo").addEventListener("click", () => confirmDlg.close());
   $("cfYes").addEventListener("click", () => {
@@ -252,6 +276,7 @@ async function boot() {
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape" || ev.defaultPrevented) return;
     if (confirmDlg.isOpen()) { confirmDlg.close(); return; }
+    if (reportDlg.isOpen()) { reportDlg.close(); return; }
     if (paywall.isOpen()) { goBack(); return; }
     if (screen === "player" || screen === "legal") goBack();
   });

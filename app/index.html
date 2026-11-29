@@ -63,6 +63,7 @@
                 <svg class="i-vol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <svg class="i-mute" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
+              <button id="reportBtn" class="icon" type="button" data-t-aria="report_open"><span aria-hidden="true" data-t="report_btn"></span></button>
               <span class="grow"></span>
               <button id="nextBtn" class="icon next" type="button" data-t-aria="player_next_aria"><span aria-hidden="true" data-t="player_next"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
@@ -129,6 +130,16 @@
       <p id="cfText" data-t="home_reset_confirm"></p>
       <button class="later" id="cfNo" type="button" data-t="home_reset_confirm_no"></button>
       <button class="plan alt" id="cfYes" type="button" data-t="home_reset_confirm_yes"></button>
+    </div>
+  </div>
+
+  <div id="report" class="sheet-wrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rpTitle" aria-describedby="rpIntro">
+      <h2 id="rpTitle" data-t="report_title"></h2>
+      <p id="rpIntro" data-t="report_intro"></p>
+      <div id="rpReasons" class="reasons"></div>
+      <p class="small" id="rpFallback"></p>
+      <button class="later" id="rpClose" type="button" data-t="report_close"></button>
     </div>
   </div>
 

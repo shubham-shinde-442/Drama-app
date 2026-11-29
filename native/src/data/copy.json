@@ -169,5 +169,15 @@
  "home_free_line_free": "Free to watch for now.",
  "home_reset_confirm_free_noacct": "Clear your watch progress on this device?",
  "privacy_body_free_noacct": "This app sends no data anywhere. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). Reset progress clears your watch progress. Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
- "privacy_owner_todo_free_noacct": "Name and contact of the data controller. What is collected once analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer."
+ "privacy_owner_todo_free_noacct": "Name and contact of the data controller. What is collected once analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer.",
+ "report_open": "Report this episode",
+ "report_btn": "Report",
+ "report_title": "Report this episode",
+ "report_intro": "Choose a reason. Your mail app will open with a message already filled in. Nothing is sent until you send it yourself.",
+ "report_reason_offensive": "Offensive or harmful",
+ "report_reason_realperson": "Looks like a real person",
+ "report_reason_copyright": "Copyright",
+ "report_reason_other": "Other",
+ "report_close": "Cancel",
+ "report_fallback": "No mail app? Write to {address} and say which series and episode, and why."
 }

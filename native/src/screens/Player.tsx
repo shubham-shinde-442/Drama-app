@@ -18,6 +18,7 @@ import { t } from "../data/copy";
 import { mediaModule, posterSource } from "../data/media";
 import { useUiPrefs } from "./tabs/prefs";
 import { EpisodesSheet } from "./EpisodesSheet";
+import { ReportSheet } from "./ReportSheet";
 import { GlassButton, GlassIcon, GlassSurface, GlassTag, GlassText, MIN_TOUCH, haptic, motion, motionDuration, radius as R, space, useGlassA11y, type GlassIconName } from "../components/glass";
 
 interface Props {
@@ -54,6 +55,7 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
   const { reduceMotion } = useGlassA11y();
   const { prefs } = useUiPrefs();
   const [epsOpen, setEpsOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const cover = width / height <= 0.75; // D-2: cover on phone-shaped viewports, contain otherwise
@@ -282,13 +284,16 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
           <RailButton testID="rail-mylist" label={t("player_rail_mylist")} icon="bookmark" on={onList} onPress={onMyList} />
           <RailButton testID="rail-share" label={t("player_rail_share")} icon="share" onPress={onShare} />
           <RailButton testID="rail-episodes" label={t("player_rail_episodes")} icon="list" onPress={onEpisodes} />
+          <RailButton testID="rail-report" label={t("report_btn")} accessibleName={t("report_open")} icon="alert" onPress={() => { poke(); setReportOpen(true); }} />
         </Animated.View>
       ) : null}
       {epsOpen ? <EpisodesSheet visible currentN={n} onClose={() => setEpsOpen(false)} onPick={(k) => { setEpsOpen(false); setUpNext(null); onPickEpisode?.(k); }} /> : null}
 
+      {reportOpen ? <ReportSheet visible episodeN={n} onClose={() => setReportOpen(false)} /> : null}
+
       {upNext ? (
         <UpNextCard
-          plan={upNext} bottom={ctlBottom} paused={epsOpen || suspended}
+          plan={upNext} bottom={ctlBottom} paused={epsOpen || reportOpen || suspended}
           onGo={() => onEnded(n, false)}
           onCancel={() => { setUpNext(null); setShown(true); announce(t("player_up_next_cancelled", { n })); }}
         />
@@ -335,10 +340,10 @@ const HiddenLine = memo(function HiddenLine({ src, duration, fade }: { src: Time
 });
 
 /** Rail tile: icon over a visible caption (wraps at large text). Name starts with the caption; selected = filled icon + state (not colour only). Tint-only glass (blur budget). */
-const RailButton = memo(function RailButton({ label, icon, on, onPress, testID }: { label: string; icon: GlassIconName; on?: boolean; onPress: () => void; testID: string }) {
+const RailButton = memo(function RailButton({ label, accessibleName, icon, on, onPress, testID }: { label: string; accessibleName?: string; icon: GlassIconName; on?: boolean; onPress: () => void; testID: string }) {
   const toggle = on !== undefined;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={toggle ? { selected: on } : undefined} onPress={onPress}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibleName ?? label} accessibilityState={toggle ? { selected: on } : undefined} onPress={onPress}
       style={({ pressed }) => [{ minWidth: 60, maxWidth: 96, minHeight: 48, opacity: pressed ? 0.75 : 1 }]}>
       <GlassSurface tint="dark" radius={R.lg} elevation={1} blur={false} contentStyle={{ minHeight: 56, minWidth: 60, paddingHorizontal: space[2], paddingVertical: space[2], alignItems: "center", justifyContent: "center", gap: 2 }}>
         <GlassIcon name={icon} size={24} filled={!!on} color={on && icon === "heart" ? "#ffb5b8" : "#ffffff"} />
