@@ -10,13 +10,14 @@ import { checkBundle } from "../../scripts/security/check-bundle.mjs";
 import { scanText, scanRepo } from "../../scripts/security/scan-secrets.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
+const SERIES = { title: "S", aiLabel: "AI", freeEpisodes: 1 };
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "sec-"));
 const w = (d, f, c = "x") => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), c); };
 
 function bundle(extra = {}, catalog) {
   const d = tmp();
   for (const f of ["index.html", "app.js", "sw.js"]) w(d, f);
-  w(d, "data/catalog.json", JSON.stringify(catalog || { episodes: [{ n: 1, video: "media/a.mp4", poster: "media/a.jpg", captions: "media/a.vtt" }, { n: 2 }] }));
+  w(d, "data/catalog.json", JSON.stringify(catalog || { schema: 2, series: SERIES, episodes: [{ n: 1, title: "a", video: "media/a.mp4", poster: "media/a.jpg", captions: "media/a.vtt" }, { n: 2 }] }));
   for (const f of ["a.mp4", "a.jpg", "a.vtt"]) w(d, "media/" + f);
   for (const [f, c] of Object.entries(extra)) w(d, f, c);
   return d;
@@ -38,11 +39,11 @@ test("bundle: unreferenced media is rejected", () => {
   assert.match(msgs(checkBundle(bundle({ "media/future-ep9.mp4": "" }))), /media\/future-ep9\.mp4: media not referenced/);
 });
 test("bundle: catalog pointing at a missing file is rejected", () => {
-  const d = bundle({}, { episodes: [{ n: 1, video: "media/nope.mp4" }] });
+  const d = bundle({}, { schema: 2, series: SERIES, episodes: [{ n: 1, title: "a", video: "media/nope.mp4", captions: "burned" }] });
   assert.match(msgs(checkBundle(d)), /missing file/);
 });
 test("bundle: --release rejects placeholder media, tests/ and TEST ONLY", () => {
-  const d = bundle({ "tests/x.test.mjs": "" }, { episodes: [{ n: 1, title: "TEST ONLY", placeholder: true, video: "media/a.mp4", poster: "media/a.jpg", captions: "media/a.vtt" }] });
+  const d = bundle({ "tests/x.test.mjs": "" }, { schema: 2, series: SERIES, episodes: [{ n: 1, title: "TEST ONLY", placeholder: true, video: "media/a.mp4", poster: "media/a.jpg", captions: "media/a.vtt" }] });
   assert.equal(checkBundle(d).problems.some((p) => /placeholder/.test(p.msg)), false);
   const m = msgs(checkBundle(d, { release: true }));
   assert.match(m, /placeholder/); assert.match(m, /tests must not ship/); assert.match(m, /TEST ONLY/);
@@ -50,6 +51,20 @@ test("bundle: --release rejects placeholder media, tests/ and TEST ONLY", () => 
 test("bundle: symlinks are rejected", () => {
   const d = bundle(); fs.symlinkSync("/etc/hosts", path.join(d, "core-link.js"));
   assert.match(msgs(checkBundle(d)), /symlink/);
+});
+
+test("bundle RT-02: media referenced only by a coming-soon row is not counted, even in --release", () => {
+  const cat = { schema: 2, series: { title: "S", aiLabel: "AI", freeEpisodes: 1 }, episodes: [
+    { n: 1, title: "a", video: "media/a.mp4", poster: "media/a.jpg", captions: "media/a.vtt" },
+    { n: 2, title: "Coming soon", captions: "media/b.vtt", poster: "media/b.jpg" }] };
+  const d = bundle({ "media/b.vtt": "WEBVTT\n\nSPOILER", "media/b.jpg": "j" }, cat);
+  for (const release of [false, true]) {
+    const m = msgs(checkBundle(d, { release }));
+    assert.match(m, /media\/b\.vtt: media not referenced/); assert.match(m, /media\/b\.jpg: media not referenced/);
+  }
+});
+test("bundle RT-02: an invalid catalog is reported", () => {
+  assert.match(msgs(checkBundle(bundle({}, { episodes: [{ n: 1, video: "media/a.mp4" }] }))), /catalog invalid/);
 });
 
 test("secrets: detects known token shapes without returning values", () => {

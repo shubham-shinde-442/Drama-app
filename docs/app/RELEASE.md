@@ -16,7 +16,10 @@ Every `[OWNER: ...]` is a value only the owner can choose. Do not guess them.
 node scripts/build-web.mjs            # dev check: app/ -> dist/web/, no tests/, no dotfiles, no .map
 node scripts/build-web.mjs --release  # same + scripts/security/check-bundle.mjs --dir dist/web --release
 ```
-- Exits 2 when `media/` holds files the catalog does not reference; exits 1 when the release gate fails (the output folder is deleted so a failed release cannot be deployed).
+- `--out` must be a folder inside `<repo>/dist/` (default `dist/web`). `/`, the repo, `app/`, `native/`, `dist/` itself, ancestors, anything outside `dist/`, a symlink leading out of it, and an existing non-empty folder without a `BUILD_MANIFEST.txt` are refused with exit 2 before anything is deleted.
+- JS ships only when reachable by imports from `app.js`, `sw.js` and the `sw.js` SHELL list; `core/fakes.js` is test-only and the build fails if the app imports it. Today this leaves out `core/accounts.js`, `core/fakes.js`, `core/ports.js` and `core/sync.js` (printed by the build). The build also fails if a SHELL entry would not ship.
+- Media counts as referenced only when a RELEASED episode (one with `video`, per `validateCatalog`) uses it; captions/posters on a "Coming soon" row are refused, as is an invalid catalog. `check-bundle.mjs` uses the same rule (`scripts/security/release-media.mjs`).
+- Exits 2 when `media/` holds files no released episode references; exits 1 when the release gate fails (the output folder is deleted so a failed release cannot be deployed).
 - `dist/web/BUILD_MANIFEST.txt` lists file, size, sha256 (tab separated). It is written after the gate because check-bundle's allow-list does not know that file. Keep it as the release record; it may be deployed or kept out of the upload.
 - `dist/` is git-ignored.
 

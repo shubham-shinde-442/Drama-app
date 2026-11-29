@@ -1,9 +1,10 @@
 // Deploy-bundle gate (Phase A). Usage: node scripts/security/check-bundle.mjs [--dir app] [--release]
 // Fails (exit 1) on: files outside the allow-list, source maps, secret-like file names,
-// media files not referenced by the catalog, and (with --release) TEST ONLY/placeholder media or tests/ in the bundle.
+// media files not referenced by a RELEASED catalog episode (validateCatalog; coming-soon rows reference nothing), and (with --release) TEST ONLY/placeholder media or tests/ in the bundle.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { releasedMedia } from "./release-media.mjs";
 
 const ALLOWED_TOP = new Set(["index.html", "app.js", "player.js", "dialog.js", "style.css", "tokens.css", "sw.js", "icon.svg", "manifest.webmanifest"]);
 const ALLOWED_DIRS = { core: /\.js$/, data: /^(catalog|copy)\.json$/, icons: /\.png$/, media: /\.(mp4|jpg|vtt)$/, tests: /\.(mjs|js)$/ };
@@ -42,15 +43,13 @@ export function checkBundle(dir, { release = false } = {}) {
   let catalog = null;
   try { catalog = JSON.parse(fs.readFileSync(path.join(dir, "data/catalog.json"), "utf8")); }
   catch { add("data/catalog.json", "missing or invalid catalog"); }
-  const referenced = new Set();
+  let referenced = new Set();
   if (catalog) {
-    for (const ep of catalog.episodes || []) {
-      for (const k of ["video", "poster", "captions"]) if (ep[k]) {
-        referenced.add(String(ep[k]));
-        if (!fs.existsSync(path.join(dir, ep[k]))) add(ep[k], `catalog references missing file (episode ${ep.n})`);
-      }
-      if (release && ep.placeholder) add(`episode ${ep.n}`, "placeholder/TEST ONLY media in release");
-    }
+    const m = releasedMedia(catalog);
+    if (!m.ok) add("data/catalog.json", `catalog invalid: ${m.errors.slice(0, 3).join("; ")}`);
+    referenced = m.referenced;
+    for (const f of referenced) if (!fs.existsSync(path.join(dir, f))) add(f, "catalog references missing file");
+    if (release && m.ok) for (const ep of m.catalog.episodes) if (ep.placeholder) add(`episode ${ep.n}`, "placeholder/TEST ONLY media in release");
     if (release && JSON.stringify(catalog).match(/TEST ONLY/i)) add("data/catalog.json", "TEST ONLY marker in catalog");
   }
   for (const { rel } of files) if (rel.startsWith("media/") && !referenced.has(rel)) add(rel, "media not referenced by catalog");
