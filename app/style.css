@@ -27,6 +27,7 @@ main:focus { outline: none; }
 .hero::after { content: ""; position: absolute; inset: 0; background: var(--hero-shade); z-index: var(--z-hero-shade); }
 .hero-text { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-4); z-index: 2; }
 h1#title { font-size: var(--fs-hero); letter-spacing: var(--ls-hero); line-height: var(--lh-tight); margin: var(--sp-2) 0; }
+#freeLine { color: var(--c-text); font-size: var(--fs-sm); margin: var(--sp-2) 0 0; }
 #tagline { color: var(--c-text); max-width: 34ch; }
 .sec { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--c-text-muted); padding: var(--sp-5) var(--sp-4) var(--sp-2); }
 #emptyMsg { padding: var(--sp-4); }

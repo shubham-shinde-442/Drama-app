@@ -33,6 +33,12 @@ export function nextActionFor({ catalog, currentN, entitlements, now }: { catalo
   return a.type === "paywall" && !moneyOn(monetizationOf(catalog)) ? { type: "play", n: a.n } : a;
 }
 
+/** Last playable episode: nothing after it can be played now (next is "soon" or there is none). The Player hides Next there so it never leads to a dead end. */
+export const isLastPlayable = (args: { catalog: Catalog | null; currentN: number; entitlements: Entitlements; now: number }): boolean => {
+  const t = nextActionFor(args).type;
+  return t === "end" || t === "soon";
+};
+
 /**
  * Home primary button target (AC-2, AC-3), decided through accessFor so it follows the monetization flag.
  * watch = first open episode, continue = last opened (or the next open one after it), again = nothing left after the last.

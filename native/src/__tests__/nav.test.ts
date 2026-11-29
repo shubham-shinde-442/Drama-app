@@ -31,10 +31,10 @@ test("ended: next free -> play + toast; locked -> paywall from player", () => {
   const b = run(w2, { type: "ended", n: 2 });
   assert.deepEqual(b.state.paywall, { n: 3, from: "player" }); assert.equal(b.state.restoreN, 3);
 });
-test("ended: coming soon -> Home with the toast (AC-23); end of series -> end screen", () => {
+test("ended: coming soon -> end screen with the toast (no Home list of Soon rows); end of series -> end screen", () => {
   const w3 = { ...initialNav(), screen: { name: "watch", n: 3 } } as NavState;
   const a = run(w3, { type: "ended", n: 3 }, { weeklyUntil: NOW + 5000, episodes: [] });
-  assert.equal(a.state.screen.name, "home"); assert.deepEqual(a.effects, [{ type: "announce", key: "toast_more_soon" }]);
+  assert.equal(a.state.screen.name, "end"); assert.deepEqual(a.effects, [{ type: "announce", key: "toast_more_soon" }]);
   const w5 = { ...initialNav(), screen: { name: "watch", n: 5 } } as NavState;
   const b = run(w5, { type: "ended", n: 5 }, { weeklyUntil: NOW + 5000, episodes: [] });
   assert.equal(b.state.screen.name, "end"); assert.deepEqual(b.effects, [{ type: "announce", key: "toast_end_of_series" }]);
@@ -98,7 +98,7 @@ test("off: ended goes straight to the next episode, then soon / end", () => {
   assert.deepEqual(a.effects, [{ type: "announce", key: "toast_episode_changed", vars: { n: 3 } }]);
   const w3 = { ...initialNav(), screen: { name: "watch", n: 3 } } as NavState;
   const b = runOff(w3, { type: "ended", n: 3 });
-  assert.equal(b.state.screen.name, "home"); assert.deepEqual(b.effects, [{ type: "announce", key: "toast_more_soon" }]);
+  assert.equal(b.state.screen.name, "end"); assert.deepEqual(b.effects, [{ type: "announce", key: "toast_more_soon" }]);
   const w5 = { ...initialNav(), screen: { name: "watch", n: 5 } } as NavState;
   assert.equal(runOff(w5, { type: "ended", n: 5 }).state.screen.name, "end");
 });

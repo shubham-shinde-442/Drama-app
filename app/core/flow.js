@@ -17,6 +17,9 @@ export function nextActionFor({ catalog, currentN, entitlements, now }) {
   return a === "locked" ? { type: "paywall", n: nx.n } : { type: "play", n: nx.n };
 }
 
+/** Last playable episode: nothing after it can be played now (next is "soon" or there is no next). Hides Next so it never leads to a dead end. */
+export const isLastPlayable = ({ catalog, currentN, entitlements, now }) => { const t = nextActionFor({ catalog, currentN, entitlements, now }).type; return t === "end" || t === "soon"; };
+
 /** Same contract as progress.homeTarget. */
 export function homeTargetFor({ catalog, state, now }) {
   const eps = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];

@@ -25,10 +25,11 @@ export const useApp = (): Ctx => {
 
 const nowFn = () => Date.now();
 
-export function AppProvider({ children, fallback }: { children: React.ReactNode; fallback: (err: string | null) => React.ReactNode }) {
+export function AppProvider({ children, fallback }: { children: React.ReactNode; fallback: (err: string | null, retry: () => void) => React.ReactNode }) {
   const [boot, setBoot] = useState<{ store: Store; catalog: Catalog } | { error: string } | null>(null);
   const [state, setState] = useState<AppState | null>(null);
   const [toast, setToast] = useState("");
+  const [attempt, setAttempt] = useState(0); // bumped by Retry: re-runs the boot effect (catalog validation + store open)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const announce = useCallback((msg: string) => {
@@ -58,10 +59,11 @@ export function AppProvider({ children, fallback }: { children: React.ReactNode;
       setBoot({ store, catalog: v.catalog });
     })();
     return () => { alive = false; };
-  }, [announce]);
+  }, [announce, attempt]);
+  const retry = useCallback(() => { setBoot(null); setState(null); setAttempt((a) => a + 1); }, []);
 
   const value = useMemo<Ctx | null>(() => (boot && "store" in boot && state ? { catalog: boot.catalog, store: boot.store, state, now: nowFn, toast, announce } : null), [boot, state, toast, announce]);
-  if (boot && "error" in boot) return <>{fallback(boot.error)}</>;
-  if (!value) return <>{fallback(null)}</>;
+  if (boot && "error" in boot) return <>{fallback(boot.error, retry)}</>;
+  if (!value) return <>{fallback(null, retry)}</>;
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

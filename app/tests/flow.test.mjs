@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { nextActionFor, homeTargetFor, isOpenFor, showMoney, resetProgressOnly } from "../core/flow.js";
+import { isLastPlayable, nextActionFor, homeTargetFor, isOpenFor, showMoney, resetProgressOnly } from "../core/flow.js";
 import { nextAction, homeTarget } from "../core/progress.js";
 import { defaultState } from "../core/state.js";
 import { sampleCatalog } from "./helpers.mjs";
@@ -49,4 +49,13 @@ test("shared contract: flow.cases.json (nextAction / homeTarget / resetProgressO
     assert.deepEqual(homeTargetFor({ catalog, state: { ...defaultState(), ...k.state }, now: f.now }), k.expect.homeTarget, `${k.name} homeTarget`);
   }
   for (const k of f.resetCases) assert.deepEqual(resetProgressOnly(k.state), k.expect, k.name);
+});
+
+test("isLastPlayable: Next is hidden when the next episode is soon or missing, shown when it plays or hits the paywall", () => {
+  const c = cat("off"), a = (n, cc = c) => isLastPlayable({ catalog: cc, currentN: n, entitlements: none, now: 1 });
+  assert.equal(a(1), false); assert.equal(a(2), false);
+  assert.equal(a(3), true);  // next is "soon"
+  assert.equal(a(5), true);  // no next
+  assert.equal(isLastPlayable({ catalog: cat("demo"), currentN: 2, entitlements: none, now: 1 }), false); // next is locked, not a dead end
+  assert.equal(isLastPlayable({ catalog: c, currentN: 99, entitlements: none, now: 1 }), true);
 });

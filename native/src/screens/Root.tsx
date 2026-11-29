@@ -5,6 +5,7 @@ import { moneyOn, monetizationOf } from "../core/entitlements";
 import { initialNav, navReduce, type NavEvent, type NavState, type Tab } from "../core/nav";
 import { t } from "../data/copy";
 import { Toast } from "../components/ui";
+import { isLastPlayable } from "../core/episodes";
 import { Home } from "./Home";
 import { SeriesDetail } from "./SeriesDetail";
 import { Library } from "./tabs/Library";
@@ -25,7 +26,7 @@ const TABS = (): GlassTabItem<Tab>[] => [
 
 export function Root() {
   return (
-    <AppProvider fallback={(err) => <CatalogError message={err} />}>
+    <AppProvider fallback={(err, retry) => <CatalogError message={err} onRetry={retry} />}>
       <Shell />
     </AppProvider>
   );
@@ -66,7 +67,7 @@ let body: React.ReactNode;
   if (screen.name === "watch") {
     const ep = catalog.episodes.find((e) => e.n === screen.n);
     body = ep ? (
-      <PlayerScreen episode={ep} isLast={ep.n === catalog.episodes[catalog.episodes.length - 1].n} suspended={!!paywall} onBack={home} onEnded={(n) => dispatch({ type: "ended", n })} onPickEpisode={openEpisode} />
+      <PlayerScreen episode={ep} isLast={isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(), now: now() })} suspended={!!paywall} onBack={home} onEnded={(n) => dispatch({ type: "ended", n })} onPickEpisode={openEpisode} />
     ) : null;
   } else if (screen.name === "end") {
     body = <EndScreen onAgain={() => dispatch({ type: "again" })} onHome={home} />;

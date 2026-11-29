@@ -55,8 +55,8 @@ export function navReduce(s: NavState, e: NavEvent, ctx: NavContext): NavResult 
       const a = nextActionFor({ catalog: ctx.catalog, currentN: e.n, entitlements: ctx.entitlements, now: ctx.now });
       if (a.type === "play") return done({ ...s, restoreN: a.n, screen: { name: "watch", n: a.n } }, [{ type: "announce", key: "toast_episode_changed", vars: { n: a.n } }]);
       if (a.type === "paywall") return done({ ...s, restoreN: a.n, paywall: { n: a.n, from: "player" } });
-      // AC-23: a coming-soon next episode goes back to Home with the announcement; only the real end of the series shows the end screen.
-      if (a.type === "soon") return done({ ...s, screen: { name: "home" } }, [{ type: "announce", key: "toast_more_soon" }]);
+      // UX finding 2: after the last playable episode (next is "soon" or none) show the end screen, which says more is coming; Home would list inert "Soon" rows.
+      if (a.type === "soon") return done({ ...s, screen: { name: "end" } }, [{ type: "announce", key: "toast_more_soon" }]);
       return done({ ...s, screen: { name: "end" } }, [{ type: "announce", key: "toast_end_of_series" }]);
     }
     case "closePaywall":

@@ -3,7 +3,7 @@ import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
 import { createStore } from "./core/store.js";
 import { validateCatalog } from "./core/catalog.js";
 import { accessFor } from "./core/entitlements.js";
-import { homeTargetFor, nextActionFor, showMoney, resetProgressOnly } from "./core/flow.js";
+import { homeTargetFor, nextActionFor, isLastPlayable, showMoney, resetProgressOnly } from "./core/flow.js";
 import { createDialog } from "./dialog.js";
 import { createPlayer } from "./player.js";
 
@@ -78,6 +78,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 
 function renderHome() {
   const s = catalog.series, eps = catalog.episodes;
+  const fl = tm("home_free_line"); $("freeLine").textContent = fl; $("freeLine").hidden = !fl; // free mode only: base copy is empty
   $("title").textContent = s.title; $("tagline").textContent = s.tagline || ""; $("aiBadge").textContent = s.aiLabel;
   const first = eps.find((e) => e.poster); const poster = s.poster || (first && first.poster) || "";
   if (poster) $("heroImg").src = poster; else $("heroImg").removeAttribute("src");
@@ -138,7 +139,7 @@ function render() {
     show("player"); restoreN = ep.n;
     setTitle(t("page_title_player", { n: ep.n, title: ep.title }));
     if (player.current() !== ep.n) {
-      player.start(ep, ep.n === catalog.episodes[catalog.episodes.length - 1].n);
+      player.start(ep, isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(), now: now() }));
       if (prev !== "player") player.focusBack();
     }
     return;

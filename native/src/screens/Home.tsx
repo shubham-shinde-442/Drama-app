@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../state/AppContext";
 import { homeButtonTarget, homeRow, showDemoFooter } from "../core/homeView";
 import { formatTime } from "../core/time";
-import { t } from "../data/copy";
+import { t, tm } from "../data/copy";
+import { monetizationOf } from "../core/entitlements";
 import { posterSource } from "../data/media";
 import { LogoLockup } from "../components/brand/Logo";
 import { GlassButton, GlassCard, GlassChip, GlassIcon, GlassListRow, GlassSurface, GlassText, MIN_TOUCH, haptic, radius as R, space, useGlassA11y } from "../components/glass";
@@ -33,6 +34,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
   const cta = useRef<any>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const series = catalog.series;
+  const freeLine = tm("home_free_line", monetizationOf(catalog)); // free mode only; base copy is empty
   const tgt = homeButtonTarget(catalog, state, now());
   const cont = continueWatching(catalog, state, now());
   const posterPath = series.poster ?? catalog.episodes.find((e) => e.poster)?.poster;
@@ -72,6 +74,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
               <GlassCard tint="dark" elevation={2} radius={R.xl} padding={space[5]} outerStyle={undefined} contentStyle={{ gap: space[3] }}>
                 <GlassText variant="largeTitle" accessibilityRole="header" style={{ fontWeight: "800" }}>{series.title}</GlassText>
                 {series.tagline ? <GlassText variant="body" muted>{series.tagline}</GlassText> : null}
+                {freeLine ? <GlassText variant="subhead" testID="free-line">{freeLine}</GlassText> : null}
                 {tgt ? (
                   <View ref={cta} collapsable={false}>
                     <GlassButton testID="cta" label={ctaLabel} icon="play" onPress={() => onOpen(tgt.n, "home")} />

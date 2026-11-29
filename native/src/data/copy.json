@@ -1,8 +1,8 @@
 {
  "ai_badge": "AI-generated",
  "ai_badge_series": "AI-generated fictional series",
- "ai_footer": "This is a fictional story. All characters, voices and images are AI-generated.",
- "age_note": "For ages 16 and up.",
+ "ai_footer": "This is a fictional story. The images, video and voices are AI-generated. Who or what wrote the script and music is not yet confirmed.",
+ "age_note": "Suggested for ages 16 and up. No age rating has been reviewed yet.",
  "demo_notice_footer": "Test build: sample videos, demo paywall. Nothing is charged.",
  "home_episodes_heading": "Episodes",
  "home_cta_continue": "Continue episode {n}",
@@ -51,7 +51,7 @@
  "error_video_title": "This episode could not be played.",
  "error_video_body": "Something went wrong loading this episode. Try again.",
  "error_catalog_title": "We couldn't load the episodes.",
- "error_catalog_body": "Something went wrong loading the episode list. Close and reopen the app to try again.",
+ "error_catalog_body": "Check your connection and try again. Episodes need an internet connection.",
  "end_title": "That's the end, for now",
  "end_body": "You have watched every episode we have. More are on the way.",
  "end_watch_again": "Watch episode 1 again",
@@ -164,5 +164,7 @@
  "browse_empty_body_filter": "Nothing matches this genre and search. Try another word or choose All genres.",
  "browse_clear": "Clear search",
  "home_shelf_default": "Series",
- "home_shelf_aria": "Shelf: {name}"
+ "home_shelf_aria": "Shelf: {name}",
+ "home_free_line": "",
+ "home_free_line_free": "Free to watch for now."
 }

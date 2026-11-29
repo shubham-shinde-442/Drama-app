@@ -47,3 +47,18 @@ test("reset button ships neutral (no money/demo words, no data-t) and applyMode 
   const fn = app.slice(app.indexOf("function applyMode()"), app.indexOf("async function boot()"));
   assert.ok(fn.indexOf('$("resetBtn").textContent') < fn.indexOf("if (money)"), "text must be set before the money early-return");
 });
+
+test("free promise line: base empty (demo mode shows nothing), _free says it honestly without 'always' or a price", () => {
+  assert.equal(copy.home_free_line, "");
+  assert.match(copy.home_free_line_free, /^Free to watch for now\.$/);
+  assert.ok(!/always|forever|\$|€|£|\d/i.test(copy.home_free_line_free));
+  assert.match(read("../index.html"), /<p id="freeLine"[^>]*\bhidden\b/);
+});
+test("web and native share the disclosure, age note, free line and catalog error wording", () => {
+  const native = JSON.parse(read("../../native/src/data/copy.json"));
+  for (const k of ["ai_footer", "age_note", "ai_badge", "ai_badge_series", "home_free_line", "home_free_line_free", "error_catalog_title", "error_catalog_body", "end_title", "end_body", "error_retry"]) {
+    assert.equal(native[k], copy[k], k);
+  }
+  assert.ok(!/16/.test(native.age_note.replace("Suggested for ages 16 and up. ", "")), "no unreviewed age claim beyond the suggestion");
+  assert.match(native.age_note, /No age rating has been reviewed yet\./);
+});

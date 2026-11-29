@@ -63,7 +63,7 @@ export function EndScreen({ onAgain, onHome }: { onAgain: () => void; onHome: ()
   );
 }
 
-export function CatalogError({ message }: { message: string | null }) {
+export function CatalogError({ message, onRetry }: { message: string | null; onRetry?: () => void }) {
   if (message === null) return <View style={styles.root} accessibilityLabel={t("player_loading")} />;
   return (
     <SafeAreaView style={styles.root}>
@@ -72,6 +72,7 @@ export function CatalogError({ message }: { message: string | null }) {
           <GlassText variant="title2" accessibilityRole="header">{t("error_catalog_title")}</GlassText>
           <GlassText>{t("error_catalog_body")}</GlassText>
           <GlassText variant="caption" muted>{t("ai_badge_series")}</GlassText>
+          {onRetry ? <GlassButton testID="catalog-retry" label={t("error_retry")} onPress={onRetry} /> : null}
         </Panel>
       </ScrollView>
     </SafeAreaView>
