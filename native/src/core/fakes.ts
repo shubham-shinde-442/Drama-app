@@ -1,5 +1,7 @@
 // In-memory fakes of AuthPort and SyncPort for tests (no network, deterministic). The fake server behaves like the design's backend:
-// it stores records, clamps a far-future t, rejects stale pushes, treats an identical (key, t) push as accepted (idempotent). It never merges.
+// it stores records, clamps a far-future t, rejects stale pushes, treats an identical (key, t, value, deleted) push as accepted (idempotent).
+// Honest by contract: every key it reports as accepted is stored as pushed (same t after the clamp) and readable by the next pull (RT-08).
+// Same (key, t) with a different value is stored with a newer serverT (design 5.2 rule 3: tie on t -> higher serverT). It never merges.
 import type { AuthPort, AuthSession, ErrKind, FieldRecord, PullResult, PushResult, Res, SignInMethod, SyncPort } from "./ports";
 import { MAX_CLOCK_SKEW_MS, sanitizeRecord } from "./sync";
 
@@ -61,7 +63,7 @@ export class FakeSyncPort implements SyncPort {
       const t = r.t > serverNow + MAX_CLOCK_SKEW_MS ? Math.max(0, serverNow) : r.t; // server-side clamp
       const cur = rows.get(r.key);
       if (cur && cur.rec.t > t) { rejected.push({ key: r.key, kind: "stale" }); continue; }
-      if (cur && cur.rec.t === t) { accepted.push(r.key); continue; } // idempotent retry
+      if (cur && cur.rec.t === t && !!cur.rec.deleted === !!r.deleted && cur.rec.value === r.value) { accepted.push(r.key); continue; } // idempotent retry
       rows.set(r.key, { rec: { ...r, t, serverT: serverNow }, seq: ++this.server.seq });
       accepted.push(r.key);
     }

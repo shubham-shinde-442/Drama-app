@@ -7,7 +7,11 @@ export const MAX_PUSH_RECORDS = 200; // per outgoing batch (about 25 KB, well un
 export const MAX_BATCH_BYTES = 64 * 1024;
 export const MAX_CURSOR_LEN = 256;
 export const BACKOFF_MS = [5000, 30000, 120000, 600000, 3600000];
-export const MAX_RETRY_AFTER_MS = 24 * 3600 * 1000;
+/** Backoff cap (design 5.4: cap 1 h). A retryAt further than this from `now` is invalid (set under a wrong clock) and ignored (RT-05). */
+export const MAX_BACKOFF_MS = 3600000;
+export const MAX_RETRY_AFTER_MS = MAX_BACKOFF_MS;
+/** Sanity bound for a learned clock offset; anything larger is junk. */
+export const MAX_SKEW_MS = 100 * 365 * 864e5;
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const num = (x) => typeof x === "number" && Number.isFinite(x);
 const ms = (x) => typeof x === "number" && Number.isSafeInteger(x) && x >= 0;
@@ -112,7 +116,7 @@ export function mergeRecord(local, remote, serverNow) {
 }
 // ---------- meta
 export function newSyncMeta(clientId) {
-    return { v: 1, clientId, userId: null, fields: {}, cursor: null, dirty: [], migrated: false, failures: 0, retryAt: 0, paused: null };
+    return { v: 1, clientId, userId: null, prevUserId: null, fields: {}, cursor: null, dirty: [], migrated: false, failures: 0, retryAt: 0, paused: null, skewMs: 0 };
 }
 function sanitizeStamp(key, raw) {
     const pk = parseKey(key);
@@ -136,18 +140,21 @@ export function sanitizeMeta(raw, fallbackClientId) {
             if (s)
                 fields[k] = s;
         }
+    const uid = (x) => (typeof x === "string" && x.length > 0 && x.length <= 128 ? x : null);
     const dirty = Array.isArray(raw.dirty) ? [...new Set(raw.dirty.filter((k) => !!parseKey(k)))].sort().slice(0, 5000) : [];
     return {
         v: 1,
         clientId: typeof raw.clientId === "string" && raw.clientId.length >= 8 && raw.clientId.length <= 64 ? raw.clientId : fallbackClientId,
-        userId: typeof raw.userId === "string" && raw.userId.length > 0 && raw.userId.length <= 128 ? raw.userId : null,
+        userId: uid(raw.userId),
+        prevUserId: uid(raw.prevUserId),
         fields,
         cursor: typeof raw.cursor === "string" && raw.cursor.length <= MAX_CURSOR_LEN ? raw.cursor : null,
         dirty,
         migrated: raw.migrated === true,
         failures: Number.isInteger(raw.failures) && raw.failures >= 0 && raw.failures < 1000 ? raw.failures : 0,
         retryAt: ms(raw.retryAt) ? raw.retryAt : 0,
-        paused: raw.paused === "unauthorized" || raw.paused === "upgrade_required" ? raw.paused : null,
+        paused: raw.paused === "unauthorized" || raw.paused === "upgrade_required" || raw.paused === "deleting" ? raw.paused : null,
+        skewMs: validSkew(raw.skewMs) ? raw.skewMs : 0,
     };
 }
 // ---------- state <-> records (one series)
@@ -196,13 +203,20 @@ export function dirtyRecords(state, meta, seriesId) {
     const all = recordsFromState(state, meta, seriesId);
     return meta.dirty.map((k) => all.get(k)).filter((r) => !!r).sort(byKey);
 }
-/** Diff prev -> next: stamps changed fields with `now` (never going backwards) and marks them dirty. No-op diffs change nothing (recordPlayed < 3 s). */
+/** Diff prev -> next: stamps changed fields with `now + skewMs` and marks them dirty. A re-stamped key is always strictly newer than its previous
+ *  stamp (prev t + 1 at least), so an edit made while a push is in flight is never confused with what was sent (RT-04).
+ *  No-op diffs change nothing (recordPlayed < 3 s). Non-finite or negative now: meta unchanged (RT-06). */
 export function noteLocalChange(prev, next, meta, seriesId, now) {
     if (!num(now) || now < 0)
         return meta;
+    const base = Math.max(0, Math.floor(now) + skewOf(meta));
     const fields = { ...meta.fields };
     const dirty = new Set(meta.dirty);
-    const stamp = (key, extra) => { fields[key] = { t: Math.max(Math.floor(now), meta.fields[key]?.t ?? 0), ...extra }; dirty.add(key); };
+    const stamp = (key, extra) => {
+        const p = meta.fields[key];
+        fields[key] = { t: p ? Math.max(base, Math.min(p.t + 1, Number.MAX_SAFE_INTEGER)) : base, ...extra };
+        dirty.add(key);
+    };
     const pp = new Set(progressKeys(prev)), np = new Set(progressKeys(next));
     for (const n of new Set([...pp, ...np])) {
         const key = syncKey.progress(seriesId, n);
@@ -275,16 +289,19 @@ export function applyRecords(state, meta, remote, seriesId, now) {
     }
     return { state: s, meta: { ...meta, fields, dirty: uniqSorted([...dirty]) } };
 }
-/** applyRecords for a whole PullResult; also stores the cursor. */
-export function applyPull(state, meta, pull, seriesId) {
-    const r = applyRecords(state, meta, pull.records, seriesId, pull.serverNow);
+/** applyRecords for a whole PullResult; also stores the cursor. Pass the device `localNow` taken when the reply arrived: the clock skew is
+ *  learned (and slow-clock dirty stamps corrected) BEFORE the merge, so a slow device's own changes are not overwritten (RT-07). */
+export function applyPull(state, meta, pull, seriesId, localNow) {
+    const m = localNow === undefined ? meta : noteServerClock(meta, pull.serverNow, localNow);
+    const r = applyRecords(state, m, pull.records, seriesId, pull.serverNow);
     return { state: r.state, meta: { ...r.meta, cursor: pull.cursor } };
 }
 /** s8: union by key, conflicts by the normal rule, unstamped local data has t=0 (server wins real conflicts, local-only keys are kept and pushed).
  *  Different user than meta.userId: local progress/likes/list/last are reset first unless keepLocalForNewUser (settings and entitlements untouched). */
 export function firstSignInMerge(local, remote, meta, seriesId, now, opts = {}) {
     const userId = opts.userId ?? meta.userId;
-    const different = !!meta.userId && !!opts.userId && meta.userId !== opts.userId;
+    const owner = meta.userId ?? meta.prevUserId ?? null; // after sign-out/delete the old owner is still known (RT-09)
+    const different = !!owner && !!opts.userId && owner !== opts.userId;
     const reset = different && !opts.keepLocalForNewUser;
     let state = local;
     let m = meta;
@@ -316,16 +333,34 @@ export function firstSignInMerge(local, remote, meta, seriesId, now, opts = {}) 
     for (const [key, r] of push)
         fields[key] = stampOf(r);
     const dirty = uniqSorted([...(already ? applied.meta.dirty : []), ...push.keys()]);
-    const meta2 = { ...applied.meta, fields, dirty, userId: userId ?? null, migrated: true };
+    const meta2 = { ...applied.meta, fields, dirty, userId: userId ?? null, prevUserId: userId ? null : applied.meta.prevUserId ?? null, migrated: true };
     return { state: applied.state, meta: meta2, toPush: [...push.values()].sort(byKey), backup: !already, reset };
 }
 // ---------- push bookkeeping
-/** Accepted keys leave dirty. stale: server holds a newer value, the key leaves dirty and must be pulled (pull wins). invalid: dropped, never retried. */
-export function applyPushResult(meta, res) {
-    const done = new Set(res.accepted);
+/** `sent` = the records of this push. A key leaves dirty only if it was sent AND its current stamp is still the one sent: an edit made
+ *  while the push was in flight stays dirty and is pushed next (RT-04). accepted: done. stale: server holds a newer value (pull wins).
+ *  invalid: dropped, never retried. A key the server lists but that was never sent stays dirty. */
+export function applyPushResult(meta, res, sent) {
+    const sentBy = new Map();
+    for (const raw of Array.isArray(sent) ? sent : []) {
+        const r = sanitizeRecord(raw);
+        if (r)
+            sentBy.set(r.key, r);
+    }
+    const settled = (k) => {
+        const r = sentBy.get(k);
+        if (!r)
+            return false;
+        const st = meta.fields[k];
+        if (!st)
+            return r.t === 0;
+        return st.t === r.t && !!st.del === !!r.deleted && (st.on === undefined || st.on === (r.value === true));
+    };
+    const done = new Set(res.accepted.filter(settled));
     const stale = [], invalid = [];
     for (const r of res.rejected) {
-        done.add(r.key);
+        if (settled(r.key))
+            done.add(r.key);
         (r.kind === "stale" ? stale : invalid).push(r.key);
     }
     return { meta: { ...meta, dirty: meta.dirty.filter((k) => !done.has(k)) }, stale: uniqSorted(stale), invalid: uniqSorted(invalid) };
@@ -390,7 +425,7 @@ export function sanitizePushResult(raw) {
             rejected.push({ key: r.key, kind: r.kind === "stale" ? "stale" : "invalid" });
     return { ok: true, value: { accepted, rejected, cursor: o.cursor, serverNow: o.serverNow } };
 }
-const ERR_KINDS = ["offline", "unauthorized", "rate_limited", "upgrade_required", "conflict", "server", "unknown"];
+export const ERR_KINDS = ["offline", "unauthorized", "rate_limited", "upgrade_required", "conflict", "server", "unknown"];
 /** Normalise any adapter error value into a Res failure (unknown kinds -> "unknown", retryAfterMs bounded). */
 export function sanitizeError(raw) {
     const kind = isObj(raw) && ERR_KINDS.includes(raw.kind) ? raw.kind : "unknown";
@@ -411,23 +446,74 @@ export function nextBackoffMs(attempt) {
     const a = Number.isInteger(attempt) && attempt >= 1 ? attempt : 1;
     return BACKOFF_MS[Math.min(a, BACKOFF_MS.length) - 1];
 }
+/** Non-finite now: "backoff" (no network attempt; the runner waits nextBackoffMs and asks again), never a hot loop (RT-06).
+ *  A retryAt more than MAX_BACKOFF_MS after now was set under a wrong clock: ignored (RT-05). */
 export function planSync(meta, online, now) {
     if (!meta.userId || meta.paused || !online)
         return "idle";
-    return num(now) && meta.retryAt > now ? "backoff" : "pull_then_push";
+    if (!num(now))
+        return "backoff";
+    if (!num(meta.retryAt) || meta.retryAt <= now || meta.retryAt - now > MAX_BACKOFF_MS)
+        return "pull_then_push";
+    return "backoff";
 }
-export function noteSyncSuccess(meta) { return { ...meta, failures: 0, retryAt: 0, paused: null }; }
-/** unauthorized / upgrade_required pause sync (local data untouched); others back off (server retryAfterMs overrides the schedule). */
+const keepDeleting = (meta, p) => (meta.paused === "deleting" ? "deleting" : p);
+export function noteSyncSuccess(meta) { return { ...meta, failures: 0, retryAt: 0, paused: keepDeleting(meta, null) }; }
+/** unauthorized / upgrade_required pause sync (local data untouched); others back off (server retryAfterMs overrides the schedule, both capped
+ *  at MAX_BACKOFF_MS from now). Non-finite now: the failure is counted, retryAt is left as is (planSync backs off while the clock is bad). */
 export function noteSyncFailure(meta, err, now) {
     if (err.kind === "unauthorized" || err.kind === "upgrade_required")
-        return { ...meta, paused: err.kind };
-    const failures = meta.failures + 1;
-    const wait = num(err.retryAfterMs) && err.retryAfterMs >= 0 ? Math.min(err.retryAfterMs, MAX_RETRY_AFTER_MS) : nextBackoffMs(failures);
+        return { ...meta, paused: keepDeleting(meta, err.kind) };
+    const failures = Math.min((Number.isInteger(meta.failures) ? meta.failures : 0) + 1, 999);
+    if (!num(now) || now < 0)
+        return { ...meta, failures };
+    const wait = num(err.retryAfterMs) && err.retryAfterMs >= 0 ? Math.min(err.retryAfterMs, MAX_BACKOFF_MS) : nextBackoffMs(failures);
     return { ...meta, failures, retryAt: Math.floor(now) + wait };
+}
+// ---------- clock skew (RT-07)
+const validSkew = (x) => Number.isSafeInteger(x) && Math.abs(x) <= MAX_SKEW_MS;
+const skewOf = (meta) => (validSkew(meta.skewMs) ? meta.skewMs : 0);
+/** Call with every server reply (serverNow) and the device clock at that moment. An offset over MAX_CLOCK_SKEW_MS means the device clock is
+ *  wrong: it is stored as skewMs and added to new stamps. When the clock is found SLOW, the stamps of dirty keys (made by this device with
+ *  the same wrong clock) are moved forward by the change, so its unsynced actions are not rejected as stale and lost. Stamps are never moved
+ *  back (a fast clock is handled by the server clamp). Changes within MAX_CLOCK_SKEW_MS of the stored skew are ignored (no churn). */
+export function noteServerClock(meta, serverNow, localNow) {
+    if (!ms(serverNow) || !num(localNow) || localNow < 0)
+        return meta;
+    const off = serverNow - Math.floor(localNow);
+    const skew = Math.abs(off) > MAX_CLOCK_SKEW_MS && validSkew(off) ? off : 0;
+    const cur = skewOf(meta);
+    if (Math.abs(skew - cur) <= MAX_CLOCK_SKEW_MS)
+        return meta;
+    const delta = skew - cur;
+    const fields = { ...meta.fields };
+    if (delta > 0)
+        for (const k of meta.dirty) {
+            const st = fields[k];
+            if (st && st.t > 0)
+                fields[k] = { ...st, t: Math.min(st.t + delta, Number.MAX_SAFE_INTEGER) };
+        }
+    return { ...meta, fields, skewMs: skew };
+}
+/** For a "device clock is wrong" notice. */
+export function clockIsWrong(meta) { return skewOf(meta) !== 0; }
+// ---------- sign-out / user switch (RT-09)
+/** Sign-out: the session ends, local data stays. The queue (fields, dirty) is quarantined under prevUserId: only the same user resumes it;
+ *  a different next user gets the reset prompt in firstSignInMerge. */
+export function signOutMeta(meta) {
+    return { ...newSyncMeta(meta.clientId), prevUserId: meta.userId ?? meta.prevUserId ?? null, fields: meta.fields, dirty: meta.dirty, skewMs: skewOf(meta) };
+}
+/** Run before planSync whenever the auth session is known or changes: a session that ended or belongs to another user quarantines the meta,
+ *  so the old user's queue is never pushed into a new account. */
+export function metaForSession(meta, sessionUserId) {
+    const s = typeof sessionUserId === "string" && sessionUserId.length > 0 ? sessionUserId : null;
+    if (!meta.userId || s === meta.userId)
+        return meta;
+    return signOutMeta(meta);
 }
 const NO_EFFECTS = { signOut: false, dropSyncMeta: false, removeBackup: false, clearLocalProgress: false };
 export function evaluateDelete(i) {
-    const fail = (ui, calls, resume = null) => ({ ui, calls, resume, claimDeleted: false, effects: NO_EFFECTS });
+    const fail = (ui, calls, resume = null) => ({ ui, calls, resume, claimDeleted: false, pauseSync: resume === "identity", effects: NO_EFFECTS });
     if (!i.online)
         return fail("needs_connection", [], i.resume === "identity" ? "identity" : null); // never queued silently
     const calls = [];
@@ -446,5 +532,16 @@ export function evaluateDelete(i) {
     calls.push("deleteIdentity");
     if (i.deleteIdentity !== "ok")
         return fail("almost_done", calls, "identity");
-    return { ui: "deleted", calls, resume: null, claimDeleted: true, effects: { signOut: true, dropSyncMeta: true, removeBackup: true, clearLocalProgress: i.clearLocal } };
+    return { ui: "deleted", calls, resume: null, claimDeleted: true, pauseSync: false, effects: { signOut: true, dropSyncMeta: true, removeBackup: true, clearLocalProgress: i.clearLocal } };
 }
+/** Sync meta after a delete attempt. dropSyncMeta: fresh meta (queue and stamps gone) that still remembers the deleted user as prevUserId, so a
+ *  next account never silently merges this device's data (RT-09). pauseSync: paused "deleting" (RT-10). Otherwise unchanged. */
+export function metaAfterDelete(meta, res) {
+    if (res.effects.dropSyncMeta)
+        return { ...newSyncMeta(meta.clientId), prevUserId: meta.userId ?? meta.prevUserId ?? null, skewMs: skewOf(meta) };
+    if (res.pauseSync)
+        return { ...meta, paused: "deleting" };
+    return meta;
+}
+/** The user gave up on an unfinished delete: sync may run again. */
+export function cancelDelete(meta) { return meta.paused === "deleting" ? { ...meta, paused: null } : meta; }

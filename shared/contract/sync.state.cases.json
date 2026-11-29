@@ -1,5 +1,5 @@
 {
- "_doc": "noteLocalChange(prev,next,meta,seriesId,now) -> meta.fields/dirty; applyRecords(state,meta,remote,seriesId,now) -> state/dirty(/fields). meta in a case is a partial override of newSyncMeta('client-0001'); fields in expect are compared as a subset when 'fields' is given for apply cases and exactly for note cases (only keys listed plus those in meta).",
+ "_doc": "noteLocalChange(prev,next,meta,seriesId,now) -> meta.fields/dirty; applyRecords(state,meta,remote,seriesId,now) -> state/dirty(/fields). meta in a case is a partial override of newSyncMeta('client-0001'); fields in expect are compared as a subset when 'fields' is given for apply cases and exactly for note cases (only keys listed plus those in meta). pushCases: applyPushResult(meta, res, sent) -> dirty/stale/invalid (a key leaves dirty only if its current stamp is the one that was sent). clockCases: noteServerClock(meta, serverNow, localNow) -> skewMs, fields (dirty stamps moved forward when the device clock is found slow), clockIsWrong.",
  "noteCases": [
   {
    "name": "first play: progress and last stamped",
@@ -366,7 +366,7 @@
    }
   },
   {
-   "name": "stamp never goes backwards when the device clock does",
+   "name": "stamp is strictly newer than the previous one, even when the device clock goes backwards",
    "prev": {
     "last": null,
     "progress": {
@@ -395,7 +395,7 @@
    "expect": {
     "fields": {
      "progress/room12/3": {
-      "t": 500
+      "t": 501
      }
     },
     "dirty": [
@@ -595,6 +595,171 @@
    },
    "meta": {},
    "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {},
+    "dirty": []
+   }
+  },
+  {
+   "name": "RT-04 two edits in the same ms get different stamps (edit after an in-flight push is distinguishable)",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [
+     1
+    ],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "like/room12/1": {
+      "t": 1000,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ]
+   },
+   "now": 1000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "like/room12/1": {
+      "t": 1001,
+      "on": false
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ]
+   }
+  },
+  {
+   "name": "RT-04 a local edit beats the remote value it replaces even if the device clock is behind it",
+   "prev": {
+    "last": null,
+    "progress": {
+     "3": 40
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {
+     "3": 45
+    },
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 9000
+     }
+    }
+   },
+   "now": 100,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 9001
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "RT-07 known clock skew corrects new stamps (slow device clock)",
+   "prev": {
+    "last": null,
+    "progress": {
+     "3": 55
+    },
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "meta": {
+    "skewMs": 86400000
+   },
+   "now": 1000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 86401000,
+      "del": true
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   }
+  },
+  {
+   "name": "RT-07 known negative skew (fast clock) corrects new stamps, never below 0",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {
+    "skewMs": -5000000
+   },
+   "now": 1000,
+   "seriesId": "room12",
+   "expect": {
+    "fields": {
+     "myList/room12": {
+      "t": 0,
+      "on": true
+     }
+    },
+    "dirty": [
+     "myList/room12"
+    ]
+   }
+  },
+  {
+   "name": "RT-06 NaN now leaves meta untouched",
+   "prev": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": false
+   },
+   "next": {
+    "last": null,
+    "progress": {},
+    "likes": [],
+    "myList": true
+   },
+   "meta": {},
+   "now": "NaN",
    "seriesId": "room12",
    "expect": {
     "fields": {},
@@ -1276,6 +1441,489 @@
      "myList": false
     },
     "dirty": []
+   }
+  }
+ ],
+ "pushCases": [
+  {
+   "name": "accepted, stale and invalid keys leave dirty when their stamp is the one sent; stale/invalid reported",
+   "meta": {
+    "fields": {
+     "like/room12/1": {
+      "t": 10,
+      "on": true
+     },
+     "myList/room12": {
+      "t": 10,
+      "on": false
+     },
+     "progress/room12/2": {
+      "t": 10
+     },
+     "progress/room12/3": {
+      "t": 10
+     }
+    },
+    "dirty": [
+     "like/room12/1",
+     "myList/room12",
+     "progress/room12/2",
+     "progress/room12/3"
+    ]
+   },
+   "sent": [
+    {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 10
+    },
+    {
+     "key": "myList/room12",
+     "value": false,
+     "t": 10
+    },
+    {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 10
+    }
+   ],
+   "res": {
+    "accepted": [
+     "like/room12/1"
+    ],
+    "rejected": [
+     {
+      "key": "myList/room12",
+      "kind": "stale"
+     },
+     {
+      "key": "progress/room12/2",
+      "kind": "invalid"
+     }
+    ],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "progress/room12/3"
+    ],
+    "stale": [
+     "myList/room12"
+    ],
+    "invalid": [
+     "progress/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "RT-04 un-like while the like push is in flight: key stays dirty after accepted",
+   "meta": {
+    "fields": {
+     "like/room12/1": {
+      "t": 2000,
+      "on": false
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ]
+   },
+   "sent": [
+    {
+     "key": "like/room12/1",
+     "value": true,
+     "t": 1000
+    }
+   ],
+   "res": {
+    "accepted": [
+     "like/room12/1"
+    ],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "like/room12/1"
+    ],
+    "stale": [],
+    "invalid": []
+   }
+  },
+  {
+   "name": "RT-04 progress tombstone made while a position push is in flight stays dirty",
+   "meta": {
+    "fields": {
+     "progress/room12/3": {
+      "t": 1001,
+      "del": true
+     }
+    },
+    "dirty": [
+     "progress/room12/3"
+    ]
+   },
+   "sent": [
+    {
+     "key": "progress/room12/3",
+     "value": 40,
+     "t": 1000
+    }
+   ],
+   "res": {
+    "accepted": [
+     "progress/room12/3"
+    ],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "progress/room12/3"
+    ],
+    "stale": [],
+    "invalid": []
+   }
+  },
+  {
+   "name": "RT-04 a stale rejection of an older stamp does not drop the newer edit",
+   "meta": {
+    "fields": {
+     "myList/room12": {
+      "t": 3000,
+      "on": true
+     }
+    },
+    "dirty": [
+     "myList/room12"
+    ]
+   },
+   "sent": [
+    {
+     "key": "myList/room12",
+     "value": false,
+     "t": 50
+    }
+   ],
+   "res": {
+    "accepted": [],
+    "rejected": [
+     {
+      "key": "myList/room12",
+      "kind": "stale"
+     }
+    ],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "myList/room12"
+    ],
+    "stale": [
+     "myList/room12"
+    ],
+    "invalid": []
+   }
+  },
+  {
+   "name": "RT-04 an invalid rejection of an older stamp does not drop the newer edit",
+   "meta": {
+    "fields": {
+     "progress/room12/2": {
+      "t": 3000
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "sent": [
+    {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 2000
+    }
+   ],
+   "res": {
+    "accepted": [],
+    "rejected": [
+     {
+      "key": "progress/room12/2",
+      "kind": "invalid"
+     }
+    ],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "progress/room12/2"
+    ],
+    "stale": [],
+    "invalid": [
+     "progress/room12/2"
+    ]
+   }
+  },
+  {
+   "name": "RT-04 server 'accepts' a key that was never sent: it stays dirty",
+   "meta": {
+    "fields": {
+     "like/room12/1": {
+      "t": 10,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ]
+   },
+   "sent": [],
+   "res": {
+    "accepted": [
+     "like/room12/1"
+    ],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "like/room12/1"
+    ],
+    "stale": [],
+    "invalid": []
+   }
+  },
+  {
+   "name": "RT-04 no sent list (or junk): nothing is cleared, a re-push is idempotent",
+   "meta": {
+    "fields": {
+     "like/room12/1": {
+      "t": 10,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/1"
+    ]
+   },
+   "sent": "junk",
+   "res": {
+    "accepted": [
+     "like/room12/1"
+    ],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [
+     "like/room12/1"
+    ],
+    "stale": [],
+    "invalid": []
+   }
+  },
+  {
+   "name": "RT-04 unstamped legacy record (t=0) sent and accepted leaves dirty",
+   "meta": {
+    "fields": {},
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "sent": [
+    {
+     "key": "progress/room12/2",
+     "value": 5,
+     "t": 0
+    }
+   ],
+   "res": {
+    "accepted": [
+     "progress/room12/2"
+    ],
+    "rejected": [],
+    "cursor": "1",
+    "serverNow": 5000
+   },
+   "expect": {
+    "dirty": [],
+    "stale": [],
+    "invalid": []
+   }
+  }
+ ],
+ "clockCases": [
+  {
+   "name": "clock within 5 min of the server: no skew",
+   "meta": {},
+   "serverNow": 1000000,
+   "localNow": 701000,
+   "expect": {
+    "skewMs": 0,
+    "fields": {},
+    "clockIsWrong": false
+   }
+  },
+  {
+   "name": "RT-07 device clock 1 day slow: skew learned, dirty stamps moved forward, clean stamps untouched",
+   "meta": {
+    "fields": {
+     "progress/room12/1": {
+      "t": 900000,
+      "del": true
+     },
+     "like/room12/2": {
+      "t": 800000,
+      "on": true
+     },
+     "myList/room12": {
+      "t": 0,
+      "on": true
+     }
+    },
+    "dirty": [
+     "myList/room12",
+     "progress/room12/1"
+    ]
+   },
+   "serverNow": 87400000,
+   "localNow": 1000000,
+   "expect": {
+    "skewMs": 86400000,
+    "fields": {
+     "progress/room12/1": {
+      "t": 87300000,
+      "del": true
+     },
+     "like/room12/2": {
+      "t": 800000,
+      "on": true
+     },
+     "myList/room12": {
+      "t": 0,
+      "on": true
+     }
+    },
+    "clockIsWrong": true
+   }
+  },
+  {
+   "name": "RT-07 device clock 1 day fast: skew learned, stamps not moved back (server clamp handles them)",
+   "meta": {
+    "fields": {
+     "like/room12/2": {
+      "t": 90000000,
+      "on": true
+     }
+    },
+    "dirty": [
+     "like/room12/2"
+    ]
+   },
+   "serverNow": 1000000,
+   "localNow": 87400000,
+   "expect": {
+    "skewMs": -86400000,
+    "fields": {
+     "like/room12/2": {
+      "t": 90000000,
+      "on": true
+     }
+    },
+    "clockIsWrong": true
+   }
+  },
+  {
+   "name": "RT-07 same skew again (within 5 min): meta unchanged, no re-stamp churn",
+   "meta": {
+    "skewMs": 86400000,
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    },
+    "dirty": [
+     "progress/room12/1"
+    ]
+   },
+   "serverNow": 87400000,
+   "localNow": 1100000,
+   "expect": {
+    "skewMs": 86400000,
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    },
+    "clockIsWrong": true
+   }
+  },
+  {
+   "name": "RT-07 clock fixed later: skew back to 0, stamps untouched",
+   "meta": {
+    "skewMs": 86400000,
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    },
+    "dirty": [
+     "progress/room12/1"
+    ]
+   },
+   "serverNow": 87400000,
+   "localNow": 87400000,
+   "expect": {
+    "skewMs": 0,
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    },
+    "clockIsWrong": false
+   }
+  },
+  {
+   "name": "RT-06 NaN local clock: meta unchanged",
+   "meta": {
+    "skewMs": 7000000
+   },
+   "serverNow": 87400000,
+   "localNow": "NaN",
+   "expect": {
+    "skewMs": 7000000,
+    "fields": {},
+    "clockIsWrong": true
+   }
+  },
+  {
+   "name": "RT-06 Infinity local clock: meta unchanged",
+   "meta": {},
+   "serverNow": 87400000,
+   "localNow": "Infinity",
+   "expect": {
+    "skewMs": 0,
+    "fields": {},
+    "clockIsWrong": false
+   }
+  },
+  {
+   "name": "hostile serverNow (negative / non-integer): meta unchanged",
+   "meta": {},
+   "serverNow": -1,
+   "localNow": 5,
+   "expect": {
+    "skewMs": 0,
+    "fields": {},
+    "clockIsWrong": false
    }
   }
  ]

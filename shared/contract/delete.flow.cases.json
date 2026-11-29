@@ -1,5 +1,5 @@
 {
- "_doc": "evaluateDelete(input) -> {ui, calls, resume, claimDeleted, effects}. Order and rules: PHASE_B_DESIGN 9.4 (owner: immediate hard delete). Steps after a failed step are not looked at.",
+ "_doc": "evaluateDelete(input) -> {ui, calls, resume, claimDeleted, pauseSync, effects}. Order and rules: PHASE_B_DESIGN 9.4 (owner: immediate hard delete). Steps after a failed step are not looked at. pauseSync: server data is gone but the identity step is left; sync stays paused ('deleting') until the delete completes or the user cancels. metaCases: metaAfterDelete(meta, evaluateDelete(input)) and cancelDelete.",
  "cases": [
   {
    "name": "happy path, clear local progress",
@@ -19,6 +19,7 @@
     ],
     "resume": null,
     "claimDeleted": true,
+    "pauseSync": false,
     "effects": {
      "signOut": true,
      "dropSyncMeta": true,
@@ -45,6 +46,7 @@
     ],
     "resume": null,
     "claimDeleted": true,
+    "pauseSync": false,
     "effects": {
      "signOut": true,
      "dropSyncMeta": true,
@@ -67,6 +69,7 @@
     "calls": [],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -90,6 +93,7 @@
     "calls": [],
     "resume": "identity",
     "claimDeleted": false,
+    "pauseSync": true,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -114,6 +118,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -138,6 +143,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -162,6 +168,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -186,6 +193,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -211,6 +219,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -236,6 +245,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -261,6 +271,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -286,6 +297,7 @@
     ],
     "resume": null,
     "claimDeleted": false,
+    "pauseSync": false,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -312,6 +324,7 @@
     ],
     "resume": "identity",
     "claimDeleted": false,
+    "pauseSync": true,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -338,6 +351,7 @@
     ],
     "resume": "identity",
     "claimDeleted": false,
+    "pauseSync": true,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -361,6 +375,7 @@
     ],
     "resume": null,
     "claimDeleted": true,
+    "pauseSync": false,
     "effects": {
      "signOut": true,
      "dropSyncMeta": true,
@@ -384,6 +399,7 @@
     ],
     "resume": "identity",
     "claimDeleted": false,
+    "pauseSync": true,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
@@ -409,12 +425,117 @@
     ],
     "resume": "identity",
     "claimDeleted": false,
+    "pauseSync": true,
     "effects": {
      "signOut": false,
      "dropSyncMeta": false,
      "removeBackup": false,
      "clearLocalProgress": false
     }
+   }
+  }
+ ],
+ "metaCases": [
+  {
+   "name": "RT-10 almost done: sync paused, nothing else changes",
+   "meta": {
+    "userId": "uA",
+    "dirty": [
+     "progress/room12/1"
+    ],
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    }
+   },
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "ok",
+    "deleteIdentity": "server"
+   },
+   "expect": {
+    "paused": "deleting",
+    "userId": "uA",
+    "prevUserId": null,
+    "dirty": [
+     "progress/room12/1"
+    ],
+    "plan": "idle",
+    "afterCancel": null
+   }
+  },
+  {
+   "name": "RT-10 offline while resuming the identity step: still paused",
+   "meta": {
+    "userId": "uA",
+    "paused": "deleting"
+   },
+   "input": {
+    "online": false,
+    "clearLocal": true,
+    "resume": "identity"
+   },
+   "expect": {
+    "paused": "deleting",
+    "userId": "uA",
+    "prevUserId": null,
+    "dirty": [],
+    "plan": "idle",
+    "afterCancel": null
+   }
+  },
+  {
+   "name": "RT-09 deleted: sync meta dropped, old user remembered as prevUserId, queue cleared",
+   "meta": {
+    "userId": "uA",
+    "paused": "deleting",
+    "cursor": "4",
+    "migrated": true,
+    "dirty": [
+     "progress/room12/1"
+    ],
+    "fields": {
+     "progress/room12/1": {
+      "t": 5
+     }
+    }
+   },
+   "input": {
+    "online": true,
+    "clearLocal": false,
+    "resume": "identity",
+    "deleteIdentity": "ok"
+   },
+   "expect": {
+    "paused": null,
+    "userId": null,
+    "prevUserId": "uA",
+    "dirty": [],
+    "plan": "idle",
+    "afterCancel": null
+   }
+  },
+  {
+   "name": "deleteAllData failed (nothing happened): meta unchanged, sync continues",
+   "meta": {
+    "userId": "uA"
+   },
+   "input": {
+    "online": true,
+    "clearLocal": true,
+    "reauth": "ok",
+    "deleteData": "server"
+   },
+   "expect": {
+    "paused": null,
+    "userId": "uA",
+    "prevUserId": null,
+    "dirty": [],
+    "plan": "pull_then_push",
+    "afterCancel": null
    }
   }
  ]

@@ -82,7 +82,7 @@ export class FakeSyncPort {
                 rejected.push({ key: r.key, kind: "stale" });
                 continue;
             }
-            if (cur && cur.rec.t === t) {
+            if (cur && cur.rec.t === t && !!cur.rec.deleted === !!r.deleted && cur.rec.value === r.value) {
                 accepted.push(r.key);
                 continue;
             } // idempotent retry

@@ -1,5 +1,5 @@
 {
- "_doc": "firstSignInMerge(local, remote, meta, seriesId, now, opts) -> {state, meta, toPush, backup, reset}. expect.state is the full resulting state (settings and entitlements must be untouched); expect.dirty = meta.dirty; expect.userId/migrated checked on meta.",
+ "_doc": "firstSignInMerge(local, remote, meta, seriesId, now, opts) -> {state, meta, toPush, backup, reset}. expect.state is the full resulting state (settings and entitlements must be untouched); expect.dirty = meta.dirty; expect.userId/migrated checked on meta. The owner of local data is meta.userId, else meta.prevUserId (kept after sign-out/delete). sessionCases: metaForSession(meta, sessionUserId) -> userId/prevUserId/dirty/fields count/cursor/migrated (old user's queue quarantined when the session ends or changes user).",
  "cases": [
   {
    "name": "legacy local, empty server: everything is pushed with t=0",
@@ -1019,6 +1019,332 @@
     "reset": false,
     "migrated": true,
     "userId": "u1"
+   }
+  },
+  {
+   "name": "RT-09 user B signs in after A signed out (meta quarantined, prevUserId=A): A's data is reset, nothing pushed",
+   "local": {
+    "v": 1,
+    "last": 2,
+    "progress": {
+     "2": 40
+    },
+    "likes": [
+     3
+    ],
+    "myList": true,
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    },
+    "settings": {
+     "muted": false,
+     "captions": true
+    },
+    "noticeShown": {
+     "storage": false
+    }
+   },
+   "remote": [],
+   "meta": {
+    "prevUserId": "uA",
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "seriesId": "room12",
+   "now": 5000,
+   "opts": {
+    "userId": "uB"
+   },
+   "expect": {
+    "state": {
+     "v": 1,
+     "last": null,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "entitlements": {
+      "weeklyUntil": 0,
+      "episodes": []
+     },
+     "settings": {
+      "muted": false,
+      "captions": true
+     },
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": true,
+    "userId": "uB"
+   }
+  },
+  {
+   "name": "RT-09 user B signs in after A deleted the account but kept local data (dropSyncMeta, prevUserId=A): reset",
+   "local": {
+    "v": 1,
+    "last": 2,
+    "progress": {
+     "2": 40
+    },
+    "likes": [
+     3
+    ],
+    "myList": true,
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    },
+    "settings": {
+     "muted": false,
+     "captions": true
+    },
+    "noticeShown": {
+     "storage": false
+    }
+   },
+   "remote": [],
+   "meta": {
+    "prevUserId": "uA"
+   },
+   "seriesId": "room12",
+   "now": 5000,
+   "opts": {
+    "userId": "uB"
+   },
+   "expect": {
+    "state": {
+     "v": 1,
+     "last": null,
+     "progress": {},
+     "likes": [],
+     "myList": false,
+     "entitlements": {
+      "weeklyUntil": 0,
+      "episodes": []
+     },
+     "settings": {
+      "muted": false,
+      "captions": true
+     },
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    "toPush": [],
+    "dirty": [],
+    "backup": true,
+    "reset": true,
+    "userId": "uB"
+   }
+  },
+  {
+   "name": "RT-09 same user A signs back in after sign-out: quarantined stamps kept, unsynced change pushed",
+   "local": {
+    "v": 1,
+    "last": null,
+    "progress": {
+     "2": 40
+    },
+    "likes": [],
+    "myList": false,
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    },
+    "settings": {
+     "muted": false,
+     "captions": true
+    },
+    "noticeShown": {
+     "storage": false
+    }
+   },
+   "remote": [
+    {
+     "key": "progress/room12/2",
+     "value": 10,
+     "t": 50,
+     "serverT": 60
+    }
+   ],
+   "meta": {
+    "prevUserId": "uA",
+    "fields": {
+     "progress/room12/2": {
+      "t": 100
+     }
+    },
+    "dirty": [
+     "progress/room12/2"
+    ]
+   },
+   "seriesId": "room12",
+   "now": 5000,
+   "opts": {
+    "userId": "uA"
+   },
+   "expect": {
+    "state": {
+     "v": 1,
+     "last": null,
+     "progress": {
+      "2": 40
+     },
+     "likes": [],
+     "myList": false,
+     "entitlements": {
+      "weeklyUntil": 0,
+      "episodes": []
+     },
+     "settings": {
+      "muted": false,
+      "captions": true
+     },
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    "toPush": [
+     {
+      "key": "progress/room12/2",
+      "value": 40,
+      "t": 100
+     }
+    ],
+    "dirty": [
+     "progress/room12/2"
+    ],
+    "backup": true,
+    "reset": false,
+    "userId": "uA"
+   }
+  }
+ ],
+ "sessionCases": [
+  {
+   "name": "RT-09 session matches: unchanged",
+   "meta": {
+    "userId": "uA",
+    "cursor": "9",
+    "migrated": true,
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fields": {
+     "like/room12/1": {
+      "t": 5,
+      "on": true
+     }
+    }
+   },
+   "session": "uA",
+   "expect": {
+    "userId": "uA",
+    "prevUserId": null,
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fieldCount": 1,
+    "cursor": "9",
+    "migrated": true
+   }
+  },
+  {
+   "name": "RT-09 signed out: queue quarantined under prevUserId, sync idle",
+   "meta": {
+    "userId": "uA",
+    "cursor": "9",
+    "migrated": true,
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fields": {
+     "like/room12/1": {
+      "t": 5,
+      "on": true
+     }
+    }
+   },
+   "session": null,
+   "expect": {
+    "userId": null,
+    "prevUserId": "uA",
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fieldCount": 1,
+    "cursor": null,
+    "migrated": false
+   }
+  },
+  {
+   "name": "RT-09 session switched to another user: A's queue never goes to B",
+   "meta": {
+    "userId": "uA",
+    "cursor": "9",
+    "migrated": true,
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fields": {
+     "like/room12/1": {
+      "t": 5,
+      "on": true
+     }
+    }
+   },
+   "session": "uB",
+   "expect": {
+    "userId": null,
+    "prevUserId": "uA",
+    "dirty": [
+     "like/room12/1"
+    ],
+    "fieldCount": 1,
+    "cursor": null,
+    "migrated": false
+   }
+  },
+  {
+   "name": "RT-09 already signed out: unchanged",
+   "meta": {
+    "prevUserId": "uA",
+    "dirty": []
+   },
+   "session": null,
+   "expect": {
+    "userId": null,
+    "prevUserId": "uA",
+    "dirty": [],
+    "fieldCount": 0,
+    "cursor": null,
+    "migrated": false
+   }
+  },
+  {
+   "name": "RT-09 hostile session id (empty string) counts as signed out",
+   "meta": {
+    "userId": "uA",
+    "migrated": true
+   },
+   "session": "",
+   "expect": {
+    "userId": null,
+    "prevUserId": "uA",
+    "dirty": [],
+    "fieldCount": 0,
+    "cursor": null,
+    "migrated": false
    }
   }
  ]

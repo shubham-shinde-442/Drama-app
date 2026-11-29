@@ -721,7 +721,7 @@
    }
   },
   {
-   "name": "retryAfterMs capped at 24 h",
+   "name": "retryAfterMs capped at 1 h (the backoff cap)",
    "input": {
     "kind": "rate_limited",
     "retryAfterMs": 999999999999
@@ -729,7 +729,7 @@
    "expect": {
     "ok": false,
     "kind": "rate_limited",
-    "retryAfterMs": 86400000
+    "retryAfterMs": 3600000
    }
   },
   {
@@ -872,6 +872,64 @@
     "online": true,
     "now": 100,
     "expect": "idle"
+   },
+   {
+    "name": "RT-05 retryAt within the 1 h cap: backoff",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 1796000400000
+    },
+    "online": true,
+    "now": 1795996800000,
+    "expect": "backoff"
+   },
+   {
+    "name": "RT-05 retryAt far in the future (set while the clock was a year fast): invalid, sync again",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 1827532805000
+    },
+    "online": true,
+    "now": 1795996800000,
+    "expect": "pull_then_push"
+   },
+   {
+    "name": "RT-06 NaN now: no network attempt",
+    "meta": {
+     "userId": "u1"
+    },
+    "online": true,
+    "now": "NaN",
+    "expect": "backoff"
+   },
+   {
+    "name": "RT-06 Infinity now: no network attempt",
+    "meta": {
+     "userId": "u1"
+    },
+    "online": true,
+    "now": "Infinity",
+    "expect": "backoff"
+   },
+   {
+    "name": "RT-06 -Infinity now: no network attempt",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 500
+    },
+    "online": true,
+    "now": "-Infinity",
+    "expect": "backoff"
+   },
+   {
+    "name": "RT-10 paused while an account deletion is unfinished",
+    "meta": {
+     "userId": "u1",
+     "paused": "deleting"
+    },
+    "online": true,
+    "now": 100,
+    "expect": "idle"
    }
   ],
   "failures": [
@@ -951,6 +1009,86 @@
      "failures": 0,
      "retryAt": 0,
      "paused": "upgrade_required"
+    }
+   },
+   {
+    "name": "RT-05 retryAt is relative to now and capped at 1 h",
+    "meta": {
+     "userId": "u1",
+     "failures": 50
+    },
+    "err": {
+     "kind": "server"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 51,
+     "retryAt": 3601000,
+     "paused": null
+    }
+   },
+   {
+    "name": "RT-05 server retryAfter above 1 h is capped",
+    "meta": {
+     "userId": "u1"
+    },
+    "err": {
+     "kind": "rate_limited",
+     "retryAfterMs": 86400000
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 1,
+     "retryAt": 3601000,
+     "paused": null
+    }
+   },
+   {
+    "name": "RT-06 NaN now: failure counted, retryAt not poisoned",
+    "meta": {
+     "userId": "u1",
+     "retryAt": 700
+    },
+    "err": {
+     "kind": "rate_limited",
+     "retryAfterMs": 60000
+    },
+    "now": "NaN",
+    "expect": {
+     "failures": 1,
+     "retryAt": 700,
+     "paused": null
+    }
+   },
+   {
+    "name": "RT-06 Infinity now: failure counted, retryAt not poisoned",
+    "meta": {
+     "userId": "u1"
+    },
+    "err": {
+     "kind": "server"
+    },
+    "now": "Infinity",
+    "expect": {
+     "failures": 1,
+     "retryAt": 0,
+     "paused": null
+    }
+   },
+   {
+    "name": "RT-10 unauthorized while deleting keeps the deleting pause",
+    "meta": {
+     "userId": "u1",
+     "paused": "deleting"
+    },
+    "err": {
+     "kind": "unauthorized"
+    },
+    "now": 1000,
+    "expect": {
+     "failures": 0,
+     "retryAt": 0,
+     "paused": "deleting"
     }
    }
   ]
@@ -1158,6 +1296,51 @@
     "failures": 0,
     "retryAt": 0,
     "paused": null
+   }
+  },
+  {
+   "name": "RT-09/RT-07/RT-10 prevUserId, skewMs and the deleting pause survive a reload",
+   "input": {
+    "v": 1,
+    "clientId": "abcdefgh1234",
+    "userId": null,
+    "prevUserId": "u1",
+    "skewMs": -86400000,
+    "paused": "deleting",
+    "fields": {},
+    "dirty": []
+   },
+   "expect": {
+    "userId": null,
+    "prevUserId": "u1",
+    "skewMs": -86400000,
+    "paused": "deleting"
+   }
+  },
+  {
+   "name": "RT-09/RT-07 bad prevUserId and skewMs fall back",
+   "input": {
+    "v": 1,
+    "clientId": "abcdefgh1234",
+    "prevUserId": "",
+    "skewMs": 1.5
+   },
+   "expect": {
+    "prevUserId": null,
+    "skewMs": 0
+   }
+  },
+  {
+   "name": "RT-07 absurd skewMs (over 100 years) falls back to 0",
+   "input": {
+    "v": 1,
+    "clientId": "abcdefgh1234",
+    "prevUserId": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "skewMs": 4000000000000
+   },
+   "expect": {
+    "prevUserId": null,
+    "skewMs": 0
    }
   }
  ]

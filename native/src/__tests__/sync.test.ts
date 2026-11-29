@@ -16,6 +16,9 @@ const merge = fx("sync.merge.cases.json"), st = fx("sync.state.cases.json"), fir
 const meta = (o = {}) => ({ ...S.newSyncMeta("client-0001"), ...o });
 const expand = (v) => Array.isArray(v) ? v.map(expand) : v && typeof v === "object" ? ("$repeat" in v ? Array.from({ length: v.$repeat }, () => structuredClone(v.item)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, expand(x)]))) : v;
 const J = (x) => JSON.parse(JSON.stringify(x));
+const root = (p: string) => readFileSync(join(__dirname, "../../../", p), "utf8");
+const X = (v) => (v === "NaN" ? NaN : v === "Infinity" ? Infinity : v === "-Infinity" ? -Infinity : v); // fixtures spell non-finite numbers as strings
+const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 
 test("every sync.*/delete.* fixture file is used by this suite (and listed here)", () => {
   const files = readdirSync(DIR).filter((f) => /^(sync\..*|delete\.flow)\.cases\.json$/.test(f)).sort();
@@ -39,7 +42,7 @@ test("merge is commutative and idempotent on valid records", () => {
 test("shared contract: sync.state noteLocalChange", () => {
   for (const c of st.noteCases) {
     const m0 = meta(c.meta), frozen = J(m0);
-    const m = S.noteLocalChange(c.prev, c.next, m0, c.seriesId, c.now);
+    const m = S.noteLocalChange(c.prev, c.next, m0, c.seriesId, X(c.now));
     assert.deepEqual(m0, frozen, c.name + " (input not mutated)");
     assert.deepEqual(m.fields, { ...(c.meta?.fields ?? {}), ...c.expect.fields }, c.name);
     assert.deepEqual(m.dirty, c.expect.dirty.length || c.meta?.dirty ? c.expect.dirty : [], c.name);
@@ -79,6 +82,7 @@ test("shared contract: sync.firstsignin", () => {
     assert.equal(r.reset, c.expect.reset, c.name);
     assert.equal(r.meta.migrated, true, c.name);
     assert.equal(r.meta.userId, c.expect.userId ?? null, c.name);
+    if (r.meta.userId) assert.equal(r.meta.prevUserId, null, c.name + " (prevUserId cleared on sign-in)");
   }
 });
 test("firstSignInMerge: dirty records equal toPush (what is pushed is what is stamped)", () => {
@@ -107,23 +111,24 @@ test("shared contract: sync.wire batches and meta", () => {
   for (const b of big.batches) assert.ok(JSON.stringify(b).length < S.MAX_BATCH_BYTES);
   for (const c of wire.meta) {
     const m = S.sanitizeMeta(c.input, "fallback-client");
-    assert.deepEqual({ clientId: m.clientId, userId: m.userId, fields: m.fields, dirty: m.dirty, cursor: m.cursor, migrated: m.migrated, failures: m.failures, retryAt: m.retryAt, paused: m.paused }, c.expect, c.name);
+    assert.deepEqual(pick(m, Object.keys(c.expect)), c.expect, c.name);
     assert.equal(m.v, 1);
   }
 });
 test("shared contract: sync.wire schedule", () => {
   for (const c of wire.schedule.backoff) assert.equal(S.nextBackoffMs(c.attempt), c.ms, String(c.attempt));
-  for (const c of wire.schedule.plan) assert.equal(S.planSync(meta(c.meta), c.online, c.now), c.expect, c.name);
+  for (const c of wire.schedule.plan) assert.equal(S.planSync(meta(c.meta), c.online, X(c.now)), c.expect, c.name);
   for (const c of wire.schedule.failures) {
-    const m = S.noteSyncFailure(meta(c.meta), c.err, c.now);
+    const m = S.noteSyncFailure(meta(c.meta), c.err, X(c.now));
     assert.deepEqual({ failures: m.failures, retryAt: m.retryAt, paused: m.paused }, c.expect, c.name);
   }
   assert.deepEqual(S.noteSyncSuccess(meta({ failures: 3, retryAt: 9, paused: "unauthorized" })).paused, null);
 });
 
 test("applyPushResult: accepted/stale/invalid leave dirty; stale and invalid are reported", () => {
-  const m = meta({ dirty: ["like/room12/1", "myList/room12", "progress/room12/2", "progress/room12/3"] });
-  const r = S.applyPushResult(m, { accepted: ["like/room12/1"], rejected: [{ key: "myList/room12", kind: "stale" }, { key: "progress/room12/2", kind: "invalid" }], cursor: "1", serverNow: 1 });
+  const m = meta({ dirty: ["like/room12/1", "myList/room12", "progress/room12/2", "progress/room12/3"], fields: { "like/room12/1": { t: 1, on: true }, "myList/room12": { t: 1, on: true }, "progress/room12/2": { t: 1 } } });
+  const sent = [{ key: "like/room12/1", value: true, t: 1 }, { key: "myList/room12", value: true, t: 1 }, { key: "progress/room12/2", value: 5, t: 1 }];
+  const r = S.applyPushResult(m, { accepted: ["like/room12/1"], rejected: [{ key: "myList/room12", kind: "stale" }, { key: "progress/room12/2", kind: "invalid" }], cursor: "1", serverNow: 1 }, sent);
   assert.deepEqual(r.meta.dirty, ["progress/room12/3"]);
   assert.deepEqual(r.stale, ["myList/room12"]); assert.deepEqual(r.invalid, ["progress/room12/2"]);
   assert.equal(r.meta.cursor, null, "a push never advances the pull cursor");
@@ -228,5 +233,180 @@ test("app/core/sync.js and fakes.js are exactly the transpile of the TypeScript 
     const js = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, removeComments: false } }).outputText.replace(/from "\.\/sync"/g, 'from "./sync.js"');
     const web = readFileSync(join(__dirname, "../../../app/core/" + f + ".js"), "utf8").replace(/^\/\/ GENERATED[^\n]*\n/, "");
     assert.ok(web === js, f + ".js differs from " + f + ".ts: regenerate it");
+  }
+});
+
+// ---- red-team fixes (REDTEAM_REPORT_2026-11-29 RT-04..RT-10, INTEGRATION_CHECK item 3)
+test("shared contract: sync.state applyPushResult (RT-04: only what was sent is cleared)", () => {
+  assert.ok(st.pushCases.length >= 8);
+  for (const c of st.pushCases) {
+    const m0 = meta(c.meta), frozen = J(m0);
+    const r = S.applyPushResult(m0, c.res, c.sent);
+    assert.deepEqual(m0, frozen, c.name + " (input not mutated)");
+    assert.deepEqual({ dirty: r.meta.dirty, stale: r.stale, invalid: r.invalid }, c.expect, c.name);
+  }
+});
+test("shared contract: sync.state noteServerClock (RT-07 clock skew)", () => {
+  assert.ok(st.clockCases.length >= 8);
+  for (const c of st.clockCases) {
+    const m = S.noteServerClock(meta(c.meta), X(c.serverNow), X(c.localNow));
+    assert.deepEqual({ skewMs: m.skewMs, fields: m.fields, clockIsWrong: S.clockIsWrong(m) }, c.expect, c.name);
+    assert.deepEqual(m.dirty, meta(c.meta).dirty, c.name + " (dirty unchanged)");
+  }
+});
+test("shared contract: sync.firstsignin metaForSession (RT-09 quarantine on sign-out / user switch)", () => {
+  assert.ok(first.sessionCases.length >= 5);
+  for (const c of first.sessionCases) {
+    const m = S.metaForSession(meta(c.meta), c.session);
+    assert.deepEqual({ userId: m.userId, prevUserId: m.prevUserId, dirty: m.dirty, fieldCount: Object.keys(m.fields).length, cursor: m.cursor, migrated: m.migrated }, c.expect, c.name);
+    if (!m.userId) assert.equal(S.planSync(m, true, 100), "idle", c.name + " (no sync without a matching session)");
+  }
+});
+test("shared contract: delete.flow metaAfterDelete / cancelDelete (RT-10 pause, RT-09 drop)", () => {
+  assert.ok(del.metaCases.length >= 4);
+  for (const c of del.metaCases) {
+    const m = S.metaAfterDelete(meta(c.meta), S.evaluateDelete(c.input));
+    const after = S.cancelDelete(m);
+    assert.deepEqual({ paused: m.paused, userId: m.userId, prevUserId: m.prevUserId, dirty: m.dirty, plan: S.planSync(m, true, 100), afterCancel: after.paused }, c.expect, c.name);
+  }
+});
+test("RT-04 lost update: an edit made while a push is in flight stays dirty and is pushed next", async () => {
+  const { sync, server } = mk();
+  const s0 = { last: null, progress: {}, likes: [], myList: false }, s1 = { ...s0, likes: [1] }, s2 = { ...s0, likes: [] };
+  let m = S.noteLocalChange(s0, s1, meta({ userId: "u1" }), "room12", 1000);
+  const sent = S.dirtyRecords(s1, m, "room12");
+  const inFlight = sync.push(sent, null);
+  m = S.noteLocalChange(s1, s2, m, "room12", 1000); // un-like in the same ms, before the response
+  m = S.applyPushResult(m, (await inFlight).value, sent).meta;
+  assert.deepEqual(m.dirty, ["like/room12/1"], "the un-like is still queued");
+  const sent2 = S.dirtyRecords(s2, m, "room12");
+  assert.deepEqual(sent2, [{ key: "like/room12/1", value: false, t: 1001 }]);
+  m = S.applyPushResult(m, (await sync.push(sent2, null)).value, sent2).meta;
+  assert.deepEqual(m.dirty, []);
+  assert.equal(server.userRows("u1").get("like/room12/1").rec.value, false, "server holds the newest value");
+});
+test("RT-05 / RT-06 clock faults never stall sync and never hot-loop", () => {
+  const real = 1795996800000, fast = real + 365 * 864e5;
+  let m = S.noteSyncFailure(meta({ userId: "u1" }), { kind: "server" }, fast);
+  m = S.sanitizeMeta(J(m), "client-0001");
+  assert.equal(S.planSync(m, true, real), "pull_then_push", "a retryAt beyond the 1 h cap is ignored");
+  m = meta({ userId: "u1" });
+  for (let i = 0; i < 5; i++) m = S.noteSyncFailure(m, { kind: "rate_limited", retryAfterMs: 60000 }, NaN);
+  assert.ok(Number.isFinite(m.retryAt));
+  for (const bad of [NaN, Infinity, -Infinity, undefined, null, "5"]) assert.equal(S.planSync(m, true, bad), "backoff", String(bad));
+  for (let a = 1; a < 200; a++) assert.ok(S.nextBackoffMs(a) <= S.MAX_BACKOFF_MS);
+  assert.equal(S.MAX_RETRY_AFTER_MS, S.MAX_BACKOFF_MS);
+});
+test("RT-07 slow device clock: a finished episode does not come back (skew learned on pull, stamps corrected)", async () => {
+  const clock = { now: 10 * 864e5 }; const server = new FakeServer(() => clock.now);
+  const a = new FakeSyncPort(server, "u1"), b = new FakeSyncPort(server, "u1");
+  await a.push([{ key: "progress/room12/1", value: 50, t: clock.now - 1000 }], null); // device A (good clock) saved 50 s
+  const bNow = () => clock.now - 864e5; // device B clock 1 day behind
+  const s1 = { last: 1, progress: { 1: 50 }, likes: [], myList: false }, s2 = { ...s1, progress: {} };
+  let m = S.noteLocalChange(s1, s2, meta({ userId: "u1", fields: { "progress/room12/1": { t: bNow() - 5000 } } }), "room12", bNow()); // B finishes the episode
+  clock.now += 2000;
+  const pull = (await b.pull(null)).value;
+  let r = S.applyPull(s2, m, pull, "room12", bNow()); // skew learned BEFORE the merge
+  assert.equal(S.clockIsWrong(r.meta), true, "UI can show a 'device clock is wrong' notice");
+  assert.deepEqual(r.state.progress, {}, "the tombstone (re-stamped to server time) wins the pull");
+  const sent = S.dirtyRecords(r.state, r.meta, "room12");
+  const res = (await b.push(sent, r.meta.cursor)).value;
+  assert.deepEqual(res.rejected, [], "server accepts the corrected stamp");
+  m = S.applyPushResult(r.meta, res, sent).meta;
+  assert.deepEqual(m.dirty, []);
+  const back = S.applyPull({ last: 1, progress: { 1: 50 }, likes: [], myList: false }, meta({ userId: "u1", fields: { "progress/room12/1": { t: 10 * 864e5 - 1000 } } }), (await a.pull(null)).value, "room12");
+  assert.deepEqual(back.state.progress, {}, "device A sees the episode as finished too");
+  const later = S.noteLocalChange(r.state, { ...r.state, myList: true }, m, "room12", bNow());
+  assert.ok(Math.abs(later.fields["myList/room12"].t - clock.now) < S.MAX_CLOCK_SKEW_MS, "new stamps use corrected time");
+});
+test("RT-07 a correct clock that was offline for a week still loses to newer server data (design 5.3 ex 7)", () => {
+  const m = S.noteServerClock(meta({ userId: "u1", fields: { "myList/room12": { t: 50, on: false } }, dirty: ["myList/room12"] }), 1000000, 1000000 - 1000);
+  assert.equal(m.fields["myList/room12"].t, 50);
+  assert.equal(S.clockIsWrong(m), false);
+});
+test("RT-08 fake server: same key and t with a different value is stored (higher serverT wins), not silently dropped", async () => {
+  const { sync, server } = mk(1000);
+  await sync.push([{ key: "like/room12/1", value: true, t: 900 }], null);
+  const r = await sync.push([{ key: "like/room12/1", value: false, t: 900 }], "1");
+  assert.deepEqual(r.value.accepted, ["like/room12/1"]);
+  assert.equal(server.userRows("u1").get("like/room12/1").rec.value, false);
+  const seq = server.seq;
+  await sync.push([{ key: "like/room12/1", value: false, t: 900 }], null);
+  assert.equal(server.seq, seq, "an identical retry changes nothing");
+});
+test("RT-08 contract: every accepted record is readable with the pushed value (random pushes, two devices)", async () => {
+  const { server, clock } = mk(1000000);
+  const ports = [new FakeSyncPort(server, "u1"), new FakeSyncPort(server, "u1")];
+  let seed = 11; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+  const pickOne = (a) => a[Math.floor(rnd() * a.length)];
+  const keys = ["progress/room12/1", "like/room12/1", "myList/room12", "last/room12"];
+  const gen = (key) => {
+    const t = pickOne([5, 5, 6, 100, clock.now, clock.now + 3 * 864e5]);
+    if (key.startsWith("progress")) return rnd() < 0.3 ? { key, value: null, deleted: true, t } : { key, value: pickOne([0, 10, 10, 55]), t };
+    if (key.startsWith("last")) return { key, value: pickOne([1, 2, 3]), t };
+    return { key, value: rnd() < 0.5, t };
+  };
+  for (let i = 0; i < 400; i++) {
+    clock.now += pickOne([0, 0, 1, 1000]);
+    const batch = keys.filter(() => rnd() < 0.5).map(gen); // distinct keys per batch
+    const res = (await pickOne(ports).push(batch, null)).value;
+    const stored = new Map((await ports[0].pull(null)).value.records.map((x) => [x.key, x]));
+    assert.equal(res.accepted.length + res.rejected.length, batch.length);
+    for (const key of res.accepted) {
+      const x = batch.find((y) => y.key === key), sr = stored.get(key);
+      assert.ok(sr, "accepted " + key + " is readable");
+      const t = x.t > clock.now + S.MAX_CLOCK_SKEW_MS ? clock.now : x.t;
+      assert.deepEqual([sr.value, !!sr.deleted, sr.t], [x.value, !!x.deleted, t], "accepted " + key + " stored exactly as pushed (clamp aside)");
+    }
+  }
+});
+test("RT-10 server contract: after deleteAllData the server refuses writes for that user", async () => {
+  const { sync, server } = mk();
+  await sync.push([rec(1, 1, 5)], null);
+  assert.equal((await sync.deleteAllData()).ok, true);
+  assert.deepEqual(await sync.push([rec(1, 9, 50)], null), { ok: false, kind: "unauthorized" });
+  assert.equal(server.rows.has("u1"), false, "nothing was re-uploaded");
+  const d = S.evaluateDelete({ online: true, clearLocal: true, reauth: "ok", deleteData: "ok", deleteIdentity: "server" });
+  const m = S.metaAfterDelete(meta({ userId: "u1", dirty: ["progress/room12/1"] }), d);
+  assert.equal(S.planSync(m, true, 100), "idle", "client also stops pushing while the delete is half done");
+  assert.equal(S.noteSyncSuccess(m).paused, "deleting", "a stray success does not unpause");
+});
+test("RT-09 sign-out then a different user: the old user's data and queue never reach the new account", async () => {
+  const { server } = mk();
+  const pa = new FakeSyncPort(server, "uA"), pb = new FakeSyncPort(server, "uB");
+  const s0 = { last: null, progress: {}, likes: [], myList: false }, s1 = { last: 2, progress: { 2: 40 }, likes: [3], myList: true };
+  let m = S.firstSignInMerge(s0, (await pa.pull(null)).value.records, meta(), "room12", 1000, { userId: "uA" }).meta;
+  m = S.noteLocalChange(s0, s1, m, "room12", 2000); // A watches, likes, lists; never synced
+  m = S.metaForSession(m, null); // A signs out (local data stays on the device)
+  assert.equal(S.planSync(m, true, 3000), "idle");
+  const r = S.firstSignInMerge(s1, (await pb.pull(null)).value.records, m, "room12", 4000, { userId: "uB" });
+  assert.equal(r.reset, true);
+  assert.deepEqual(r.toPush, []);
+  assert.deepEqual(S.dirtyRecords(r.state, r.meta, "room12"), []);
+  assert.equal(r.meta.prevUserId, null);
+  const after = S.metaAfterDelete(meta({ userId: "uA", dirty: ["progress/room12/2"] }), S.evaluateDelete({ online: true, clearLocal: false, reauth: "ok", deleteData: "ok", deleteIdentity: "ok" }));
+  assert.equal(S.firstSignInMerge(s1, [], after, "room12", 4000, { userId: "uB" }).reset, true, "also after deleting A with 'keep local data'");
+});
+test("INTEGRATION 3: app/core/ports.js constants and typedefs match native/src/core/ports.ts (no drift)", () => {
+  const ts = root("native/src/core/ports.ts"), js = root("app/core/ports.js");
+  const lits = (name) => { const mm = ts.match(new RegExp("export type " + name + " = ([^;]+);")); return mm ? [...mm[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : null; };
+  const arr = (name) => { const mm = js.match(new RegExp("export const " + name + " = (\\[[^\\]]*\\]);")); return mm ? JSON.parse(mm[1]) : null; };
+  assert.deepEqual(arr("ERR_KINDS"), lits("ErrKind"), "ERR_KINDS");
+  assert.deepEqual(arr("SIGN_IN_METHODS"), lits("SignInMethod"), "SIGN_IN_METHODS");
+  assert.deepEqual([...S.ERR_KINDS], lits("ErrKind"), "sync ERR_KINDS");
+  assert.deepEqual([...js.matchAll(/^export const (\w+)/gm)].map((x) => x[1]), ["ERR_KINDS", "SIGN_IN_METHODS"], "ports.js exports only these constants");
+  const props = (src) => [...src.matchAll(/(\w+)(\?)?\s*:/g)].map((x) => x[1] + (x[2] ?? "")).filter((p) => !/^(Promise|ok)$/.test(p));
+  for (const name of ["AuthSession", "FieldRecord", "PullResult", "PushResult"]) {
+    const t = ts.match(new RegExp("export interface " + name + " (\\{[^\\n]*\\})"));
+    const j = js.match(new RegExp("@typedef \\{(\\{[^\\n]*\\})\\} " + name + "\\b"));
+    assert.ok(t && j, name + " present in both");
+    assert.deepEqual(props(j[1]), props(t[1]), name + " fields");
+  }
+  for (const name of ["AuthPort", "SyncPort"]) {
+    const body = ts.match(new RegExp("export interface " + name + " \\{([\\s\\S]*?)\\n\\}"))[1].replace(/\/\*\*[\s\S]*?\*\//g, "");
+    const tsMethods = [...body.matchAll(/^\s*(\w+\??)\(/gm)].map((x) => x[1]);
+    const j = js.match(new RegExp("@typedef \\{\\{([^\\n]*)\\}\\} " + name + "\\b"));
+    assert.ok(j, name + " typedef");
+    assert.deepEqual([...j[1].matchAll(/(?:^|, )(\w+\??)\(/g)].map((x) => x[1]), tsMethods, name + " methods");
   }
 });
