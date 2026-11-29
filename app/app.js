@@ -49,6 +49,7 @@ function clearShellCaches() {
 const paywall = createDialog({ wrap: $("paywall"), inertEls: [$("app")], onRequestClose: () => goBack() });
 const confirmDlg = createDialog({ wrap: $("confirm"), inertEls: [$("app")], onRequestClose: () => confirmDlg.close() });
 
+const libDlg = createDialog({ wrap: $("library"), inertEls: [$("app")], onRequestClose: () => libDlg.close() });
 const reportDlg = createDialog({ wrap: $("report"), inertEls: [$("app")], onRequestClose: () => reportDlg.close() });
 
 const player = createPlayer({
@@ -77,6 +78,33 @@ function openReport(opener) {
   }
   $("rpFallback").textContent = t("report_fallback", { address: REPORT_EMAIL });
   reportDlg.open(opener);
+}
+
+// Like / My List: state is shared with native (state.likes, state.myList). Buttons are real toggles (aria-pressed).
+function paintRail() {
+  const n = player.current(), st = store.get();
+  $("likeBtn").setAttribute("aria-pressed", String(n !== null && st.likes.includes(n)));
+  $("listBtn").setAttribute("aria-pressed", String(st.myList));
+}
+function onLike() {
+  const n = player.current(); if (n === null) return;
+  store.toggleLike(n); paintRail();
+  announce(t(store.get().likes.includes(n) ? "player_rail_liked" : "player_rail_unliked", { n }));
+}
+function onList() {
+  store.toggleMyList(); paintRail();
+  announce(t(store.get().myList ? "player_rail_added" : "player_rail_removed"));
+}
+function openLibrary(opener) {
+  const st = store.get();
+  const fill = (id, rows, emptyKey) => {
+    const box = $(id); box.textContent = "";
+    if (!rows.length) { box.appendChild(el("p", "libempty", t(emptyKey))); return; }
+    for (const r of rows) { const b = el("button", "plan alt", r.label); b.type = "button"; b.addEventListener("click", r.act); box.appendChild(b); }
+  };
+  fill("libList", st.myList ? [{ label: catalog.series.title + " - " + t("library_mylist_series"), act: () => { libDlg.close(false); const tgt = homeTargetFor({ catalog, state: store.get(), now: now() }); if (tgt) openEpisode(tgt.n, $("libBtn")); else $("libBtn").focus(); } }] : [], "library_mylist_empty");
+  fill("libLiked", st.likes.filter((n) => catalog.episodes.some((e) => e.n === n)).map((n) => ({ label: t("ep_label", { n }), act: () => { libDlg.close(false); openEpisode(n, $("libBtn")); } })), "library_liked_empty");
+  libDlg.open(opener);
 }
 
 function advance(n) {
@@ -152,6 +180,7 @@ function render() {
   if (raw.invalid || raw.name !== r.name || raw.n !== r.n) history.replaceState(history.state || { d: 0 }, "", buildHash(r));
   const prev = screen;
 
+  if (r.name !== "home" && libDlg.isOpen()) libDlg.close(false);
   if (r.name !== "watch" && reportDlg.isOpen()) reportDlg.close(false);
   const closedPw = r.name !== "unlock" && paywall.isOpen();
   if (closedPw) { paywall.close(true); pwOpener = null; }
@@ -164,6 +193,7 @@ function render() {
       player.start(ep, isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(), now: now() }));
       if (prev !== "player") player.focusBack();
     }
+    paintRail();
     return;
   }
   if (r.name === "unlock" && money) {
@@ -264,6 +294,10 @@ async function boot() {
     $("laterBtn").addEventListener("click", () => goBack());
   }
 
+  $("likeBtn").addEventListener("click", onLike);
+  $("listBtn").addEventListener("click", onList);
+  $("libBtn").addEventListener("click", (ev) => openLibrary(ev.currentTarget));
+  $("libClose").addEventListener("click", () => libDlg.close());
   $("reportBtn").addEventListener("click", (ev) => openReport(ev.currentTarget));
   $("rpClose").addEventListener("click", () => reportDlg.close());
   $("resetBtn").addEventListener("click", (ev) => confirmDlg.open(ev.currentTarget));
@@ -277,6 +311,7 @@ async function boot() {
     if (ev.key !== "Escape" || ev.defaultPrevented) return;
     if (confirmDlg.isOpen()) { confirmDlg.close(); return; }
     if (reportDlg.isOpen()) { reportDlg.close(); return; }
+    if (libDlg.isOpen()) { libDlg.close(); return; }
     if (paywall.isOpen()) { goBack(); return; }
     if (screen === "player" || screen === "legal") goBack();
   });

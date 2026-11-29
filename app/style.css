@@ -120,3 +120,17 @@ a.plan { text-decoration: none; align-content: center; }
 /* short viewports: while paused keep the captions clear of the centre play mark (Q-A-3) */
 @media (min-height: 341px) and (max-height: 520px) { #player:not(.playing) .captions { bottom: calc(50% + 44px); } }
 @media (max-height: 340px) { .playmark { width: 48px; height: 48px; margin: -24px 0 0 -24px; } .playmark svg { width: 24px; height: 24px; } #player:not(.playing) .captions { bottom: calc(50% + 32px); } }  /* 48px mark: 24px half + 8px gap (was 20px overlap at 320x256) */
+
+/* like / My List rail (player) and library sheet */
+.rail { position: absolute; right: max(var(--sp-3), var(--safe-r)); bottom: 38%; z-index: var(--z-player-chrome); display: grid; gap: var(--sp-3); pointer-events: none; transition: opacity var(--dur-base) var(--ease-out); }
+.rail > * { pointer-events: auto; }
+.rail .icon { flex-direction: column; min-height: var(--player-btn); min-width: var(--player-btn); padding: var(--sp-2); gap: 2px; }
+.rail-txt { font-size: var(--fs-xs); }
+.rail-btn svg { fill: none; }
+.rail-btn[aria-pressed="true"] svg { fill: currentColor; }
+.rail-btn[aria-pressed="true"] { border-color: currentColor; }
+#player.idle .rail { opacity: 0; }
+#player.idle .rail > * { pointer-events: none; }
+.libwrap { padding: 0 var(--sp-3); }
+.libh { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--c-text-muted); margin: var(--sp-3) 0 0; }
+.libempty { color: var(--c-text-muted); font-size: var(--fs-sm); }

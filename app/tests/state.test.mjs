@@ -9,7 +9,7 @@ test("key and defaults", () => {
   assert.equal(STATE_KEY, "r12:v1");
   const s = defaultState();
   assert.deepEqual(s, { v: 1, last: null, progress: {}, entitlements: { weeklyUntil: 0, episodes: [] },
-    settings: { muted: false, captions: true }, noticeShown: { storage: false } });
+    settings: { muted: false, captions: true }, noticeShown: { storage: false }, likes: [], myList: false });
   assert.notEqual(defaultState().progress, s.progress, "fresh objects");
 });
 test("sanitize keeps valid data", () => {
@@ -127,4 +127,39 @@ test("X-8 size caps on episodes and progress", () => {
   const prog = Object.fromEntries(eps.map((n) => [n, 5]));
   const s = sanitizeState({ v: 1, entitlements: { weeklyUntil: 0, episodes: eps }, progress: prog }, T0);
   assert.ok(s.entitlements.episodes.length <= 1000); assert.ok(Object.keys(s.progress).length <= 1000);
+});
+
+import { toggleLike, toggleMyList, setLike, sanitizeLikes } from "../core/state.js";
+test("old saved state without likes/myList loads with defaults, key unchanged", () => {
+  const st = new MemStorage(); st.setItem(STATE_KEY, JSON.stringify({ v: 1, last: 2, progress: { 1: 5 }, entitlements: { weeklyUntil: 0, episodes: [] }, settings: { muted: false, captions: true }, noticeShown: { storage: false } }));
+  const { state } = loadState(() => st, T0);
+  assert.deepEqual(state.likes, []); assert.equal(state.myList, false); assert.equal(state.last, 2);
+});
+test("sanitize repairs likes/myList", () => {
+  const s = sanitizeState({ v: 1, likes: [3, 1, 3, "2", -1, 2.5, 0], myList: "yes" }, T0);
+  assert.deepEqual(s.likes, [1, 3]); assert.equal(s.myList, false);
+  assert.deepEqual(sanitizeLikes("x"), []);
+  assert.equal(sanitizeState({ v: 1, myList: true }, T0).myList, true);
+});
+test("toggleLike / setLike are pure, immutable and ignore bad input", () => {
+  const s0 = defaultState(); const snap = JSON.stringify(s0);
+  const s1 = toggleLike(s0, 2); assert.deepEqual(s1.likes, [2]); assert.equal(JSON.stringify(s0), snap);
+  const s2 = toggleLike(toggleLike(s1, 1), 2); assert.deepEqual(s2.likes, [1]);
+  for (const bad of [0, -1, 1.5, "1", null, undefined]) assert.equal(toggleLike(s0, bad), s0);
+  assert.equal(setLike(s1, 2, true), s1); assert.equal(setLike(s1, 2, "x"), s1);
+});
+test("toggleMyList flips and does not mutate", () => {
+  const s0 = defaultState(); const s1 = toggleMyList(s0);
+  assert.equal(s1.myList, true); assert.equal(s0.myList, false); assert.equal(toggleMyList(s1).myList, false);
+});
+test("resetDemo keeps likes and myList", () => {
+  const s = toggleMyList(toggleLike(defaultState(), 3));
+  const r = resetDemo(s); assert.deepEqual(r.likes, [3]); assert.equal(r.myList, true);
+});
+test("store persists likes and myList", async () => {
+  const { createStore } = await import("../core/store.js");
+  const st = new MemStorage(); const a = createStore({ getStorage: () => st, now: () => T0 });
+  a.toggleLike(2); a.toggleMyList();
+  const b = createStore({ getStorage: () => st, now: () => T0 });
+  assert.deepEqual(b.get().likes, [2]); assert.equal(b.get().myList, true);
 });

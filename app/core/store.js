@@ -1,5 +1,5 @@
 // Tiny observable store around state.js. Storage is injected; blocked/failing storage degrades to memory.
-import { loadState, saveState, sanitizeState, resetDemo as resetState } from "./state.js";
+import { loadState, saveState, sanitizeState, resetDemo as resetState, toggleLike, toggleMyList } from "./state.js";
 import { grantWeekly, grantEpisode, isWeeklyActive } from "./entitlements.js";
 
 /** createStore({ getStorage, now }) -> store. `now` is a function returning epoch ms. */
@@ -25,6 +25,8 @@ export function createStore({ getStorage, now = () => Date.now() }) {
     isWeeklyActive: () => isWeeklyActive(state.entitlements, now()),
     grantWeekly() { return this.update((s) => ({ ...s, entitlements: grantWeekly(s.entitlements, now()) })); },
     grantEpisode(n) { return this.update((s) => ({ ...s, entitlements: grantEpisode(s.entitlements, n) })); },
+    toggleLike(n) { return this.update((s) => toggleLike(s, n)); },
+    toggleMyList() { return this.update(toggleMyList); },
     resetDemo() { return this.update(resetState); },
     migrated: loaded.migrated,
   };

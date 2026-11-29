@@ -32,6 +32,7 @@
         <h2 class="sec" id="epsHeading" data-t="home_episodes_heading"></h2>
         <p id="emptyMsg" hidden></p>
         <ul id="episodes" class="eps" aria-labelledby="epsHeading"></ul>
+        <div class="libwrap"><button class="ghost" id="libBtn" type="button" data-t="library_open"></button></div>
       </section>
 
       <section id="player" hidden aria-label="Player" data-t-aria="player_region_aria">
@@ -45,6 +46,16 @@
             </button>
             <span id="epLabel" class="eplabel"></span>
             <span class="badge small" id="playerBadge" data-t="ai_badge"></span>
+          </div>
+          <div class="rail" id="rail">
+            <button id="likeBtn" class="icon rail-btn" type="button" aria-pressed="false" data-t-aria="player_rail_like">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.9a4.3 4.3 0 017.5 2.6c0 5.4-7.5 10-7.5 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span class="rail-txt" aria-hidden="true" data-t="player_rail_like"></span>
+            </button>
+            <button id="listBtn" class="icon rail-btn" type="button" aria-pressed="false" data-t-aria="player_rail_mylist">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v15.5L12 16l-5.5 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span class="rail-txt" aria-hidden="true" data-t="player_rail_mylist"></span>
+            </button>
           </div>
           <div id="captions" class="captions" aria-hidden="true"></div>
           <button id="playBtn" class="playmark" type="button">
@@ -140,6 +151,17 @@
       <div id="rpReasons" class="reasons"></div>
       <p class="small" id="rpFallback"></p>
       <button class="later" id="rpClose" type="button" data-t="report_close"></button>
+    </div>
+  </div>
+
+  <div id="library" class="sheet-wrap" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+      <h2 id="libTitle" data-t="library_title"></h2>
+      <h3 class="libh" id="libListH" data-t="library_mylist_heading"></h3>
+      <div id="libList" class="reasons"></div>
+      <h3 class="libh" id="libLikedH" data-t="library_liked_heading"></h3>
+      <div id="libLiked" class="reasons"></div>
+      <button class="later" id="libClose" type="button" data-t="library_close"></button>
     </div>
   </div>
 

@@ -7,6 +7,7 @@ const V0_KEYS = ["r12_unlocked", "r12_progress", "r12_last"];
 export const defaultState = () => ({
   v: 1, last: null, progress: {}, entitlements: defaultEntitlements(),
   settings: { muted: false, captions: true }, noticeShown: { storage: false },
+  likes: [], myList: false, // same shape as native (likes: liked episode numbers, myList: this series is saved)
 });
 
 const MAX_ITEMS = 1000;
@@ -22,6 +23,11 @@ export function sanitizeProgress(p) {
     if (/^[1-9]\d*$/.test(k) && typeof t === "number" && Number.isFinite(t) && t >= 0) out[k] = t;
   }
   return out;
+}
+
+export function sanitizeLikes(v) {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.slice(0, MAX_ITEMS * 4).filter(posInt))].sort((a, b) => a - b).slice(0, MAX_ITEMS);
 }
 
 /** Any value -> a valid v1 state. Never throws. Unknown/missing version -> defaults. */
@@ -41,6 +47,9 @@ export function sanitizeState(raw, now) {
     entitlements: { weeklyUntil: until, episodes: eps },
     settings: { muted: bool(st.muted, d.settings.muted), captions: bool(st.captions, d.settings.captions) },
     noticeShown: { storage: bool(nt.storage, false) },
+    // States saved before likes / myList existed have neither field: defaults apply, key stays r12:v1.
+    likes: sanitizeLikes(raw.likes),
+    myList: bool(raw.myList, false),
   };
 }
 
@@ -102,3 +111,12 @@ export function setSetting(state, key, value) {
   return { ...state, settings: { ...state.settings, [key]: value } };
 }
 export const markNoticeShown = (state, key) => ({ ...state, noticeShown: { ...state.noticeShown, [key]: true } });
+/** Likes and myList are viewer preferences, kept by resetDemo (same as native). Pure, immutable; invalid input returns the same state. */
+export function setLike(state, n, on) {
+  if (!posInt(n) || typeof on !== "boolean") return state;
+  const has = state.likes.includes(n);
+  if (on === has) return state;
+  return { ...state, likes: sanitizeLikes(on ? [...state.likes, n] : state.likes.filter((x) => x !== n)) };
+}
+export const toggleLike = (state, n) => (posInt(n) ? setLike(state, n, !state.likes.includes(n)) : state);
+export const toggleMyList = (state) => ({ ...state, myList: !state.myList });

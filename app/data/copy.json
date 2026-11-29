@@ -106,5 +106,19 @@
  "report_reason_copyright": "Copyright",
  "report_reason_other": "Other",
  "report_close": "Cancel",
- "report_fallback": "No mail app? Write to {address} and say which series and episode, and why."
+ "report_fallback": "No mail app? Write to {address} and say which series and episode, and why.",
+ "player_rail_like": "Like",
+ "player_rail_mylist": "My List",
+ "player_rail_liked": "Liked episode {n}.",
+ "player_rail_unliked": "Like removed from episode {n}.",
+ "player_rail_added": "Added to My List.",
+ "player_rail_removed": "Removed from My List.",
+ "library_mylist_heading": "My List",
+ "library_liked_heading": "Liked episodes",
+ "library_mylist_series": "Series",
+ "library_open": "My List and likes",
+ "library_title": "My List and likes",
+ "library_mylist_empty": "Nothing saved yet. Use My List in the player.",
+ "library_liked_empty": "No liked episodes yet. Use Like in the player.",
+ "library_close": "Close"
 }
