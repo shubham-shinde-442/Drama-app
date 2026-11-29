@@ -2,18 +2,20 @@
 import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
 import { createStore } from "./core/store.js";
 import { validateCatalog } from "./core/catalog.js";
-import { episodeAccess } from "./core/entitlements.js";
-import { homeTarget, nextAction } from "./core/progress.js";
+import { accessFor } from "./core/entitlements.js";
+import { homeTargetFor, nextActionFor, showMoney, resetProgressOnly } from "./core/flow.js";
 import { createDialog } from "./dialog.js";
 import { createPlayer } from "./player.js";
 
 const $ = (id) => document.getElementById(id);
-let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0;
+let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
 const t = (k, vars) => {
   let s = Object.prototype.hasOwnProperty.call(copy, k) ? copy[k] : k;
   if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
   return s;
 };
+// free-launch variants: key + "_free" wins when monetization is off and the string exists
+const tm = (k, vars) => t(!money && Object.prototype.hasOwnProperty.call(copy, k + "_free") ? k + "_free" : k, vars);
 const now = () => Date.now() + clockOffset;
 const store = createStore({ getStorage: () => window.localStorage, now });
 
@@ -57,7 +59,7 @@ const player = createPlayer({
 });
 
 function advance(n) {
-  const a = nextAction({ catalog, currentN: n, entitlements: store.entitlements(), now: now() });
+  const a = nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(), now: now() });
   if (a.type === "play") { go({ name: "watch", n: a.n }, { replace: true }); announce(t("toast_episode_changed", { n: a.n })); }
   else if (a.type === "paywall") { player.pause(); pwOpener = $("nextBtn"); go({ name: "unlock", n: a.n }, { replace: true }); }
   else { endPending = a.type; announce(t(a.type === "soon" ? "toast_more_soon" : "toast_end_of_series")); goHome(); }
@@ -75,11 +77,11 @@ function setTitle(s) { document.title = s; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 
 function renderHome() {
-  const s = catalog.series, eps = catalog.episodes, free = s.freeEpisodes;
+  const s = catalog.series, eps = catalog.episodes;
   $("title").textContent = s.title; $("tagline").textContent = s.tagline || ""; $("aiBadge").textContent = s.aiLabel;
   const first = eps.find((e) => e.poster); const poster = s.poster || (first && first.poster) || "";
   if (poster) $("heroImg").src = poster; else $("heroImg").removeAttribute("src");
-  const tgt = homeTarget({ catalog, state: store.get(), now: now() });
+  const tgt = homeTargetFor({ catalog, state: store.get(), now: now() });
   const cta = $("watchBtn");
   cta.hidden = !tgt;
   if (tgt) {
@@ -90,7 +92,7 @@ function renderHome() {
   $("epsHeading").hidden = eps.length === 0;
   const list = $("episodes"); list.textContent = "";
   for (const e of eps) {
-    const acc = episodeAccess(e, free, store.entitlements(), now());
+    const acc = accessFor(catalog, e, store.entitlements(), now());
     const li = el("li"), b = el("button", "ep"); b.type = "button"; b.dataset.n = e.n;
     if (acc === "soon") b.setAttribute("aria-disabled", "true");
     const th = el("div", "th");
@@ -98,7 +100,8 @@ function renderHome() {
     const meta = el("div", "meta");
     meta.appendChild(el("b", "", t("ep_label", { n: e.n })));
     meta.appendChild(el("span", "", acc === "soon" ? t("ep_title_soon") : e.title + (e.placeholder ? " " + t("ep_sample_video") : "")));
-    b.append(th, meta, el("span", "tag " + acc, t("ep_tag_" + acc)));
+    b.append(th, meta);
+    if (acc !== "open") b.appendChild(el("span", "tag " + acc, t("ep_tag_" + acc))); // free mode: no tag except "Soon"
     b.addEventListener("click", () => openEpisode(e.n, b));
     li.appendChild(b); list.appendChild(li);
   }
@@ -107,7 +110,7 @@ function renderHome() {
 function openEpisode(n, opener) {
   const e = catalog.episodes.find((x) => x.n === n);
   if (!e) return;
-  const acc = episodeAccess(e, catalog.series.freeEpisodes, store.entitlements(), now());
+  const acc = accessFor(catalog, e, store.entitlements(), now());
   if (acc === "soon") { announce(t("toast_soon")); return; }
   if (acc === "locked") { pwOpener = opener; restoreN = n; go({ name: "unlock", n }); return; }
   restoreN = n; go({ name: "watch", n });
@@ -140,7 +143,7 @@ function render() {
     }
     return;
   }
-  if (r.name === "unlock") {
+  if (r.name === "unlock" && money) {
     fillPaywall(r.n); pwN = r.n; restoreN = r.n;
     if (player.current() !== null) { player.pause(); show("player"); } else if (screen !== "home") { show("home"); setTitle(catalog.series.title); renderHome(); }
     if (!paywall.isOpen()) paywall.open(pwOpener);
@@ -148,8 +151,8 @@ function render() {
   }
   if (r.name === "terms" || r.name === "privacy") {
     player.stop(); show("legal");
-    $("legalTitle").textContent = t(r.name + "_title"); $("legalBody").textContent = t(r.name + "_body");
-    $("legalTodoTitle").textContent = t(r.name + "_owner_todo_title"); $("legalTodo").textContent = t(r.name + "_owner_todo");
+    $("legalTitle").textContent = t(r.name + "_title"); $("legalBody").textContent = tm(r.name + "_body");
+    $("legalTodoTitle").textContent = t(r.name + "_owner_todo_title"); $("legalTodo").textContent = tm(r.name + "_owner_todo");
     setTitle(t(r.name + "_title") + " - " + catalog.series.title);
     $("legalTitle").setAttribute("tabindex", "-1"); $("legalTitle").focus();
     return;
@@ -187,7 +190,17 @@ async function loadCatalog() {
     setTitle(t("app_name")); $("catErrTitle").setAttribute("tabindex", "-1"); $("catErrTitle").focus();
     return;
   }
+  applyMode();
   render();
+}
+
+// Free launch (monetization "off"): no paywall markup, no demo/pass copy. Called once the catalog is known.
+function applyMode() {
+  money = showMoney(catalog);
+  $("resetBtn").textContent = tm("home_reset_demo"); // shipped neutral ("Reset progress"); demo wording only once money mode is known
+  if (money) { $("demoNotice").hidden = false; return; } // shipped hidden; only money mode reveals it (no flash before the catalog loads)
+  const pw = $("paywall"); if (pw) pw.remove(); // dead dialog must not exist for screen readers
+  $("cfTitle").textContent = tm("home_reset_title"); $("cfText").textContent = tm("home_reset_confirm");
 }
 
 async function boot() {
@@ -222,15 +235,17 @@ async function boot() {
     go({ name: "watch", n }, { replace: true });
     player.focusBack();
   };
-  $("planWeek").addEventListener("click", () => unlock("week"));
-  $("planCoins").addEventListener("click", () => unlock("coins"));
-  $("laterBtn").addEventListener("click", () => goBack());
+  if ($("planWeek")) {
+    $("planWeek").addEventListener("click", () => unlock("week"));
+    $("planCoins").addEventListener("click", () => unlock("coins"));
+    $("laterBtn").addEventListener("click", () => goBack());
+  }
 
   $("resetBtn").addEventListener("click", (ev) => confirmDlg.open(ev.currentTarget));
   $("cfNo").addEventListener("click", () => confirmDlg.close());
   $("cfYes").addEventListener("click", () => {
-    store.resetDemo(); clearShellCaches(); confirmDlg.close(false); restoreN = null;
-    if (catalog) renderHome(); $("resetBtn").focus(); announce(t("home_reset_done"));
+    if (money) store.resetDemo(); else store.update(resetProgressOnly); clearShellCaches(); confirmDlg.close(false); restoreN = null;
+    if (catalog) renderHome(); $("resetBtn").focus(); announce(tm("home_reset_done"));
   });
 
   document.addEventListener("keydown", (ev) => {

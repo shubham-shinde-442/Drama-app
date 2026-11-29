@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { AccessibilityInfo, findNodeHandle, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { t } from "../data/copy";
+import { t, tm } from "../data/copy";
+import { useApp } from "../state/AppContext";
+import { monetizationOf } from "../core/entitlements";
 import { GlassButton, GlassSurface, GlassText, LIQUID, radius as R, space } from "../components/glass";
 import { appMaxWidth } from "../theme/tokens";
 
@@ -25,6 +27,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 
 export function Legal({ kind, onBack }: { kind: "terms" | "privacy"; onBack: () => void }) {
   const ref = useFocusOnMount();
+  const mode = monetizationOf(useApp().catalog);
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={styles.pad}>
@@ -33,9 +36,9 @@ export function Legal({ kind, onBack }: { kind: "terms" | "privacy"; onBack: () 
             <GlassText variant="subhead" style={{ fontWeight: "700" }}>{t("legal_placeholder_banner")}</GlassText>
           </GlassSurface>
           <View ref={ref} collapsable={false} accessible accessibilityRole="header"><GlassText variant="title2">{t(kind + "_title")}</GlassText></View>
-          <GlassText>{t(kind + "_body")}</GlassText>
+          <GlassText>{tm(kind + "_body", mode)}</GlassText>
           <GlassText variant="headline" accessibilityRole="header">{t(kind + "_owner_todo_title")}</GlassText>
-          <GlassText>{t(kind + "_owner_todo")}</GlassText>
+          <GlassText>{tm(kind + "_owner_todo", mode)}</GlassText>
           <GlassButton label={t("legal_back")} variant="secondary" icon="chevronLeft" onPress={onBack} />
         </Panel>
       </ScrollView>

@@ -1,10 +1,10 @@
 // Navigation state machine for the app shell. Pure: (state, event, context) -> { state, effects }.
 // Root.tsx holds the state in useReducer-style and runs the effects (announce, grant). Tested in __tests__/nav.test.ts.
 import type { Catalog, Entitlements } from "./types";
-import { episodeAccess } from "./entitlements";
-import { nextAction } from "./progress";
+import { accessFor, moneyOn, monetizationOf } from "./entitlements";
+import { nextActionFor } from "./episodes";
 
-export type Screen = { name: "home" } | { name: "watch"; n: number } | { name: "end" } | { name: "terms" | "privacy" } | { name: "settings" } | { name: "auth"; mode: "login" | "signup" };
+export type Screen = { name: "home" } | { name: "series" } | { name: "watch"; n: number } | { name: "end" } | { name: "terms" | "privacy" } | { name: "settings" } | { name: "auth"; mode: "login" | "signup" };
 export type Tab = "home" | "library" | "profile";
 /** from "player": closing returns Home (AC-28). from "home": the paywall was opened over whatever is showing (Home, or the player via the Episodes sheet), so closing stays there. */
 export type PaywallState = { n: number; from: "home" | "player" } | null;
@@ -25,6 +25,7 @@ export type NavEvent =
   | { type: "legal"; kind: "terms" | "privacy" }
   | { type: "legalBack" }
   | { type: "home" }
+  | { type: "series" } // open the series detail (Home hero or a search result)
   | { type: "tab"; tab: Tab }
   | { type: "again" }
   | { type: "settings" }
@@ -39,17 +40,19 @@ const done = (state: NavState, effects: NavEffect[] = []): NavResult => ({ state
 const isLegal = (s: Screen) => s.name === "terms" || s.name === "privacy";
 
 export function navReduce(s: NavState, e: NavEvent, ctx: NavContext): NavResult {
+  // Free launch: with monetization "off" there is no paywall, so paywall/unlock events are ignored (entitlements are never touched).
+  if (!moneyOn(monetizationOf(ctx.catalog)) && (e.type === "closePaywall" || e.type === "unlock")) return done(s);
   switch (e.type) {
     case "open": {
       const ep = ctx.catalog.episodes.find((x) => x.n === e.n);
       if (!ep) return done(s);
-      const acc = episodeAccess(ep, ctx.catalog.series.freeEpisodes, ctx.entitlements, ctx.now);
+      const acc = accessFor(ctx.catalog, ep, ctx.entitlements, ctx.now);
       if (acc === "soon") return done(s, [{ type: "announce", key: "toast_soon" }]);
       if (acc === "locked") return done({ ...s, restoreN: e.n, paywall: { n: e.n, from: "home" } });
       return done({ ...s, restoreN: e.n, screen: { name: "watch", n: e.n } });
     }
     case "ended": {
-      const a = nextAction({ catalog: ctx.catalog, currentN: e.n, entitlements: ctx.entitlements, now: ctx.now });
+      const a = nextActionFor({ catalog: ctx.catalog, currentN: e.n, entitlements: ctx.entitlements, now: ctx.now });
       if (a.type === "play") return done({ ...s, restoreN: a.n, screen: { name: "watch", n: a.n } }, [{ type: "announce", key: "toast_episode_changed", vars: { n: a.n } }]);
       if (a.type === "paywall") return done({ ...s, restoreN: a.n, paywall: { n: a.n, from: "player" } });
       // AC-23: a coming-soon next episode goes back to Home with the announcement; only the real end of the series shows the end screen.
@@ -72,6 +75,7 @@ export function navReduce(s: NavState, e: NavEvent, ctx: NavContext): NavResult 
       return done({ ...s, back: isLegal(s.screen) ? s.back : { screen: s.screen, paywall: s.paywall }, paywall: null, screen: { name: e.kind } });
     case "legalBack":
       return done(s.back ? { ...s, screen: s.back.screen, paywall: s.back.paywall, back: null } : { ...s, screen: { name: "home" }, back: null });
+    case "series": return done({ ...s, screen: { name: "series" } });
     case "home": return done({ ...s, screen: { name: "home" } });
     case "tab": return done({ ...s, tab: e.tab });
     case "again": return done({ ...s, screen: { name: "watch", n: 1 } });

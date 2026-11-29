@@ -29,15 +29,27 @@ function normalize(ent) {
   };
 }
 
-/** Can the viewer watch this episode now? Coming-soon episodes are never open. */
-export function isOpen(ep, freeEpisodes, ent, now) {
+/** Monetization flag: only "off" switches money off. Absent/unknown behave as "demo"; "live" is inert (same as "demo") until a PaymentProvider exists. */
+// Fail-safe: ONLY the exact string "off" turns money off; anything else ("OFF", null, typos) is treated as demo.
+export const moneyOn = (mode) => mode !== "off";
+/** series.monetization of a catalog, "demo" when absent. */
+export const monetizationOf = (catalog) => (catalog && catalog.series && catalog.series.monetization) || "demo";
+
+/** Can the viewer watch this episode now? Coming-soon episodes are never open. mode "off": every playable episode is open. */
+export function isOpen(ep, freeEpisodes, ent, now, mode = "demo") {
   if (!isPlayable(ep)) return false;
+  if (!moneyOn(mode)) return true;
   return isFree(ep, freeEpisodes) || isWeeklyActive(ent, now) || hasEpisode(ent, ep.n);
 }
 
-/** "soon" | "free" | "unlocked" | "locked" (exactly one tag per row, AC-4). */
-export function episodeAccess(ep, freeEpisodes, ent, now) {
+/** "soon" | "free" | "unlocked" | "locked" (exactly one tag per row, AC-4); mode "off" gives only "soon" | "open". */
+export function episodeAccess(ep, freeEpisodes, ent, now, mode = "demo") {
   if (!isPlayable(ep)) return "soon";
+  if (!moneyOn(mode)) return "open";
   if (isFree(ep, freeEpisodes)) return "free";
-  return isOpen(ep, freeEpisodes, ent, now) ? "unlocked" : "locked";
+  return isOpen(ep, freeEpisodes, ent, now, mode) ? "unlocked" : "locked";
 }
+
+/** One-liner for call sites: the access tag of `ep` under this catalog's flag and freeEpisodes. */
+export const accessFor = (catalog, ep, ent, now) =>
+  episodeAccess(ep, catalog && catalog.series && catalog.series.freeEpisodes, ent, now, monetizationOf(catalog));

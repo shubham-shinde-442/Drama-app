@@ -86,5 +86,13 @@
  "player_h1": "Episode {n}, {title}",
  "paywall_unlock_line": "Unlock episode {n}.",
  "footer_links_aria": "Legal links",
- "home_reset_title": "Reset demo"
+ "home_reset_title": "Reset demo",
+ "home_reset_demo_free": "Reset progress",
+ "home_reset_title_free": "Reset progress",
+ "home_reset_confirm_free": "Clear your watch progress on this device? This also deletes the copy of the app files this site keeps in your browser cache (r12-shell-*).",
+ "home_reset_done_free": "Progress reset.",
+ "privacy_body_free": "This app has no accounts, no analytics and no ads, and it does not send your watch progress anywhere. It saves your watch progress and settings on this device only, in your browser's local storage. Where it is allowed to, it also keeps a copy of the app files (not the videos) in your browser cache, under the name r12-shell-*, so it can open offline. Like any website, once this app is hosted the server will receive your IP address and ordinary request details and may keep server logs. No host has been chosen yet. Use Reset progress to remove the saved data and the cache copy, or clear your browser data.",
+ "terms_body_free": "This page is a placeholder and has no legal effect yet. It is not legal advice and is not final. This build is a test and is free to watch.",
+ "privacy_owner_todo_free": "Name, address and contact of the data controller. Which host or CDN serves the app, and what server logs it keeps and for how long. What is collected once accounts or analytics exist, and why. Legal basis and retention periods. Services that receive data and any transfers between countries. Rights (access, deletion, complaint) and how to use them. Rules for children and the age rating. Cookie and storage notice if needed. Contact for privacy complaints. A review by a qualified lawyer.",
+ "terms_owner_todo_free": "Legal name, address and contact of the service owner. Rules for using the service. Content, AI-disclosure and AI-use rules. Complaints and content takedown route. Age rating and how it is enforced. Governing law and where disputes go. Last-updated date. A review by a qualified lawyer."
 }

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { BackHandler, View } from "react-native";
 import { AppProvider, useApp } from "../state/AppContext";
+import { moneyOn, monetizationOf } from "../core/entitlements";
 import { initialNav, navReduce, type NavEvent, type NavState, type Tab } from "../core/nav";
 import { t } from "../data/copy";
 import { Toast } from "../components/ui";
 import { Home } from "./Home";
+import { SeriesDetail } from "./SeriesDetail";
 import { Library } from "./tabs/Library";
 import { Profile } from "./tabs/Profile";
 import { Settings } from "./tabs/Settings";
@@ -53,7 +55,9 @@ function Shell() {
     return () => sub.remove();
   }, [dispatch]);
 
-  const { screen, paywall, tab, restoreN } = nav;
+  const { screen, tab, restoreN } = nav;
+  // Free launch: the paywall is never rendered when monetization is "off" (the reducer never opens it either; this is the second guard).
+  const paywall = moneyOn(monetizationOf(catalog)) ? nav.paywall : null;
   const home = () => dispatch({ type: "home" });
   const openEpisode = (n: number) => { dispatch({ type: "open", n }); };
   const openLegal = (k: "terms" | "privacy") => { dispatch({ type: "legal", kind: k }); };
@@ -68,6 +72,8 @@ let body: React.ReactNode;
     body = <EndScreen onAgain={() => dispatch({ type: "again" })} onHome={home} />;
   } else if (screen.name === "terms" || screen.name === "privacy") {
     body = <Legal kind={screen.name} onBack={() => dispatch({ type: "legalBack" })} />;
+  } else if (screen.name === "series") {
+    body = <SeriesDetail onBack={home} onOpen={openEpisode} />;
   } else if (screen.name === "settings") {
     body = <Settings onBack={home} />;
   } else if (screen.name === "auth") {
@@ -77,7 +83,7 @@ let body: React.ReactNode;
   } else if (tab === "profile") {
     body = <Profile onOpenAuth={(mode) => dispatch({ type: "auth", mode })} onOpenSettings={() => dispatch({ type: "settings" })} onLegal={openLegal} />;
   } else {
-    body = <Home restoreN={restoreN} onOpen={openEpisode} onLegal={openLegal} onOpenProfile={() => dispatch({ type: "tab", tab: "profile" })} />;
+    body = <Home restoreN={restoreN} onOpen={openEpisode} onLegal={openLegal} onOpenProfile={() => dispatch({ type: "tab", tab: "profile" })} onOpenSeries={() => dispatch({ type: "series" })} />;
   }
   // Tab bar only on the three tab screens, never over the player, paywall, end screen, legal, settings or auth.
   const showTabs = screen.name === "home" && !paywall;

@@ -1,6 +1,8 @@
 import catalogJson from "../data/catalog.json";
 import assert from "../testing/assert";
-import { validateCatalog, isSafePath } from "../core/catalog";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { validateCatalog, migrateCatalog, isSafePath } from "../core/catalog";
 import { sampleCatalog } from "../testing/helpers";
 
 const bad = (mut, expectFragment) => {
@@ -24,10 +26,40 @@ test("returns error result, never throws, for junk", () => {
     assert.equal(r.ok, false, JSON.stringify(j)); assert.equal(r.catalog, null); assert.ok(Array.isArray(r.errors) && r.errors.length);
   }
 });
-test("schema must be 1", () => {
+test("schema must be 1 or 2", () => {
   bad((c) => { delete c.schema; }, "schema");
-  bad((c) => { c.schema = 2; }, "schema");
+  bad((c) => { c.schema = 3; }, "schema");
   bad((c) => { c.schema = "1"; }, "schema");
+  const c = sampleCatalog(); (c as any).schema = 2; assert.equal(validateCatalog(c).ok, true);
+});
+test("v1 is migrated to v2 without mutating the input", () => {
+  const c = sampleCatalog(); const before = JSON.stringify(c);
+  const r = validateCatalog(c);
+  assert.equal(r.catalog!.schema, 2); assert.deepEqual(r.catalog!.series.genres, ["Thriller"]); assert.deepEqual(r.catalog!.series.shelves, []);
+  assert.equal(JSON.stringify(c), before);
+  assert.equal((migrateCatalog(c) as any).schema, 2);
+  assert.equal(migrateCatalog(null), null);
+  assert.equal((migrateCatalog({ schema: 3 }) as any).schema, 3);
+});
+test("shared contract: catalog.cases.json", () => {
+  const f = JSON.parse(readFileSync(join(__dirname, "../../../shared/contract/catalog.cases.json"), "utf8"));
+  assert.ok(f.valid.length > 0 && f.invalid.length > 0);
+  for (const k of f.valid) {
+    const r = validateCatalog(k.input);
+    assert.equal(r.ok, true, `${k.name}: ${JSON.stringify(r.errors)}`);
+    assert.equal(r.catalog!.schema, k.expect.schema, k.name);
+    assert.deepEqual(r.catalog!.series.genres, k.expect.genres, k.name);
+    assert.deepEqual(r.catalog!.series.shelves, k.expect.shelves, k.name);
+    assert.equal(r.catalog!.series.monetization ?? null, k.expect.monetization, k.name);
+  }
+  for (const k of f.invalid) {
+    const r = validateCatalog(k.input);
+    assert.equal(r.ok, false, k.name);
+    assert.ok(r.errors.some((e) => e.includes(k.errorIncludes)), `${k.name}: ${JSON.stringify(r.errors)}`);
+  }
+});
+test("the shipped catalog is schema 2 with monetization off", () => {
+  assert.equal((catalogJson as any).schema, 2); assert.equal((catalogJson as any).series.monetization, "off");
 });
 test("zero episodes: valid but flagged empty (AC-53 shows 'No episodes yet.')", () => {
   const c = sampleCatalog(); c.episodes = [];

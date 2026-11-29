@@ -1,9 +1,10 @@
 // App shell only (ADR-006). Only paths in SHELL are ever intercepted or cached; videos, captions, posters and anything else pass through.
 const PREFIX = "r12-shell-";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v4";
 const SHELL = ["./", "index.html", "style.css", "tokens.css", "app.js", "player.js", "dialog.js", "icon.svg", "manifest.webmanifest",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
   "data/catalog.json", "data/copy.json", "core/time.js", "core/router.js", "core/entitlements.js", "core/state.js", "core/store.js",
-  "core/progress.js", "core/catalog.js", "core/vtt.js", "core/captions.js"];
+  "core/progress.js", "core/flow.js", "core/catalog.js", "core/vtt.js", "core/captions.js"];
 const path = (u) => new URL(u, self.registration.scope).pathname.toLowerCase();
 const SHELL_PATHS = new Set(SHELL.map(path).concat([path("index.html")]));
 const keyFor = (url) => new Request(new URL(url).origin + new URL(url).pathname);

@@ -110,6 +110,8 @@ export const glassTints: Record<GlassTint, TintSpec> = {
     blurTint: "dark", fallback: "#d6282f", fallbackBorder: "#ffffff", border: "rgba(255,255,255,0.45)",
   },
 };
+/** Plain panel used for CONTENT (cards, rows, fields) when native Liquid Glass owns the controls layer. Tested for 4.5:1 text over white and black frames. */
+export const CONTENT_FILL = "rgba(28,28,34,0.88)";
 export function fallbackColor(t: GlassTint): string { return glassTints[t].fallback; }
 
 export type GlassOptions = {

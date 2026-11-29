@@ -1,0 +1,5627 @@
+{
+ "_doc": "Shared by app/tests/flow.test.mjs and native/src/__tests__/flowContract.test.ts. Generated from the web flow.js, then reviewed. monetization null = key absent. nextAction[i] = result for currentN = i (0..6). now is fixed; weekly 'expired' means weeklyUntil < now.",
+ "now": 1700000000000,
+ "catalog": {
+  "schema": 2,
+  "series": {
+   "title": "S",
+   "aiLabel": "AI",
+   "freeEpisodes": 2
+  },
+  "episodes": [
+   {
+    "n": 1,
+    "title": "One",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   {
+    "n": 2,
+    "title": "Two",
+    "video": "media/ep2.mp4",
+    "captions": "burned"
+   },
+   {
+    "n": 3,
+    "title": "Three",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   {
+    "n": 4,
+    "title": "Coming soon"
+   },
+   {
+    "n": 5,
+    "title": "Five",
+    "video": "media/ep5.mp4",
+    "captions": "burned"
+   }
+  ]
+ },
+ "entitlements": {
+  "none": {
+   "weeklyUntil": 0,
+   "episodes": []
+  },
+  "weekly": {
+   "weeklyUntil": 1700000005000,
+   "episodes": []
+  },
+  "expiredWeekly": {
+   "weeklyUntil": 1699999999999,
+   "episodes": []
+  },
+  "ep3": {
+   "weeklyUntil": 0,
+   "episodes": [
+    3
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "absent / none / fresh",
+   "monetization": null,
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last2_progress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last2_noprogress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last1_progress",
+   "monetization": null,
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last5_progress",
+   "monetization": null,
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last4_soon",
+   "monetization": null,
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / none / last99",
+   "monetization": null,
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / fresh",
+   "monetization": null,
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last2_progress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last2_noprogress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last1_progress",
+   "monetization": null,
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last5_progress",
+   "monetization": null,
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last4_soon",
+   "monetization": null,
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / weekly / last99",
+   "monetization": null,
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / fresh",
+   "monetization": null,
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last2_progress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last2_noprogress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last1_progress",
+   "monetization": null,
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last5_progress",
+   "monetization": null,
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last4_soon",
+   "monetization": null,
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / expiredWeekly / last99",
+   "monetization": null,
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / fresh",
+   "monetization": null,
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last2_progress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last2_noprogress",
+   "monetization": null,
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last1_progress",
+   "monetization": null,
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last5_progress",
+   "monetization": null,
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last4_soon",
+   "monetization": null,
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "absent / ep3 / last99",
+   "monetization": null,
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / none / fresh",
+   "monetization": "demo",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last2_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last2_noprogress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last1_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last5_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last4_soon",
+   "monetization": "demo",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / none / last99",
+   "monetization": "demo",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / fresh",
+   "monetization": "demo",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last2_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last2_noprogress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last1_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last5_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last4_soon",
+   "monetization": "demo",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / weekly / last99",
+   "monetization": "demo",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / fresh",
+   "monetization": "demo",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last2_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last2_noprogress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last1_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last5_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last4_soon",
+   "monetization": "demo",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / expiredWeekly / last99",
+   "monetization": "demo",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / fresh",
+   "monetization": "demo",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last2_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last2_noprogress",
+   "monetization": "demo",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last1_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last5_progress",
+   "monetization": "demo",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last4_soon",
+   "monetization": "demo",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "demo / ep3 / last99",
+   "monetization": "demo",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / none / fresh",
+   "monetization": "live",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / none / last2_progress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / none / last2_noprogress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "live / none / last1_progress",
+   "monetization": "live",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / none / last5_progress",
+   "monetization": "live",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / none / last4_soon",
+   "monetization": "live",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / none / last99",
+   "monetization": "live",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / fresh",
+   "monetization": "live",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last2_progress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last2_noprogress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last1_progress",
+   "monetization": "live",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last5_progress",
+   "monetization": "live",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last4_soon",
+   "monetization": "live",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / weekly / last99",
+   "monetization": "live",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / fresh",
+   "monetization": "live",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last2_progress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last2_noprogress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "again"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last1_progress",
+   "monetization": "live",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last5_progress",
+   "monetization": "live",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last4_soon",
+   "monetization": "live",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / expiredWeekly / last99",
+   "monetization": "live",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "paywall",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / fresh",
+   "monetization": "live",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last2_progress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last2_noprogress",
+   "monetization": "live",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last1_progress",
+   "monetization": "live",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last5_progress",
+   "monetization": "live",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last4_soon",
+   "monetization": "live",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "live / ep3 / last99",
+   "monetization": "live",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "paywall",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / none / fresh",
+   "monetization": "off",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / none / last2_progress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / none / last2_noprogress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / none / last1_progress",
+   "monetization": "off",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / none / last5_progress",
+   "monetization": "off",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / none / last4_soon",
+   "monetization": "off",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / none / last99",
+   "monetization": "off",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / fresh",
+   "monetization": "off",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last2_progress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last2_noprogress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last1_progress",
+   "monetization": "off",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last5_progress",
+   "monetization": "off",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last4_soon",
+   "monetization": "off",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / weekly / last99",
+   "monetization": "off",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1700000005000,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / fresh",
+   "monetization": "off",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last2_progress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last2_noprogress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last1_progress",
+   "monetization": "off",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last5_progress",
+   "monetization": "off",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last4_soon",
+   "monetization": "off",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / expiredWeekly / last99",
+   "monetization": "off",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 1699999999999,
+     "episodes": []
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / fresh",
+   "monetization": "off",
+   "state": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last2_progress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {
+     "2": 30
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 2,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last2_noprogress",
+   "monetization": "off",
+   "state": {
+    "last": 2,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 3,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last1_progress",
+   "monetization": "off",
+   "state": {
+    "last": 1,
+    "progress": {
+     "1": 5
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last5_progress",
+   "monetization": "off",
+   "state": {
+    "last": 5,
+    "progress": {
+     "5": 10
+    },
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 5,
+     "kind": "continue"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last4_soon",
+   "monetization": "off",
+   "state": {
+    "last": 4,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  },
+  {
+   "name": "off / ep3 / last99",
+   "monetization": "off",
+   "state": {
+    "last": 99,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 0,
+     "episodes": [
+      3
+     ]
+    }
+   },
+   "expect": {
+    "nextAction": [
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "play",
+      "n": 2
+     },
+     {
+      "type": "play",
+      "n": 3
+     },
+     {
+      "type": "soon",
+      "n": 4
+     },
+     {
+      "type": "play",
+      "n": 5
+     },
+     {
+      "type": "end",
+      "n": null
+     },
+     {
+      "type": "end",
+      "n": null
+     }
+    ],
+    "homeTarget": {
+     "n": 1,
+     "kind": "watch"
+    }
+   }
+  }
+ ],
+ "resetCases": [
+  {
+   "name": "keeps entitlements and other fields",
+   "state": {
+    "last": 3,
+    "progress": {
+     "3": 9
+    },
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      3
+     ]
+    },
+    "likes": [
+     1
+    ],
+    "myList": true
+   },
+   "expect": {
+    "last": null,
+    "progress": {},
+    "entitlements": {
+     "weeklyUntil": 5,
+     "episodes": [
+      3
+     ]
+    },
+    "likes": [
+     1
+    ],
+    "myList": true
+   }
+  }
+ ]
+}

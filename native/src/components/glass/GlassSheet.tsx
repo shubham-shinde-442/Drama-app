@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { AccessibilityInfo, Animated, Modal, findNodeHandle, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ta } from "../../data/copyAuth";
 import { MIN_TOUCH, motion, motionDuration, radius as R, space } from "../../theme/glass";
 import { GlassSurface, LIQUID } from "./GlassSurface";
 import { GlassText } from "./GlassText";
@@ -54,7 +55,7 @@ export function GlassSheet({ visible, onClose, title, children, maxHeightRatio =
         >
           <GlassSurface tint="dark" elevation={3} radius={R.sheet} style={LIQUID ? undefined : { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }} contentStyle={{ paddingBottom: LIQUID ? space[4] : insets.bottom + space[4] }}>
             <View {...pan.panHandlers}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ minHeight: MIN_TOUCH, alignItems: "center", justifyContent: "center" }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={ta("a11y_close")} onPress={onClose} style={{ minHeight: MIN_TOUCH, alignItems: "center", justifyContent: "center" }}>
                 <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.7)" }} />
               </Pressable>
             </View>

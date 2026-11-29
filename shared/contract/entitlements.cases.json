@@ -1,0 +1,564 @@
+{
+ "_doc": "Shared by app/tests/entitlements.test.mjs and native/src/__tests__/entitlements.test.ts. mode omitted = default (demo).",
+ "cases": [
+  {
+   "name": "free episode (mode absent)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "free"
+  },
+  {
+   "name": "locked without entitlement (mode absent)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked"
+  },
+  {
+   "name": "weekly pass unlocks (mode absent)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked"
+  },
+  {
+   "name": "weekly pass expired exactly at boundary (mode absent)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700604800000,
+   "isOpen": false,
+   "access": "locked"
+  },
+  {
+   "name": "coin unlocks only its episode (mode absent)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked"
+  },
+  {
+   "name": "coin leaves others locked (mode absent)",
+   "ep": {
+    "n": 5,
+    "title": "T5",
+    "video": "media/ep5.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked"
+  },
+  {
+   "name": "coming soon never open (mode absent)",
+   "ep": {
+    "n": 4,
+    "title": "Coming soon"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "soon"
+  },
+  {
+   "name": "freeEpisodes 0 locks everything (mode absent)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 0,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked"
+  },
+  {
+   "name": "null entitlements (mode absent)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": null,
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked"
+  },
+  {
+   "name": "free episode (mode demo)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "free",
+   "mode": "demo"
+  },
+  {
+   "name": "locked without entitlement (mode demo)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "demo"
+  },
+  {
+   "name": "weekly pass unlocks (mode demo)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked",
+   "mode": "demo"
+  },
+  {
+   "name": "weekly pass expired exactly at boundary (mode demo)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700604800000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "demo"
+  },
+  {
+   "name": "coin unlocks only its episode (mode demo)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked",
+   "mode": "demo"
+  },
+  {
+   "name": "coin leaves others locked (mode demo)",
+   "ep": {
+    "n": 5,
+    "title": "T5",
+    "video": "media/ep5.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "demo"
+  },
+  {
+   "name": "coming soon never open (mode demo)",
+   "ep": {
+    "n": 4,
+    "title": "Coming soon"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "soon",
+   "mode": "demo"
+  },
+  {
+   "name": "freeEpisodes 0 locks everything (mode demo)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 0,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "demo"
+  },
+  {
+   "name": "null entitlements (mode demo)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": null,
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "demo"
+  },
+  {
+   "name": "free episode (mode live)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "free",
+   "mode": "live"
+  },
+  {
+   "name": "locked without entitlement (mode live)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "live"
+  },
+  {
+   "name": "weekly pass unlocks (mode live)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked",
+   "mode": "live"
+  },
+  {
+   "name": "weekly pass expired exactly at boundary (mode live)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700604800000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "live"
+  },
+  {
+   "name": "coin unlocks only its episode (mode live)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "unlocked",
+   "mode": "live"
+  },
+  {
+   "name": "coin leaves others locked (mode live)",
+   "ep": {
+    "n": 5,
+    "title": "T5",
+    "video": "media/ep5.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": [
+     3
+    ]
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "live"
+  },
+  {
+   "name": "coming soon never open (mode live)",
+   "ep": {
+    "n": 4,
+    "title": "Coming soon"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "soon",
+   "mode": "live"
+  },
+  {
+   "name": "freeEpisodes 0 locks everything (mode live)",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 0,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "live"
+  },
+  {
+   "name": "null entitlements (mode live)",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": null,
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "locked",
+   "mode": "live"
+  },
+  {
+   "name": "off: playable open without entitlement",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "open",
+   "mode": "off"
+  },
+  {
+   "name": "off: free-range episode is open, not free",
+   "ep": {
+    "n": 1,
+    "title": "T1",
+    "video": "media/ep1.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "open",
+   "mode": "off"
+  },
+  {
+   "name": "off: expired pass irrelevant",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 1700604800000,
+    "episodes": []
+   },
+   "now": 1700604800000,
+   "isOpen": true,
+   "access": "open",
+   "mode": "off"
+  },
+  {
+   "name": "off: coming soon stays soon",
+   "ep": {
+    "n": 4,
+    "title": "Coming soon"
+   },
+   "freeEpisodes": 2,
+   "ent": {
+    "weeklyUntil": 0,
+    "episodes": []
+   },
+   "now": 1700000000000,
+   "isOpen": false,
+   "access": "soon",
+   "mode": "off"
+  },
+  {
+   "name": "off: null entitlements",
+   "ep": {
+    "n": 3,
+    "title": "T3",
+    "video": "media/ep3.mp4",
+    "captions": "burned"
+   },
+   "freeEpisodes": 2,
+   "ent": null,
+   "now": 1700000000000,
+   "isOpen": true,
+   "access": "open",
+   "mode": "off"
+  }
+ ]
+}

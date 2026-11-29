@@ -1,0 +1,944 @@
+{
+ "_doc": "Shared by app/tests/catalog.test.mjs and native/src/__tests__/catalog.test.ts. valid[].expect.monetization null = key absent.",
+ "valid": [
+  {
+   "name": "v1 migrates to v2 with genres from genre",
+   "input": {
+    "schema": 1,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [
+     "Drama"
+    ],
+    "shelves": [],
+    "monetization": null
+   }
+  },
+  {
+   "name": "v2 with flag off",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "genres": [
+      "Drama",
+      "Thriller"
+     ],
+     "shelves": [
+      "new"
+     ],
+     "monetization": "off"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [
+     "Drama",
+     "Thriller"
+    ],
+    "shelves": [
+     "new"
+    ],
+    "monetization": "off"
+   }
+  },
+  {
+   "name": "monetization demo accepted",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "monetization": "demo"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [],
+    "shelves": [],
+    "monetization": "demo"
+   }
+  },
+  {
+   "name": "monetization live accepted",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "monetization": "live"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [],
+    "shelves": [],
+    "monetization": "live"
+   }
+  },
+  {
+   "name": "optional sources[] accepted",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://cdn.example/x.m3u8",
+        "type": "application/vnd.apple.mpegurl"
+       },
+       {
+        "src": "media/a.mp4",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [],
+    "shelves": [],
+    "monetization": null
+   }
+  },
+  {
+   "name": "https source with allowed type",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://cdn.example/a/b.mp4",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "expect": {
+    "schema": 2,
+    "genres": [],
+    "shelves": [],
+    "monetization": null
+   }
+  }
+ ],
+ "invalid": [
+  {
+   "name": "monetization unknown",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "monetization": "free"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.monetization"
+  },
+  {
+   "name": "monetization wrong case",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "monetization": "OFF"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.monetization"
+  },
+  {
+   "name": "monetization not a string",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "monetization": false
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.monetization"
+  },
+  {
+   "name": "genres not array",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "genres": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.genres"
+  },
+  {
+   "name": "genres has blank",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "genres": [
+      "a",
+      " "
+     ]
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.genres"
+  },
+  {
+   "name": "shelves has number",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama",
+     "shelves": [
+      1
+     ]
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "series.shelves"
+  },
+  {
+   "name": "sources not array",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": "x"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources unsafe src",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "http://x/y",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources missing type",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "media/a.mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "freeEpisodes still required",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "freeEpisodes"
+  },
+  {
+   "name": "schema 3",
+   "input": {
+    "schema": 3,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "schema"
+  },
+  {
+   "name": "schema missing",
+   "input": {
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned"
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "schema"
+  },
+  {
+   "name": "sources: empty host",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: space in url",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://a b/x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: userinfo",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://user:p@evil.example/x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: user only",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://user@evil.example/x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: NUL",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://\u0000",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: NUL in path",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://a.example/x\u0000",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: control char",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://a.example/x\n",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: backslash",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https://a.example\\@b.example/x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: no host with path",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "https:///x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: http not https",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "http://a.example/x",
+        "type": "video/mp4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: type script",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "media/a.mp4",
+        "type": "<script>"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: type not in allow-list",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "media/a.mp4",
+        "type": "application/octet-stream"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "sources: type wrong case",
+   "input": {
+    "schema": 2,
+    "series": {
+     "title": "S",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "genre": "Drama"
+    },
+    "episodes": [
+     {
+      "n": 1,
+      "title": "T1",
+      "video": "media/ep1.mp4",
+      "captions": "burned",
+      "sources": [
+       {
+        "src": "media/a.mp4",
+        "type": "VIDEO/MP4"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "title": "Coming soon"
+     }
+    ]
+   },
+   "errorIncludes": "episodes[0].sources"
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { ta } from "../../data/copyAuth";
 import { MAX_FONT_MULTIPLIER, MIN_TOUCH, radius as R, space, type } from "../../theme/glass";
 import { GlassIcon } from "./GlassIcon";
 import { GlassSurface } from "./GlassSurface";
@@ -39,7 +40,7 @@ function Inner({ label, error, helper, secure, onFocus, onBlur, setFocused, ...r
       {secure ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={shown ? "Hide password" : "Show password"}
+          accessibilityLabel={ta(shown ? "a11y_hide_password" : "a11y_show_password")}
           onPress={() => setShown((x) => !x)}
           hitSlop={4}
           style={{ minWidth: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: "center", justifyContent: "center", marginRight: -space[3] }}

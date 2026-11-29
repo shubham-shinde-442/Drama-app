@@ -4,36 +4,36 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "../state/AppContext";
-import { episodeAccess } from "../core/entitlements";
-import { homeTarget } from "../core/progress";
+import { homeButtonTarget, homeRow, showDemoFooter } from "../core/homeView";
 import { formatTime } from "../core/time";
 import { t } from "../data/copy";
 import { posterSource } from "../data/media";
 import { LogoLockup } from "../components/brand/Logo";
-import { GlassButton, GlassCard, GlassChip, GlassIcon, GlassListRow, GlassSurface, GlassText, MIN_TOUCH, haptic, radius as R, space, useGlassA11y, type GlassIconName, type TagKind } from "../components/glass";
+import { GlassButton, GlassCard, GlassChip, GlassIcon, GlassListRow, GlassSurface, GlassText, MIN_TOUCH, haptic, radius as R, space, useGlassA11y } from "../components/glass";
 import { appMaxWidth, c } from "../theme/tokens";
 import { continueWatching, formatTimeLeft } from "./tabs/logic";
 import { TAB_BAR_CLEARANCE } from "./tabs/Scaffold";
+import { SearchBrowse, Shelves } from "./Browse";
 
-const ACCESS_ICON: Record<"free" | "unlocked" | "locked" | "soon", GlassIconName> = { free: "play", unlocked: "unlock", locked: "lock", soon: "clock" };
 const HEADER_H = 56;
 
-export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
+export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }: {
   restoreN: number | null;
   onOpen: (n: number, from: "home") => void;
   onLegal: (n: "terms" | "privacy") => void;
   onOpenProfile?: () => void;
+  onOpenSeries?: () => void;
 }) {
   const { catalog, state, now, announce } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { reduceTransparency } = useGlassA11y();
+  const { reduceTransparency, reduceMotion } = useGlassA11y();
   const [scrolled, setScrolled] = useState(false); // header BlurView is mounted only once the hero has scrolled away (blur budget)
   const rows = useRef<Record<number, any>>({});
   const cta = useRef<any>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
   const series = catalog.series;
-  const tgt = homeTarget({ catalog, state, now: now() });
+  const tgt = homeButtonTarget(catalog, state, now());
   const cont = continueWatching(catalog, state, now());
   const posterPath = series.poster ?? catalog.episodes.find((e) => e.poster)?.poster;
   const hero = posterSource(posterPath);
@@ -64,7 +64,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
         <View style={styles.col}>
           <View style={[styles.hero, { minHeight: heroH }]}>
             {hero ? (
-              <Animated.Image source={hero} style={[styles.heroImg, { transform: [{ translateY: heroShift }] }]} resizeMode="cover" accessible={false} importantForAccessibility="no" />
+              <Animated.Image source={hero} style={[styles.heroImg, reduceMotion ? null : { transform: [{ translateY: heroShift }] }]} resizeMode="cover" accessible={false} importantForAccessibility="no" />
             ) : null}
             <LinearGradient pointerEvents="none" colors={["rgba(11,11,14,0.55)", "rgba(11,11,14,0)", "rgba(11,11,14,0.35)", c.bg]} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
             <View style={[styles.heroBottom, { paddingTop: insets.top + HEADER_H }]}>
@@ -77,11 +77,14 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
                     <GlassButton testID="cta" label={ctaLabel} icon="play" onPress={() => onOpen(tgt.n, "home")} />
                   </View>
                 ) : null}
+                {onOpenSeries ? <GlassButton testID="series-link" variant="secondary" label={t("series_details_button")} accessibilityHint={t("series_details_aria")} onPress={onOpenSeries} /> : null}
               </GlassCard>
             </View>
           </View>
 
           <View style={styles.pad}>
+            {onOpenSeries ? <SearchBrowse onOpenSeries={onOpenSeries} /> : null}
+            {onOpenSeries ? <Shelves onOpenSeries={onOpenSeries} /> : null}
             {cont ? (
               <View style={{ gap: space[2] }}>
                 <GlassText variant="title3" accessibilityRole="header" style={{ fontWeight: "700" }}>{t("home_continue_heading")}</GlassText>
@@ -110,17 +113,17 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
             {catalog.episodes.length === 0 ? <GlassText variant="body" muted>{t("home_empty")}</GlassText> : (
               <GlassCard tint="dark" blur={false} padding={space[1]}>
                 {catalog.episodes.map((e) => {
-                  const acc = episodeAccess(e, series.freeEpisodes, state.entitlements, now());
+                  const row = homeRow(catalog, e, state, now());
                   const label = t("ep_label", { n: e.n });
-                  const title = acc === "soon" ? `${label} · ${t("ep_title_soon")}` : t("ep_label_title", { n: e.n, title: `${e.title ?? ""}${e.placeholder ? " " + t("ep_sample_video") : ""}` });
+                  const title = row.soon ? `${label} · ${t("ep_title_soon")}` : t("ep_label_title", { n: e.n, title: `${e.title ?? ""}${e.placeholder ? " " + t("ep_sample_video") : ""}` });
                   return (
                     <View key={e.n} testID={`ep-${e.n}`} ref={(el) => { rows.current[e.n] = el as unknown as View | null; }} collapsable={false}>
                       <GlassListRow
-                        icon={ACCESS_ICON[acc]}
+                        icon={row.icon}
                         title={title}
                         subtitle={e.durationSec ? formatTime(e.durationSec) : undefined}
-                        tag={acc as TagKind}
-                        onPress={() => (acc === "soon" ? announce(t("toast_soon")) : onOpen(e.n, "home"))}
+                        tag={row.tag}
+                        onPress={() => (row.soon ? announce(t("toast_soon")) : onOpen(e.n, "home"))}
                       />
                     </View>
                   );
@@ -131,7 +134,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
             <View style={styles.footer}>
               <GlassText variant="caption" muted>{t("ai_footer")}</GlassText>
               <GlassText variant="caption" muted>{t("age_note")}</GlassText>
-              <GlassText variant="caption" muted>{t("demo_notice_footer")}</GlassText>
+              {showDemoFooter(catalog) ? <GlassText variant="caption" muted>{t("demo_notice_footer")}</GlassText> : null}
               <View style={styles.links} accessibilityLabel={t("footer_links_aria")}>
                 <FooterLink label={t("home_footer_terms")} onPress={() => onLegal("terms")} />
                 <FooterLink label={t("home_footer_privacy")} onPress={() => onLegal("privacy")} />
@@ -160,7 +163,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile }: {
             onPress={() => { haptic("selection"); onOpenProfile?.(); }}
             style={styles.avatarHit}
           >
-            <GlassSurface tint="dark" radius={R.pill} elevation={1} contentStyle={styles.avatar}>
+            <GlassSurface tint="dark" radius={R.pill} elevation={1} blur={false} contentStyle={styles.avatar}>
               <GlassIcon name="profile" size={22} color="#ffffff" />
             </GlassSurface>
           </Pressable>

@@ -7,17 +7,26 @@ export interface Episode {
   durationSec?: number;
   placeholder?: boolean;
   publishedAt?: string;
+  /** Reserved (schema v2), unused: alternative video sources. */
+  sources?: VideoSource[];
 }
+export interface VideoSource { src: string; type: string }
+export type Monetization = "off" | "demo" | "live";
 export interface Series {
   id?: string;
   title?: string;
   tagline?: string;
   genre?: string;
+  /** schema v2 */
+  genres?: string[];
+  shelves?: string[];
+  /** Absent means "demo". "live" behaves as "demo" until a payment provider exists. */
+  monetization?: Monetization;
   aiLabel?: string;
   freeEpisodes?: number;
   poster?: string;
 }
-export interface Catalog { schema: 1; series: Series; episodes: Episode[] }
+export interface Catalog { schema: 1 | 2; series: Series; episodes: Episode[] }
 export interface Entitlements { weeklyUntil: number; episodes: number[] }
 export interface Settings { muted: boolean; captions: boolean }
 export interface AppState {

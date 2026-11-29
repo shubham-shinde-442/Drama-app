@@ -7,7 +7,8 @@ import { Asset } from "expo-asset";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useApp } from "../state/AppContext";
 import type { Episode } from "../core/types";
-import { markEnded, nextAction, recordPlayed, shouldSave } from "../core/progress";
+import { markEnded, recordPlayed, shouldSave } from "../core/progress";
+import { nextActionFor } from "../core/episodes";
 import { AUTO_HIDE_MS, LOAD_TIMEOUT_MS, autoHideEnabled, controlsVisible, countdownSecs, isSwipeUp, readyPlan, shouldFailOnLoadTimeout, shouldPauseOnAppState, tapAction, upNextPlan, type UpNextPlan } from "../core/playerUi";
 import { parseVtt, activeCueText } from "../core/vtt";
 import { captionsMode, episodeCaptionsSource } from "../core/captions";
@@ -124,7 +125,7 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
     ended.current = true;
     store.update((s) => markEnded(s, n));
     // End-of-episode beat: a 3 s card first when the next episode will play or hit the paywall.
-    const plan = upNextPlan(nextAction({ catalog, currentN: n, entitlements: store.entitlements(), now: now() }), catalog, reduceMotion, prefs.autoAdvance);
+    const plan = upNextPlan(nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(), now: now() }), catalog, reduceMotion, prefs.autoAdvance);
     if (plan) setUpNext(plan); else onEnded(n, false);
   });
   useEffect(() => { if (!isPlaying) save(true); }, [isPlaying, save]);

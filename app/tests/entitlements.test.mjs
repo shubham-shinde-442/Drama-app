@@ -1,11 +1,13 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { defaultEntitlements, isWeeklyActive, grantWeekly, grantEpisode, isFree, isPlayable, isOpen, episodeAccess, WEEK_MS } from "../core/entitlements.js";
+import { defaultEntitlements, isWeeklyActive, grantWeekly, grantEpisode, isFree, isPlayable, isOpen, episodeAccess, moneyOn, accessFor, WEEK_MS } from "../core/entitlements.js";
 import { sampleCatalog, DAY } from "./helpers.mjs";
 
 const cat = sampleCatalog();
 const ep = (n) => cat.episodes.find((e) => e.n === n);
 const free = cat.series.freeEpisodes;
+const FIXTURE = new URL("../../shared/contract/entitlements.cases.json", import.meta.url);
 const T0 = 1_700_000_000_000;
 
 test("WEEK_MS is 7 days", () => assert.equal(WEEK_MS, 7 * DAY));
@@ -73,4 +75,53 @@ test("episodeAccess labels", () => {
   assert.equal(episodeAccess(ep(4), free, none, T0), "soon");
   assert.equal(episodeAccess(ep(3), free, grantEpisode(none, 3), T0), "unlocked");
   assert.equal(episodeAccess(ep(3), free, grantWeekly(none, T0), T0), "unlocked");
+});
+
+test("moneyOn: only off switches money off; live is inert (behaves as demo)", () => {
+  assert.equal(moneyOn("off"), false);
+  for (const m of ["demo", "live", undefined]) assert.equal(moneyOn(m), true);
+  const none = defaultEntitlements();
+  for (const n of [1, 3, 4]) {
+    assert.equal(episodeAccess(ep(n), free, none, T0, "live"), episodeAccess(ep(n), free, none, T0, "demo"));
+    assert.equal(isOpen(ep(n), free, none, T0, "live"), isOpen(ep(n), free, none, T0, "demo"));
+  }
+});
+test("mode off: playable is open, coming soon is soon, never free/locked/unlocked", () => {
+  const none = defaultEntitlements();
+  const tags = cat.episodes.map((e) => episodeAccess(e, free, none, T0, "off"));
+  assert.deepEqual([...new Set(tags)].sort(), ["open", "soon"]);
+  assert.equal(isOpen(ep(3), free, none, T0, "off"), true);
+  assert.equal(isOpen(ep(4), free, none, T0, "off"), false);
+});
+test("persisted entitlements are unaffected by mode (off -> demo restores them)", () => {
+  const ent = grantEpisode(grantWeekly(defaultEntitlements(), T0), 5);
+  const snap = JSON.stringify(ent);
+  const before = cat.episodes.map((e) => episodeAccess(e, free, ent, T0, "demo"));
+  cat.episodes.forEach((e) => episodeAccess(e, free, ent, T0, "off"));
+  assert.equal(JSON.stringify(ent), snap, "off mode never mutates or clears entitlements");
+  assert.deepEqual(cat.episodes.map((e) => episodeAccess(e, free, ent, T0, "demo")), before);
+  assert.equal(episodeAccess(ep(5), free, ent, T0, "demo"), "unlocked");
+});
+test("accessFor reads the flag and freeEpisodes from the catalog", () => {
+  const none = defaultEntitlements();
+  const withMode = (m) => ({ ...cat, series: { ...cat.series, monetization: m } });
+  assert.equal(accessFor(cat, ep(3), none, T0), "locked", "absent flag = demo");
+  assert.equal(accessFor(withMode("demo"), ep(3), none, T0), "locked");
+  assert.equal(accessFor(withMode("live"), ep(3), none, T0), "locked");
+  assert.equal(accessFor(withMode("off"), ep(3), none, T0), "open");
+  assert.equal(accessFor(withMode("off"), ep(4), none, T0), "soon");
+  assert.equal(accessFor(cat, ep(1), none, T0), "free");
+  assert.equal(accessFor(null, ep(1), none, T0), "locked", "no catalog: no free episodes");
+});
+test("shared contract: entitlements.cases.json", () => {
+  const f = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  assert.ok(f.cases.length > 20);
+  for (const k of f.cases) {
+    const args = k.mode === undefined ? [] : [k.mode];
+    assert.equal(isOpen(k.ep, k.freeEpisodes, k.ent, k.now, ...args), k.isOpen, `isOpen: ${k.name}`);
+    assert.equal(episodeAccess(k.ep, k.freeEpisodes, k.ent, k.now, ...args), k.access, `access: ${k.name}`);
+  }
+});
+test("moneyOn fail-safe: only the literal \"off\" is off; every other value is treated as demo", () => {
+  for (const m of ["OFF", "Off", " off", "off ", "", "false", "free", null, 0, false, {}, []]) assert.equal(moneyOn(m), true, JSON.stringify(m));
 });

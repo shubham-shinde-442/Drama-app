@@ -1,4 +1,4 @@
-import type { Episode, Entitlements } from "./types";
+import type { Episode, Entitlements, Catalog, Monetization } from "./types";
 // Demo entitlements. Pure; `now` is always injected (epoch ms).
 export const WEEK_MS = 7 * 24 * 3600 * 1000;
 
@@ -30,15 +30,30 @@ function normalize(ent: Partial<Entitlements> | null | undefined): Entitlements 
   };
 }
 
-/** Can the viewer watch this episode now? Coming-soon episodes are never open. */
-export function isOpen(ep: Episode | null | undefined, freeEpisodes: unknown, ent: Partial<Entitlements> | null | undefined, now: number): boolean {
+export type Access = "soon" | "free" | "unlocked" | "locked" | "open";
+type Ent = Partial<Entitlements> | null | undefined;
+
+/** Monetization flag: only "off" switches money off. Absent/unknown behave as "demo"; "live" is inert (same as "demo") until a PaymentProvider exists. */
+// Fail-safe: ONLY the exact string "off" turns money off; anything else ("OFF", null, typos) is treated as demo.
+export const moneyOn = (mode?: string | null): boolean => mode !== "off";
+/** series.monetization of a catalog, "demo" when absent. */
+export const monetizationOf = (catalog: Pick<Catalog, "series"> | null | undefined): Monetization => catalog?.series?.monetization || "demo";
+
+/** Can the viewer watch this episode now? Coming-soon episodes are never open. mode "off": every playable episode is open. */
+export function isOpen(ep: Episode | null | undefined, freeEpisodes: unknown, ent: Ent, now: number, mode: Monetization = "demo"): boolean {
   if (!isPlayable(ep)) return false;
+  if (!moneyOn(mode)) return true;
   return isFree(ep, freeEpisodes) || isWeeklyActive(ent, now) || hasEpisode(ent, ep!.n);
 }
 
-/** "soon" | "free" | "unlocked" | "locked" (exactly one tag per row, AC-4). */
-export function episodeAccess(ep: Episode | null | undefined, freeEpisodes: unknown, ent: Partial<Entitlements> | null | undefined, now: number): "soon" | "free" | "unlocked" | "locked" {
+/** "soon" | "free" | "unlocked" | "locked" (exactly one tag per row, AC-4); mode "off" gives only "soon" | "open". */
+export function episodeAccess(ep: Episode | null | undefined, freeEpisodes: unknown, ent: Ent, now: number, mode: Monetization = "demo"): Access {
   if (!isPlayable(ep)) return "soon";
+  if (!moneyOn(mode)) return "open";
   if (isFree(ep, freeEpisodes)) return "free";
-  return isOpen(ep, freeEpisodes, ent, now) ? "unlocked" : "locked";
+  return isOpen(ep, freeEpisodes, ent, now, mode) ? "unlocked" : "locked";
 }
+
+/** One-liner for call sites: the access tag of `ep` under this catalog's flag and freeEpisodes. */
+export const accessFor = (catalog: Pick<Catalog, "series"> | null | undefined, ep: Episode | null | undefined, ent: Ent, now: number): Access =>
+  episodeAccess(ep, catalog?.series?.freeEpisodes, ent, now, monetizationOf(catalog));

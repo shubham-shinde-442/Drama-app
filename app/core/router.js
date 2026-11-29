@@ -1,5 +1,5 @@
 // Hash routes: #/ , #/watch/N , #/unlock/N. Pure.
-import { isOpen, isPlayable } from "./entitlements.js";
+import { accessFor } from "./entitlements.js";
 
 const NUM = /^[1-9]\d{0,5}$/; // positive integer, no leading zero, max 999999
 
@@ -32,9 +32,9 @@ export function resolveRoute(route, catalog, entitlements, now) {
   if (!route || (route.name !== "watch" && route.name !== "unlock")) return home;
   if (!catalog || !Array.isArray(catalog.episodes)) return home;
   const ep = catalog.episodes.find((e) => e.n === route.n);
-  if (!isPlayable(ep)) return home;
-  const open = isOpen(ep, catalog.series && catalog.series.freeEpisodes, entitlements, now);
-  return open ? { name: "watch", n: route.n } : { name: "unlock", n: route.n };
+  const acc = accessFor(catalog, ep, entitlements, now);
+  if (acc === "soon") return home;
+  return acc === "locked" ? { name: "unlock", n: route.n } : { name: "watch", n: route.n }; // monetization off: never "locked"
 }
 
 /** "back" if the app pushed history entries this session (depth > 0), else "replace-home" (never leave the app). */

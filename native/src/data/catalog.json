@@ -1,10 +1,13 @@
 {
-  "schema": 1,
+  "schema": 2,
   "series": {
     "id": "room-12",
     "title": "ROOM 12",
     "tagline": "Eight years ago she made one call. Tonight she hears who answered.",
     "genre": "Thriller",
+    "genres": ["Thriller"],
+    "shelves": [],
+    "monetization": "off",
     "aiLabel": "AI-generated fictional series",
     "freeEpisodes": 2
   },

@@ -2,7 +2,9 @@ import React from "react";
 import { Alert, View } from "react-native";
 import { useApp } from "../../state/AppContext";
 import { useAuth } from "../../state/auth";
-import { t } from "../../data/copy";
+import { t, tm } from "../../data/copy";
+import { moneyOn, monetizationOf } from "../../core/entitlements";
+import { resetProgressOnly } from "../../core/homeView";
 import { ta } from "../../data/copyAuth";
 import { maskEmail } from "../../core/authValidation";
 import { GlassCard, GlassIcon, GlassListRow, GlassSurface, GlassText, GlassTag, radius as R, space, type GlassIconName } from "../../components/glass";
@@ -17,14 +19,15 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
   onOpenSettings: () => void;
   onLegal: (k: "terms" | "privacy") => void;
 }) {
-  const { store, announce } = useApp();
+  const { store, announce, catalog } = useApp();
+  const mode = monetizationOf(catalog);
   const { user, signOut, deleteAccount } = useAuth();
   const name = displayName(user, t("profile_guest"));
 
   const reset = () =>
-    Alert.alert(t("home_reset_demo"), t("home_reset_confirm"), [
+    Alert.alert(tm("home_reset_demo", mode), tm("home_reset_confirm", mode), [
       { text: t("home_reset_confirm_no"), style: "cancel" },
-      { text: t("home_reset_confirm_yes"), style: "destructive", onPress: () => { store.resetDemo(); signOut(); announce(t("home_reset_done")); } }, // NX-2: Reset demo also clears local auth data
+      { text: t("home_reset_confirm_yes"), style: "destructive", onPress: () => { if (moneyOn(mode)) store.resetDemo(); else store.update(resetProgressOnly); signOut(); announce(tm("home_reset_done", mode)); } }, // NX-2: Reset demo also clears local auth data
     ]);
 
   const del = () =>
@@ -52,12 +55,12 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
         </View>
       </View>
 
-      <GlassCard tint="dark" contentStyle={{ gap: space[2] }} accessible accessibilityLabel={t("profile_demo_banner")}>
-        <GlassTag kind="demo" />
-        <GlassText variant="subhead" muted>{t("profile_demo_banner")}</GlassText>
+      <GlassCard tint="dark" blur={false} contentStyle={{ gap: space[2] }} accessible accessibilityLabel={tm("profile_demo_banner", mode)}>
+        {moneyOn(mode) ? <GlassTag kind="demo" /> : null}
+        <GlassText variant="subhead" muted>{tm("profile_demo_banner", mode)}</GlassText>
       </GlassCard>
 
-      <GlassCard tint="dark" padding={space[1]}>
+      <GlassCard tint="dark" blur={false} padding={space[1]}>
         {user ? (
           <>
             <Row icon="key" title={t("profile_signout")} onPress={signOut} />
@@ -68,11 +71,11 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
         )}
       </GlassCard>
 
-      <GlassCard tint="dark" padding={space[1]}>
+      <GlassCard tint="dark" blur={false} padding={space[1]}>
         <Row icon="settings" title={t("profile_settings")} onPress={onOpenSettings} />
         <Row icon="info" title={t("profile_terms")} onPress={() => onLegal("terms")} />
         <Row icon="lock" title={t("profile_privacy")} onPress={() => onLegal("privacy")} />
-        <Row icon="alert" title={t("profile_reset")} onPress={reset} />
+        <Row icon="alert" title={tm("profile_reset", mode)} onPress={reset} />
       </GlassCard>
 
       <GlassText variant="caption" muted style={{ textAlign: "center" }}>{t("profile_version", { v: VERSION })}</GlassText>

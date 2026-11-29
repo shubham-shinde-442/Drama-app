@@ -18,7 +18,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <GlassButton variant="ghost" label={t("settings_back")} onPress={onBack} testID="settings-back" />
       </View>
       <GlassText variant="title3" accessibilityRole="header" style={{ fontWeight: "700" }}>{t("settings_playback_heading")}</GlassText>
-      <GlassCard tint="dark" padding={space[1]}>
+      <GlassCard tint="dark" blur={false} padding={space[1]}>
         <ToggleRow label={t("settings_captions")} value={state.settings.captions} onChange={(v) => set("captions", v)} testID="setting-captions" />
         <ToggleRow label={t("settings_muted")} value={state.settings.muted} onChange={(v) => set("muted", v)} testID="setting-muted" />
         <ToggleRow label={t("settings_autohide")} value={prefs.autoHideControls} onChange={(v) => setPref("autoHideControls", v)} testID="setting-autohide" />
@@ -26,7 +26,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <ToggleRow label={t("settings_haptics")} value={prefs.haptics} onChange={(v) => { setHaptics(v); haptic("selection", v); }} testID="setting-haptics" />
       </GlassCard>
       <GlassText variant="title3" accessibilityRole="header" style={{ fontWeight: "700" }}>{t("settings_about_heading")}</GlassText>
-      <GlassCard tint="dark">
+      <GlassCard tint="dark" blur={false}>
         <GlassText variant="subhead" muted>{t("settings_about_body")}</GlassText>
         <GlassText variant="subhead" muted style={{ marginTop: space[2] }}>{t("ai_footer")}</GlassText>
       </GlassCard>

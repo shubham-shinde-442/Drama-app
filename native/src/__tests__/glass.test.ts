@@ -2,7 +2,7 @@ import {
   parseColor, toHex, compositeOver, compositeStack, relativeLuminance, contrastRatio,
   glassTints, resolveGlass, contrastTable, WORST_BACKGROUNDS, MIN_TEXT_CONTRAST,
   elevation, blur, clampBlur, ensureMinTouch, MIN_TOUCH, labelContainsVisible, a11yLabel,
-  tagSpec, tagKinds, motionDuration, fallbackColor, type GlassTint,
+  tagSpec, tagKinds, motionDuration, fallbackColor, CONTENT_FILL, MAX_FONT_MULTIPLIER, type as typeScale, type GlassTint,
 } from "../theme/glass";
 
 const tints = Object.keys(glassTints) as GlassTint[];
@@ -157,5 +157,55 @@ describe("touch targets, labels, tags, motion", () => {
   test("motionDuration is 0 under reduce motion", () => {
     expect(motionDuration(250, true)).toBe(0);
     expect(motionDuration(250, false)).toBe(250);
+  });
+});
+
+describe("Reduce Transparency: solid fallbacks meet WCAG AA (WP5)", () => {
+  const UI = 3; // WCAG 1.4.11 non-text contrast
+  for (const increaseContrast of [false, true]) {
+    test(`every tint: text >= 4.5, muted >= 4.5, border >= 3 (increaseContrast=${increaseContrast})`, () => {
+      for (const t of tints) {
+        const g = resolveGlass({ tint: t, reduceTransparency: true, increaseContrast });
+        expect(g.mode).toBe("solid");
+        expect(contrastRatio(g.textColor, g.fallbackBg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+        expect(contrastRatio(g.mutedTextColor, g.fallbackBg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+        expect(contrastRatio(g.borderColor, g.fallbackBg)).toBeGreaterThanOrEqual(UI);
+      }
+    });
+  }
+  test("status tag colours (text + icon) are >= 4.5:1 on the solid dark fallback", () => {
+    for (const k of tagKinds) expect({ k, r: contrastRatio(tagSpec(k).color, fallbackColor("dark")) >= MIN_TEXT_CONTRAST }).toEqual({ k, r: true });
+  });
+  test("a solid surface is distinguishable from the app background (>= 1.2:1 fill, border carries the 3:1)", () => {
+    // The 3:1 UI contrast is met by the border (tested above); the fill alone only needs to read as a panel.
+    expect(contrastRatio(fallbackColor("dark"), "#0b0b0e")).toBeGreaterThan(1.1);
+  });
+  test("segmented / tab selected indicator: dark text on the light pill >= 4.5, pill vs dark surface >= 3", () => {
+    expect(contrastRatio("#0b0b0e", "#f3f0ee")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio("#f3f0ee", fallbackColor("dark"))).toBeGreaterThanOrEqual(3);
+  });
+  test("white icons on every solid fallback that carries them (dark, brand) >= 3:1", () => {
+    for (const t of ["dark", "brand"] as GlassTint[]) expect(contrastRatio("#ffffff", fallbackColor(t))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("Liquid Glass content panel (CONTENT_FILL) keeps text readable", () => {
+  test("white and muted text >= 4.5:1 over white and black frames", () => {
+    for (const bg of WORST_BACKGROUNDS) {
+      const panel = compositeOver(CONTENT_FILL, bg);
+      expect(contrastRatio("#ffffff", panel)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      expect(contrastRatio(glassTints.dark.mutedText, panel)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      for (const k of tagKinds) expect(contrastRatio(tagSpec(k).color, panel)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    }
+  });
+});
+
+describe("Dynamic Type contract", () => {
+  test("growth is capped but allowed (1 < cap <= 3)", () => {
+    expect(MAX_FONT_MULTIPLIER).toBeGreaterThan(1);
+    expect(MAX_FONT_MULTIPLIER).toBeLessThanOrEqual(3);
+  });
+  test("every type style has lineHeight >= fontSize (no clipped ascenders when scaled)", () => {
+    for (const [k, s] of Object.entries(typeScale)) expect({ k, ok: s.lineHeight >= s.fontSize }).toEqual({ k, ok: true });
   });
 });

@@ -42,3 +42,17 @@ test("lockout, checking and resend copy is explicit", () => {
   expect(ta("resend_ready")).toBeTruthy();
 });
 test("tagline unchanged", () => { expect(ta("welcome_tagline")).toBe("Short dramas. One room. Twelve doors."); });
+
+test("Reduce Transparency auth screen (solid app bg, solid field): text roles >= 4.5, border >= 3", () => {
+  const bg = "#0b0b0e"; // c.bg: AuthShell draws no poster/scrim when Reduce Transparency is on
+  const fieldSolid = "#1e1e26"; // GlassSurface dark fallback
+  for (const fg of [AUTH_TEXT, AUTH_MUTED, AUTH_ERROR]) {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio(fg, fieldSolid)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  }
+  expect(contrastRatio(AUTH_BORDER, bg)).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
+  expect(contrastRatio(AUTH_BORDER, fieldSolid)).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
+});
+test("toast text on toast background >= 4.5:1", () => {
+  expect(contrastRatio("#111111", "#f3f0ee")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+});

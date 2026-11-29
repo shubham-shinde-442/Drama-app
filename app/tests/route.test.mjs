@@ -67,3 +67,20 @@ test("backPlan: history.back only when the app pushed entries", () => {
   assert.equal(backPlan(1), "back"); assert.equal(backPlan(3), "back");
   for (const d of [0, -1, NaN, undefined, null, "2"]) assert.equal(backPlan(d), "replace-home");
 });
+
+test("resolveRoute with monetization off: unlock plays, soon stays home, no unlock route ever", () => {
+  const cat = sampleCatalog(); cat.series.monetization = "off";
+  const none = { weeklyUntil: 0, episodes: [] }, r = (route) => resolveRoute(route, cat, none, 1000);
+  assert.deepEqual(r({ name: "unlock", n: 3 }), { name: "watch", n: 3 }, "#/unlock/3 just plays");
+  assert.deepEqual(r({ name: "watch", n: 3 }), { name: "watch", n: 3 }, "no lock");
+  assert.deepEqual(r({ name: "unlock", n: 5 }), { name: "watch", n: 5 });
+  assert.deepEqual(r({ name: "unlock", n: 4 }), { name: "home" }, "soon -> home");
+  assert.deepEqual(r({ name: "watch", n: 4 }), { name: "home" });
+  assert.deepEqual(r({ name: "unlock", n: 99 }), { name: "home" });
+});
+test("resolveRoute: demo and live behave the same (locked -> unlock)", () => {
+  for (const m of ["demo", "live", undefined]) {
+    const cat = sampleCatalog(); if (m) cat.series.monetization = m;
+    assert.deepEqual(resolveRoute({ name: "watch", n: 3 }, cat, { weeklyUntil: 0, episodes: [] }, 1), { name: "unlock", n: 3 }, String(m));
+  }
+});

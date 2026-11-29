@@ -1,6 +1,6 @@
 // Pure logic for Home / Library / Profile / Settings. No React, no storage.
 import type { AppState, Catalog, Episode } from "../../core/types";
-import { episodeAccess } from "../../core/entitlements";
+import { accessFor } from "../../core/entitlements";
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -25,8 +25,8 @@ export function formatTimeLeft(sec: number | null): string {
 
 function resumable(catalog: Catalog, state: AppState, now: number, e: Episode | undefined): ContinueItem | null {
   if (!e || !e.video) return null;
-  const acc = episodeAccess(e, catalog.series.freeEpisodes, state.entitlements, now);
-  if (acc !== "free" && acc !== "unlocked") return null;
+  const acc = accessFor(catalog, e, state.entitlements, now);
+  if (acc !== "free" && acc !== "unlocked" && acc !== "open") return null;
   const pos = state.progress ? state.progress[e.n] : undefined;
   if (!num(pos) || pos <= 0) return null;
   const dur = num(e.durationSec) && e.durationSec > 0 ? e.durationSec : null;
@@ -45,10 +45,10 @@ export function continueWatching(catalog: Catalog | null, state: AppState, now: 
   }
   return null;
 }
-/** Episodes open only because of a (demo) purchase, not the free ones. */
+/** Episodes open only because of a (demo) purchase, not the free ones. Always empty when monetization is "off" (accessFor never returns "unlocked"). */
 export function unlockedEpisodes(catalog: Catalog | null, state: AppState, now: number): Episode[] {
   if (!catalog || !Array.isArray(catalog.episodes)) return [];
-  return catalog.episodes.filter((e) => episodeAccess(e, catalog.series.freeEpisodes, state.entitlements, now) === "unlocked");
+  return catalog.episodes.filter((e) => accessFor(catalog, e, state.entitlements, now) === "unlocked");
 }
 
 /** Header blur opacity from scroll offset: 0 up to 24 pt, 1 from 96 pt. */

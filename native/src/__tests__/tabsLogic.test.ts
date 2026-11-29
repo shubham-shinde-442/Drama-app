@@ -92,3 +92,14 @@ test("ui prefs: new playback toggles default on, older saved prefs keep working,
   assert.deepEqual(parseUiPrefs('{"autoHideControls":false,"autoAdvance":"no"}'), { haptics: true, autoHideControls: false, autoAdvance: true });
   assert.deepEqual(parseUiPrefs(serializeUiPrefs({ haptics: false, autoHideControls: false, autoAdvance: false })), { haptics: false, autoHideControls: false, autoAdvance: false });
 });
+
+// ---- free launch (monetization "off") ----
+const offCat = () => ({ ...cat, series: { ...cat.series, monetization: "off" } }) as any;
+test("off: unlockedEpisodes is empty whatever the stored entitlements are", () => {
+  assert.deepEqual(unlockedEpisodes(offCat(), base({ entitlements: { weeklyUntil: NOW + 1000, episodes: [3, 4] } }), NOW), []);
+});
+test("off: continueWatching resumes any playable episode (3 is not locked); demo still ignores them", () => {
+  assert.equal(continueWatching(offCat(), base({ progress: { "3": 20 } }), NOW)!.episode.n, 3);
+  assert.equal(continueWatching(cat, base({ progress: { "3": 20 } }), NOW), null);
+  assert.equal(continueWatching(offCat(), base({ progress: { "5": 20 } }), NOW), null, "coming soon is never resumable");
+});

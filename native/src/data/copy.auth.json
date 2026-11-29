@@ -67,5 +67,7 @@
   "summary_many": "{n} problems.",
   "a11y_back": "Back",
   "a11y_close": "Close",
+  "a11y_show_password": "Show password",
+  "a11y_hide_password": "Hide password",
   "close_hint": "Leaves sign in"
 }

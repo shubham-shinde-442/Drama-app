@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { useApp } from "../state/AppContext";
-import { episodeRows } from "../core/episodes";
+import { episodeRows, rowIcon, rowTag } from "../core/episodes";
 import { formatTime } from "../core/time";
 import { t } from "../data/copy";
 import { GlassCard, GlassListRow, GlassSheet, GlassText, space } from "../components/glass";
@@ -20,10 +20,10 @@ export function EpisodesSheet({ visible, currentN, onClose, onPick }: { visible:
             return (
               <View key={r.n} testID={`ep-row-${r.n}`}>
                 <GlassListRow
-                  icon={r.current ? "play" : r.tag === "locked" ? "lock" : r.tag === "soon" ? "clock" : undefined}
+                  icon={rowIcon(r)}
                   title={t("ep_label_title", { n: r.n, title: r.title })}
                   subtitle={sub}
-                  tag={r.tag}
+                  tag={rowTag(r)}
                   onPress={() => { if (r.action === "none") onClose(); else onPick(r.n); }}
                 />
               </View>

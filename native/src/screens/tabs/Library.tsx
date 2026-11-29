@@ -1,10 +1,10 @@
 import React from "react";
 import { Image, View } from "react-native";
 import { useApp } from "../../state/AppContext";
-import { episodeAccess } from "../../core/entitlements";
+import { accessFor, moneyOn, monetizationOf } from "../../core/entitlements";
 import { formatTime } from "../../core/time";
 import { myListItem } from "../../core/episodes";
-import { t } from "../../data/copy";
+import { t, tm } from "../../data/copy";
 import { posterSource } from "../../data/media";
 import { GlassButton, GlassCard, GlassIcon, GlassListRow, GlassText, space } from "../../components/glass";
 import { continueWatching, formatTimeLeft, unlockedEpisodes } from "./logic";
@@ -13,7 +13,7 @@ import { Scaffold } from "./Scaffold";
 export function Library({ onOpen, onBrowse }: { onOpen: (n: number, from: "home") => void; onBrowse: () => void }) {
   const { catalog, state, now } = useApp();
   const cont = continueWatching(catalog, state, now());
-  const unlocked = unlockedEpisodes(catalog, state, now());
+  const unlocked = moneyOn(monetizationOf(catalog)) ? unlockedEpisodes(catalog, state, now()) : []; // no "Unlocked" section in the free launch
   const listTarget = myListItem(catalog, state, now());
   const liked = catalog.episodes.filter((e) => state.likes.includes(e.n));
   const seriesPoster = posterSource(catalog.series.poster) ?? posterSource(catalog.episodes.find((e) => e.poster)?.poster);
@@ -59,7 +59,7 @@ export function Library({ onOpen, onBrowse }: { onOpen: (n: number, from: "home"
                 icon="unlock"
                 title={t("ep_label_title", { n: e.n, title: e.title ?? "" })}
                 subtitle={e.durationSec ? formatTime(e.durationSec) : undefined}
-                tag={episodeAccess(e, catalog.series.freeEpisodes, state.entitlements, now()) === "unlocked" ? "unlocked" : undefined}
+                tag={accessFor(catalog, e, state.entitlements, now()) === "unlocked" ? "unlocked" : undefined}
                 onPress={() => onOpen(e.n, "home")}
               />
             ))}
@@ -81,7 +81,7 @@ export function Library({ onOpen, onBrowse }: { onOpen: (n: number, from: "home"
         <GlassCard tint="dark" padding={space[6]} contentStyle={{ alignItems: "center", gap: space[3] }} testID="library-empty">
           <GlassIcon name="library" size={40} color="#ffffff" />
           <GlassText variant="title3" accessibilityRole="header" style={{ fontWeight: "700", textAlign: "center" }}>{t("library_empty_title")}</GlassText>
-          <GlassText variant="body" muted style={{ textAlign: "center" }}>{t("library_empty_body")}</GlassText>
+          <GlassText variant="body" muted style={{ textAlign: "center" }}>{tm("library_empty_body", monetizationOf(catalog))}</GlassText>
           <GlassButton label={t("library_empty_cta")} icon="play" onPress={onBrowse} />
         </GlassCard>
       ) : null}

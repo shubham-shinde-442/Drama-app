@@ -92,3 +92,15 @@ test("readyPlan: resume rule and autoplay", () => {
   assert.deepEqual(readyPlan({ saved: 12, duration: 30, suspended: true }), { resumeAt: 12, autoplay: false }, "paywall over the player");
   assert.deepEqual(readyPlan({ saved: undefined, duration: 0, suspended: false }), { resumeAt: 0, autoplay: true });
 });
+
+// ---- free launch (monetization "off") ----
+test("off: the player's end-of-episode plan is never locked (nextActionFor never yields paywall)", () => {
+  const { nextActionFor } = require("../core/episodes");
+  const ent = { weeklyUntil: 0, episodes: [] };
+  const offC: any = { ...cat, series: { ...(cat as any).series, monetization: "off" } };
+  const demoC: any = { ...cat, series: { ...(cat as any).series, monetization: "demo" } };
+  const offPlan = upNextPlan(nextActionFor({ catalog: offC, currentN: 2, entitlements: ent, now: 1 }), offC, false)!;
+  assert.equal(offPlan.locked, false); assert.equal(offPlan.n, 3);
+  const demoPlan = upNextPlan(nextActionFor({ catalog: demoC, currentN: 2, entitlements: ent, now: 1 }), demoC, false)!;
+  assert.equal(demoPlan.locked, true);
+});

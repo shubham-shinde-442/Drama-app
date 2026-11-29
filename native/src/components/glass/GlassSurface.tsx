@@ -3,13 +3,12 @@ import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { LinearGradient } from "expo-linear-gradient";
-import { radius as R, resolveGlass, type Elevation, type GlassTint } from "../../theme/glass";
+import { CONTENT_FILL, radius as R, resolveGlass, type Elevation, type GlassTint } from "../../theme/glass";
 import { GlassContext, useGlassA11y } from "./a11y";
 
 /** Apple's Liquid Glass (UIGlassEffect) exists on iOS 26+ only. Everything else (Android, older iOS) keeps the hand-built glass below. */
 export const LIQUID = (() => { try { return isLiquidGlassAvailable(); } catch { return false; } })();
 
-const CONTENT_FILL = "rgba(28,28,34,0.88)";
 
 export type GlassSurfaceProps = ViewProps & {
   /** Blur strength 1..100. Default follows `elevation`. */

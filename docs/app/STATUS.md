@@ -1,7 +1,24 @@
-# STATUS (lead, 2026-11-14)
+# STATUS (lead, updated 2026-11-29)
 
 ## One-line summary
-Stage 1 web prototype passed its review, QA and critic gates (no open high review findings, QA fixes applied). The owner then chose a NATIVE iOS+Android app (Expo, zero cost); the iOS app runs on the simulator and its main flow works. Nothing is committed, hosted, paid for or signed up for. The project is NOT production-ready: see "Blockers".
+The app now launches FREE: `series.monetization: "off"` (both catalogs) hides every paywall, lock, coin and pass surface on web and native; `"demo"` restores today's demo paywall; `"live"` is reserved and behaves as demo. Nothing is hosted, paid for or signed up for. Not production-ready: see "Blockers". Work is UNCOMMITTED in the working tree (the owner has not asked for a commit).
+
+## Verified 2026-11-29 (re-run by the lead)
+- Web: `node --test app/tests/*.test.mjs` = 150 pass. Native: `npx tsc --noEmit` clean, `npx jest` = 342 pass (27 suites).
+- Real browser (web, scripted checks in two iframes, 390x844 and 320x256): off mode and demo mode flows, no console errors. Independent code/security review: docs/app/reviews/REVIEW_FREE_LAUNCH.md (HIGH offline bug found and fixed; others fixed or listed as LOW).
+- NOT verified: native play/next/end-of-series/demo-flip on the simulator (no tap-driving tool installed; covered by reducer/view-model tests only); VoiceOver, Reduce Motion/Transparency, Dynamic Type at AX sizes, device performance (manual checklist: docs/app/qa/MANUAL_CHECKLIST_FREE_LAUNCH.md); PWA install/offline in a real browser; Safari/Firefox.
+- Design: FREE_LAUNCH_DESIGN.md. Store fees/rules/hosting research: RESEARCH_STORE_FEES.md (official pages read through a summarising tool: spot-check before relying on figures; TikTok/Instagram AI-label pages did not load).
+
+## Built 2026-11-29, unit-tested only (nothing rendered)
+- WP4 native: SeriesDetail screen (reached from Home "About this series"), pure `browse.ts` (filterSeries, genre chips, shelves). With one series, search, chips and extra shelves are hidden by design; they appear when the catalog has more series/genres/shelves. Back from the player still returns Home, not the series page.
+
+## Still pending (see ROADMAP)
+- Owner decisions: web-first vs native-first (native iOS on real devices needs the $99/yr Apple membership per the research; a web/PWA launch is $0), video hosting for real users, seller country/entity, audio description, whether WP4 (series detail, search, genre chips) waits for more content, grandfathering free users when charging starts, ADR-008 "Free launch via monetization flag".
+- Content: only 3 playable placeholder episodes; no real arc.
+- Low review leftovers: `progress.js` helpers survive only as test oracles; `ep_tag_free` key collides with the `_free` suffix convention; dev server follows symlinks. (Fixed 2026-11-29 after review, source-level tests only: reset-button flash, RingGlow cold-start pulse, hard-coded "Close"/"Show/Hide password".)
+- Locked mp4s are public static URLs: a paywall cannot be enforced until there is a backend. Do not market a paid tier before then.
+
+## (2026-11-14 baseline below, partly superseded: it says no git commit exists and 119 native tests)
 
 ## What exists
 | Area | Where | State |
