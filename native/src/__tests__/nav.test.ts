@@ -76,7 +76,7 @@ test("tab, again, settings, auth", () => {
   assert.equal(run(initialNav(), { type: "tab", tab: "library" }).state.tab, "library");
   assert.deepEqual(run(initialNav(), { type: "again" }).state.screen, { name: "watch", n: 1 });
   assert.deepEqual(run(initialNav(), { type: "settings" }).state.screen, { name: "settings" });
-  assert.deepEqual(run(initialNav(), { type: "auth", mode: "login" }).state.screen, { name: "auth", mode: "login" });
+  assert.deepEqual(navReduce(initialNav(), { type: "auth", mode: "login" }, { ...ctx(), accounts: true }).state.screen, { name: "auth", mode: "login" });
 });
 test("hardware back: paywall first, then leave the screen, else nothing", () => {
   const p = { ...initialNav(), screen: { name: "watch", n: 2 }, paywall: { n: 3, from: "home" } } as NavState;

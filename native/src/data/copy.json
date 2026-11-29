@@ -166,5 +166,8 @@
  "home_shelf_default": "Series",
  "home_shelf_aria": "Shelf: {name}",
  "home_free_line": "",
- "home_free_line_free": "Free to watch for now."
+ "home_free_line_free": "Free to watch for now.",
+ "home_reset_confirm_free_noacct": "Clear your watch progress on this device?",
+ "privacy_body_free_noacct": "This app sends no data anywhere. It saves on this device only, in the app's local storage: your watch progress, likes, My List and preferences (keys r12:v1 and r12:ui). Reset progress clears your watch progress. Once the app is hosted, the host will see technical request data such as your IP address. This text is a placeholder, not legal advice.",
+ "privacy_owner_todo_free_noacct": "Name and contact of the data controller. What is collected once analytics exist, and why. Legal basis and retention. Services that receive data. Rights and how to use them. Rules for children and the 16+ age. Cookie and storage notice if needed. A review by a qualified lawyer."
 }

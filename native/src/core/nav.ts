@@ -3,6 +3,7 @@
 import type { Catalog, Entitlements } from "./types";
 import { accessFor, moneyOn, monetizationOf } from "./entitlements";
 import { nextActionFor } from "./episodes";
+import { accountsEnabled } from "./accounts";
 
 export type Screen = { name: "home" } | { name: "series" } | { name: "watch"; n: number } | { name: "end" } | { name: "terms" | "privacy" } | { name: "settings" } | { name: "auth"; mode: "login" | "signup" };
 export type Tab = "home" | "library" | "profile";
@@ -32,7 +33,7 @@ export type NavEvent =
   | { type: "auth"; mode: "login" | "signup" }
   | { type: "back" }; // hardware back
 export type NavEffect = { type: "announce"; key: string; vars?: Record<string, number> } | { type: "grantWeekly" } | { type: "grantEpisode"; n: number };
-export interface NavContext { catalog: Catalog; entitlements: Entitlements; now: number }
+export interface NavContext { catalog: Catalog; entitlements: Entitlements; now: number; /** accounts flag; defaults to accountsEnabled(). When false the auth screen is unreachable. */ accounts?: boolean }
 export interface NavResult { state: NavState; effects: NavEffect[]; /** only for "back": false = let the OS handle it */ handled?: boolean }
 
 export const initialNav = (): NavState => ({ screen: { name: "home" }, paywall: null, restoreN: null, tab: "home", back: null });
@@ -42,6 +43,8 @@ const isLegal = (s: Screen) => s.name === "terms" || s.name === "privacy";
 export function navReduce(s: NavState, e: NavEvent, ctx: NavContext): NavResult {
   // Free launch: with monetization "off" there is no paywall, so paywall/unlock events are ignored (entitlements are never touched).
   if (!moneyOn(monetizationOf(ctx.catalog)) && (e.type === "closePaywall" || e.type === "unlock")) return done(s);
+  // Accounts deferred (ADR 009): with the flag off, auth events are inert and an auth screen can never be shown.
+  if (e.type === "auth" && !(ctx.accounts ?? accountsEnabled())) return done(s);
   switch (e.type) {
     case "open": {
       const ep = ctx.catalog.episodes.find((x) => x.n === e.n);

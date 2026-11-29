@@ -12,6 +12,7 @@ import { Library } from "./tabs/Library";
 import { Profile } from "./tabs/Profile";
 import { Settings } from "./tabs/Settings";
 import { AuthFlow } from "./auth";
+import { accountsEnabled } from "../core/accounts";
 import { GlassTabBar, type GlassTabItem } from "../components/glass";
 import { PlayerScreen } from "./Player";
 import { Paywall } from "./Paywall";
@@ -77,7 +78,7 @@ let body: React.ReactNode;
     body = <SeriesDetail onBack={home} onOpen={openEpisode} />;
   } else if (screen.name === "settings") {
     body = <Settings onBack={home} />;
-  } else if (screen.name === "auth") {
+  } else if (screen.name === "auth" && accountsEnabled()) {
     body = <AuthFlow initialMode={screen.mode} onDone={() => { dispatch({ type: "tab", tab: "profile" }); home(); }} onClose={home} onOpenLegal={openLegal} />;
   } else if (tab === "library") {
     body = <Library onOpen={openEpisode} onBrowse={() => dispatch({ type: "tab", tab: "home" })} />;

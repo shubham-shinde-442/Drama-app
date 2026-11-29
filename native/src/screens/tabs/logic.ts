@@ -74,3 +74,11 @@ export function displayName(user: { displayName: string; email: string } | null 
   if (!user) return guest;
   return user.displayName.trim() || user.email || guest;
 }
+
+/** Profile account UI (accounts deferred, ADR 009). Off: no sign-in / sign-out / delete rows, no account banner, user never shown. */
+export type ProfileAccountRows = "none" | "signin" | "signout_delete";
+export const profileAccountRows = (accounts: boolean, signedIn: boolean): ProfileAccountRows => (!accounts ? "none" : signedIn ? "signout_delete" : "signin");
+/** The banner says "Demo account" / "sign-in details", so it exists only with accounts on. */
+export const showProfileBanner = (accounts: boolean): boolean => accounts;
+/** Reset may clear local auth data only when accounts exist. */
+export const resetClearsAuth = (accounts: boolean): boolean => accounts;
