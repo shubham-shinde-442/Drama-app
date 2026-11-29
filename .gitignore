@@ -9,3 +9,4 @@ __pycache__/
 node_modules/
 gen2_out/
 native/.claude/
+dist/
