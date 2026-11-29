@@ -1,6 +1,6 @@
 // App shell only (ADR-006). Only paths in SHELL are ever intercepted or cached; videos, captions, posters and anything else pass through.
 const PREFIX = "r12-shell-";
-const CACHE = PREFIX + "v6";
+const CACHE = PREFIX + "v7";
 const SHELL = ["./", "index.html", "style.css", "tokens.css", "app.js", "player.js", "dialog.js", "icon.svg", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png",
   "data/catalog.json", "data/copy.json", "core/time.js", "core/router.js", "core/entitlements.js", "core/state.js", "core/store.js",

@@ -10,13 +10,32 @@ import { REPORT_EMAIL, REPORT_REASONS, buildReportMailto } from "./core/report.j
 
 const $ = (id) => document.getElementById(id);
 let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
-const t = (k, vars) => {
-  let s = Object.prototype.hasOwnProperty.call(copy, k) ? copy[k] : k;
-  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
+// ---- copy (pure) ----
+// RT-15: copy.json is untrusted. Only an object with string values is used; t() always returns a string and never throws.
+// Built-in strings cover the screen shown when copy.json itself cannot be loaded (keep equal to copy.json where the key exists).
+const FALLBACK_COPY = Object.freeze({
+  app_name: "ROOM 12", ai_badge_series: "AI-generated fictional series", error_retry: "Try again",
+  error_copy_title: "We couldn't load the app.", error_copy_body: "Check your connection and try again.",
+});
+const ownStr = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === "string";
+/** Any JSON value -> a null-prototype map of its own string values, or null when nothing usable is there. */
+function validCopy(json) {
+  if (json === null || typeof json !== "object" || Array.isArray(json)) return null;
+  const out = Object.create(null);
+  let n = 0;
+  for (const k of Object.keys(json)) if (k !== "__proto__" && typeof json[k] === "string") { out[k] = json[k]; n++; }
+  return n ? out : null;
+}
+const makeT = (getCopy) => (k, vars) => {
+  const c = getCopy();
+  let s = ownStr(c, k) ? c[k] : Object.prototype.hasOwnProperty.call(FALLBACK_COPY, k) ? FALLBACK_COPY[k] : String(k);
+  if (vars && typeof vars === "object") for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
   return s;
 };
+// ---- end copy ----
+const t = makeT(() => copy);
 // free-launch variants: key + "_free" wins when monetization is off and the string exists
-const tm = (k, vars) => t(!money && Object.prototype.hasOwnProperty.call(copy, k + "_free") ? k + "_free" : k, vars);
+const tm = (k, vars) => t(!money && ownStr(copy, k + "_free") ? k + "_free" : k, vars);
 const now = () => Date.now() + clockOffset;
 const store = createStore({ getStorage: () => window.localStorage, now });
 
@@ -256,8 +275,21 @@ function applyMode() {
   $("cfTitle").textContent = tm("home_reset_title"); $("cfText").textContent = tm("home_reset_confirm");
 }
 
+// RT-15: no usable copy.json -> a visible error screen in built-in English with Retry (reloads the page), never a blank app.
+function showCopyError() {
+  console.error("copy: data/copy.json missing or invalid");
+  show("catErr"); $("foot").hidden = true;
+  document.querySelectorAll("#catErr [data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+  $("catErrTitle").textContent = t("error_copy_title"); $("catErrBody").textContent = t("error_copy_body");
+  $("catRetry").textContent = t("error_retry"); $("catRetry").addEventListener("click", () => location.reload());
+  setTitle(t("app_name")); $("catErrTitle").setAttribute("tabindex", "-1"); $("catErrTitle").focus();
+}
+
 async function boot() {
-  try { const r = await fetch("data/copy.json"); if (r.ok) copy = await r.json(); } catch (err) { console.error("copy:", err.message); }
+  let loaded = null;
+  try { const r = await fetch("data/copy.json"); if (r.ok) loaded = validCopy(await r.json()); } catch (err) { console.error("copy:", err.message); }
+  if (!loaded) { showCopyError(); return; }
+  copy = loaded;
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll("[data-t-aria]").forEach((e) => e.setAttribute("aria-label", t(e.dataset.tAria)));
   $("playBtn").setAttribute("aria-label", t("player_play"));
@@ -300,11 +332,14 @@ async function boot() {
   $("libClose").addEventListener("click", () => libDlg.close());
   $("reportBtn").addEventListener("click", (ev) => openReport(ev.currentTarget));
   $("rpClose").addEventListener("click", () => reportDlg.close());
-  $("resetBtn").addEventListener("click", (ev) => confirmDlg.open(ev.currentTarget));
+  $("resetBtn").addEventListener("click", (ev) => { $("cfAll").checked = false; confirmDlg.open(ev.currentTarget); });
   $("cfNo").addEventListener("click", () => confirmDlg.close());
   $("cfYes").addEventListener("click", () => {
-    if (money) store.resetDemo(); else store.update(resetProgressOnly); clearShellCaches(); confirmDlg.close(false); restoreN = null;
-    if (catalog) renderHome(); $("resetBtn").focus(); announce(tm("home_reset_done"));
+    const all = $("cfAll").checked; // RT-11: likes and My List are cleared only when the viewer ticks the box
+    if (money) store.resetDemo(); else store.update(resetProgressOnly);
+    if (all) store.clearLikesAndList();
+    clearShellCaches(); confirmDlg.close(false); restoreN = null;
+    if (catalog) renderHome(); $("resetBtn").focus(); announce(all ? tm("home_reset_done_all") : tm("home_reset_done"));
   });
 
   document.addEventListener("keydown", (ev) => {

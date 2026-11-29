@@ -102,6 +102,9 @@ h1#title { font-size: var(--fs-hero); letter-spacing: var(--ls-hero); line-heigh
 .sheet-wrap { position: fixed; inset: 0; z-index: var(--z-sheet); background: var(--c-overlay); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: 100%; max-width: 480px; max-height: 90dvh; overflow: auto; background: var(--c-surface); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: var(--sp-6) var(--sp-4) calc(var(--sp-6) + var(--safe-b)); box-shadow: var(--shadow-sheet); display: grid; gap: var(--sp-3); }
 .sheet h2 { font-size: var(--fs-xl); }
+.sheet .check { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; }
+.sheet .check input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--c-primary); }
+.sheet .check label { flex: 1; padding: var(--sp-2) 0; }
 .plan { background: var(--c-primary); color: var(--c-on-primary); text-align: left; min-height: 64px; display: grid; gap: 2px; }
 a.plan { text-decoration: none; align-content: center; }
 .reasons { display: grid; gap: var(--sp-2); }

@@ -11,6 +11,9 @@ export const defaultState = () => ({
 });
 
 const MAX_ITEMS = 1000;
+const MAX_SCAN = MAX_ITEMS * 5; // RT-14: keys looked at per map before giving up (valid integer keys enumerate first)
+/** RT-14: a stored value longer than this is junk (a full legit state is ~40k chars) and is not parsed. */
+export const MAX_STATE_CHARS = 256 * 1024;
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const posInt = (n) => Number.isInteger(n) && n >= 1;
 const bool = (v, d) => (typeof v === "boolean" ? v : d);
@@ -18,9 +21,12 @@ const bool = (v, d) => (typeof v === "boolean" ? v : d);
 export function sanitizeProgress(p) {
   const out = {};
   if (!isObj(p)) return out;
-  for (const [k, t] of Object.entries(p)) {
-    if (Object.keys(out).length >= MAX_ITEMS) break;
-    if (/^[1-9]\d*$/.test(k) && typeof t === "number" && Number.isFinite(t) && t >= 0) out[k] = t;
+  let kept = 0, seen = 0;
+  for (const k in p) { // counters, not Object.keys(out) per entry (RT-14: was quadratic)
+    if (kept >= MAX_ITEMS || ++seen > MAX_SCAN) break;
+    if (!Object.prototype.hasOwnProperty.call(p, k)) continue;
+    const t = p[k];
+    if (/^[1-9]\d*$/.test(k) && typeof t === "number" && Number.isFinite(t) && t >= 0) { out[k] = t; kept++; }
   }
   return out;
 }
@@ -85,7 +91,7 @@ export function loadState(getStorage, now) {
   const txt = read(s, STATE_KEY);
   if (txt === undefined) return { state: defaultState(), persistent: false, migrated: false };
   if (txt !== null) {
-    const parsed = parse(txt);
+    const parsed = typeof txt === "string" && txt.length <= MAX_STATE_CHARS ? parse(txt) : undefined; // RT-14: oversized -> defaults
     return { state: sanitizeState(parsed, now), persistent: true, migrated: false };
   }
   const old = fromV0(s, now);
@@ -120,3 +126,5 @@ export function setLike(state, n, on) {
 }
 export const toggleLike = (state, n) => (posInt(n) ? setLike(state, n, !state.likes.includes(n)) : state);
 export const toggleMyList = (state) => ({ ...state, myList: !state.myList });
+/** RT-11: the explicit "also clear my likes and My List" option of Reset. Progress, settings and unlocks are untouched. */
+export const clearLikesAndList = (state) => ({ ...state, likes: [], myList: false });
