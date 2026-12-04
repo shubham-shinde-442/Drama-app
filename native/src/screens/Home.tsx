@@ -68,7 +68,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
             {hero ? (
               <Animated.Image source={hero} style={[styles.heroImg, reduceMotion ? null : { transform: [{ translateY: heroShift }] }]} resizeMode="cover" accessible={false} importantForAccessibility="no" />
             ) : null}
-            <LinearGradient pointerEvents="none" colors={["rgba(11,11,14,0.55)", "rgba(11,11,14,0)", "rgba(11,11,14,0.35)", c.bg]} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
+            <LinearGradient pointerEvents="none" colors={["rgba(13,11,18,0.55)", "rgba(13,11,18,0)", "rgba(13,11,18,0.35)", c.bg]} locations={[0, 0.3, 0.7, 1]} style={StyleSheet.absoluteFill} />
             <View style={[styles.heroBottom, { paddingTop: insets.top + HEADER_H }]}>
               <GlassChip label={series.aiLabel ?? t("ai_badge_series")} icon="info" />
               <GlassCard tint="dark" elevation={2} radius={R.xl} padding={space[5]} outerStyle={undefined} contentStyle={{ gap: space[3] }}>
@@ -150,7 +150,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
       {/* Header: logo + profile. Blur fades in once the hero scrolls away. */}
       <View pointerEvents="box-none" style={[styles.header, { paddingTop: insets.top, height: insets.top + HEADER_H }]}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: headerBg }]}>
-          {reduceTransparency ? <View style={[StyleSheet.absoluteFill, { backgroundColor: "#1e1e26" }]} /> : !scrolled ? null : (
+          {reduceTransparency ? <View style={[StyleSheet.absoluteFill, { backgroundColor: "#221e2b" }]} /> : !scrolled ? null : (
             <>
               <BlurView intensity={75} tint="dark" style={StyleSheet.absoluteFill} />
               <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.62)" }]} />

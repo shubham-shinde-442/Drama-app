@@ -46,7 +46,7 @@ export function GlassGallery() {
   return (
     <SafeAreaProvider>
       <GlassA11yOverride.Provider value={{ reduceTransparency: rt || undefined, increaseContrast: ic || undefined, reduceMotion: rm || undefined }}>
-        <View style={{ flex: 1, backgroundColor: "#0b0b0e" }}>
+        <View style={{ flex: 1, backgroundColor: "#0d0b12" }}>
           {/* colourful backdrop + a pure white band (worst case for white text) + a black band */}
           <LinearGradient colors={["#ff3d81", "#ffb800", "#00d1ff", "#7a3cff"]} style={StyleSheet.absoluteFill} />
           <View style={{ position: "absolute", top: 260, left: 0, right: 0, height: 140, backgroundColor: "#ffffff" }} />

@@ -79,9 +79,9 @@ export function CatalogError({ message, onRetry }: { message: string | null; onR
   );
 }
 
-// App background is dark (#0b0b0e-ish via tokens c.bg); keep it so the glass has something to sit on.
+// App background is dark (#0d0b12-ish via tokens c.bg); keep it so the glass has something to sit on.
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0b0b0e" },
+  root: { flex: 1, backgroundColor: "#0d0b12" },
   pad: { padding: space[4], alignItems: "center" },
   col: { width: "100%", maxWidth: appMaxWidth },
 });

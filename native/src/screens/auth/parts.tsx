@@ -46,7 +46,7 @@ export const Field = React.forwardRef<InputRef, FieldProps>(function Field({ lab
 export function DemoBanner() {
   return (
     <GlassSurface tint="dark" radius={R.md} elevation={0} contentStyle={{ flexDirection: "row", gap: space[3], padding: space[3], alignItems: "flex-start" }}>
-      <GlassIcon name="flask" size={20} color="#ffd479" />
+      <GlassIcon name="flask" size={20} color="#ffc94d" />
       <GlassText variant="footnote" style={{ flex: 1 }} accessibilityRole="text">{ta("demo_banner")}</GlassText>
     </GlassSurface>
   );

@@ -16,7 +16,7 @@ test("backdrop text roles reach 4.5:1 on the worst-case white pixel", () => {
   }
 });
 test("demo banner and error summary (on dark glass) reach 4.5:1 over white and black frames", () => {
-  for (const bg of WORST_BACKGROUNDS) for (const fg of [AUTH_TEXT, AUTH_ERROR, "#ffd479"]) expect(contrastRatio(fg, field(bg))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  for (const bg of WORST_BACKGROUNDS) for (const fg of [AUTH_TEXT, AUTH_ERROR, "#ffc94d"]) expect(contrastRatio(fg, field(bg))).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
 });
 test("input border reaches 3:1 against the field and the backdrop", () => {
   for (const bg of WORST_BACKGROUNDS) {
@@ -44,8 +44,8 @@ test("lockout, checking and resend copy is explicit", () => {
 test("tagline unchanged", () => { expect(ta("welcome_tagline")).toBe("Short dramas. One room. Twelve doors."); });
 
 test("Reduce Transparency auth screen (solid app bg, solid field): text roles >= 4.5, border >= 3", () => {
-  const bg = "#0b0b0e"; // c.bg: AuthShell draws no poster/scrim when Reduce Transparency is on
-  const fieldSolid = "#1e1e26"; // GlassSurface dark fallback
+  const bg = "#0d0b12"; // c.bg: AuthShell draws no poster/scrim when Reduce Transparency is on
+  const fieldSolid = "#221e2b"; // GlassSurface dark fallback
   for (const fg of [AUTH_TEXT, AUTH_MUTED, AUTH_ERROR]) {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     expect(contrastRatio(fg, fieldSolid)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
@@ -54,5 +54,5 @@ test("Reduce Transparency auth screen (solid app bg, solid field): text roles >=
   expect(contrastRatio(AUTH_BORDER, fieldSolid)).toBeGreaterThanOrEqual(MIN_UI_CONTRAST);
 });
 test("toast text on toast background >= 4.5:1", () => {
-  expect(contrastRatio("#111111", "#f3f0ee")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  expect(contrastRatio("#111111", "#f7f5fa")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
 });

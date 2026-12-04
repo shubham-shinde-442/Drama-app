@@ -49,7 +49,7 @@ export function GlassSurface({ intensity, tint = "dark", radius = R.lg, elevatio
   return (
     <View {...rest} style={[{ borderRadius: radius }, shadow, style]}>
       <View style={[{ borderRadius: radius, overflow: "hidden" }, hasDefiniteSize ? { flexGrow: 1 } : null]}>
-        {liquid ? <GlassView glassEffectStyle="regular" colorScheme={tint === "light" ? "light" : "dark"} tintColor={glassTint ?? (tint === "brand" ? "#d6282f" : undefined)} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius }]} /> : null}
+        {liquid ? <GlassView glassEffectStyle="regular" colorScheme={tint === "light" ? "light" : "dark"} tintColor={glassTint ?? (tint === "brand" ? "#ff3d81" : undefined)} pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius }]} /> : null}
         {g.mode === "glass" && blur && !liquid ? <BlurView intensity={g.blurIntensity} tint={g.blurTint} style={StyleSheet.absoluteFill} /> : null}
         {(liquid ? [] : content ? [CONTENT_FILL] : g.layers).map((color, i) => <View key={i} pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color }]} />)}
         {g.mode === "glass" && !liquid && !content ? (

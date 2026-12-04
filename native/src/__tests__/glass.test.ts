@@ -58,8 +58,9 @@ describe("accessibility contract: text on glass", () => {
     expect(rows.length).toBeGreaterThanOrEqual(tints.length * 3 * 2 * 2);
     for (const row of rows) expect({ ...row, ok: row.ratio >= 4.5 }).toMatchObject({ ok: true });
   });
-  test("the scrim is what makes it pass: tint alone over white FAILS for dark/brand", () => {
-    for (const t of ["dark", "brand"] as GlassTint[]) {
+  // brand carries dark text on pink (Drama pop, 2026-12-05), which passes on its own; only dark depends on its scrim.
+  test("the scrim is what makes it pass: tint alone over white FAILS for dark", () => {
+    for (const t of ["dark"] as GlassTint[]) {
       const spec = glassTints[t];
       const bare = compositeOver(spec.tint, "#ffffff");
       expect(contrastRatio(spec.text, bare)).toBeLessThan(4.5);
@@ -178,11 +179,11 @@ describe("Reduce Transparency: solid fallbacks meet WCAG AA (WP5)", () => {
   });
   test("a solid surface is distinguishable from the app background (>= 1.2:1 fill, border carries the 3:1)", () => {
     // The 3:1 UI contrast is met by the border (tested above); the fill alone only needs to read as a panel.
-    expect(contrastRatio(fallbackColor("dark"), "#0b0b0e")).toBeGreaterThan(1.1);
+    expect(contrastRatio(fallbackColor("dark"), "#0d0b12")).toBeGreaterThan(1.1);
   });
   test("segmented / tab selected indicator: dark text on the light pill >= 4.5, pill vs dark surface >= 3", () => {
-    expect(contrastRatio("#0b0b0e", "#f3f0ee")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-    expect(contrastRatio("#f3f0ee", fallbackColor("dark"))).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio("#0d0b12", "#f7f5fa")).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    expect(contrastRatio("#f7f5fa", fallbackColor("dark"))).toBeGreaterThanOrEqual(3);
   });
   test("white icons on every solid fallback that carries them (dark, brand) >= 3:1", () => {
     for (const t of ["dark", "brand"] as GlassTint[]) expect(contrastRatio("#ffffff", fallbackColor(t))).toBeGreaterThanOrEqual(3);

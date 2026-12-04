@@ -48,5 +48,5 @@ export function useGlassA11y(): GlassA11y {
 
 /** Text colours for whatever surface the children sit on. Default = the app's dark background. */
 export type GlassCtx = { textColor: string; mutedTextColor: string; tint: GlassTint | null; /** inside a native Liquid Glass surface: nested surfaces must stay flat (no glass on glass) */ liquid?: boolean };
-export const GlassContext = createContext<GlassCtx>({ textColor: "#f3f0ee", mutedTextColor: "#b4b1bb", tint: null });
+export const GlassContext = createContext<GlassCtx>({ textColor: "#f7f5fa", mutedTextColor: "#ada6ba", tint: null });
 export const useGlassColors = () => useContext(GlassContext);

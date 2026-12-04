@@ -88,7 +88,7 @@ function LegalLink({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: R.lg, overflow: "hidden", backgroundColor: "#1e1e26" },
+  hero: { borderRadius: R.lg, overflow: "hidden", backgroundColor: "#221e2b" },
   plan: { minHeight: 64, flexDirection: "row", alignItems: "center", gap: space[3], padding: space[4], flexWrap: "wrap" },
   later: { minHeight: 64, borderRadius: R.lg, borderWidth: 1, borderColor: "rgba(255,255,255,0.45)", alignItems: "center", justifyContent: "center", paddingHorizontal: space[4] },
   links: { flexDirection: "row", flexWrap: "wrap" },

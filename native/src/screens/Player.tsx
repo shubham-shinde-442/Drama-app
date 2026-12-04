@@ -357,7 +357,7 @@ const RailButton = memo(function RailButton({ label, accessibleName, icon, on, o
 const DockButton = memo(function DockButton({ label, accessibleName, icon, iconAfter, selected, disabled, oneLine, onPress, testID }: {
   label: string; accessibleName?: string; icon?: "play" | "pause" | "chevronRight"; iconAfter?: boolean; selected?: boolean; disabled?: boolean; oneLine?: boolean; onPress: () => void; testID: string;
 }) {
-  const fg = selected ? "#0b0b0e" : "#ffffff";
+  const fg = selected ? "#0d0b12" : "#ffffff";
   const ic = icon ? <GlassIcon name={icon} size={18} color={fg} /> : null;
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibleName ?? label} accessibilityState={{ selected: !!selected, disabled: !!disabled }}

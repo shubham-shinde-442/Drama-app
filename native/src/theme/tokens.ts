@@ -1,13 +1,13 @@
 // Ported from docs/app/design/tokens.css (dark only). Contrast pairs are documented in docs/app/design/VISUAL.md section 2.
 export const c = {
-  bg: "#0b0b0e", surface: "#15151b", surface2: "#1e1e26", black: "#000000",
-  text: "#f3f0ee", textMuted: "#b4b1bb", onPrimary: "#ffffff", toastText: "#111111", toastBg: "#f3f0ee",
-  primary: "#d6282f", primaryPressed: "#a8141b", accent: "#ff6a70",
-  free: "#79d68f", locked: "#ffb5b8", soon: "#e8d28a", unlocked: "#8fd0ff",
-  demo: "#ffd479", demoText: "#1a1300", border: "#6b6a76", divider: "#26262f",
+  bg: "#0d0b12", surface: "#18151f", surface2: "#221e2b", black: "#000000",
+  text: "#f7f5fa", textMuted: "#ada6ba", onPrimary: "#16000a", toastText: "#111111", toastBg: "#f7f5fa",
+  primary: "#ff3d81", primaryPressed: "#e0306f", accent: "#ff6fa3",
+  free: "#79d68f", locked: "#ffb5b8", soon: "#8ef0d0", unlocked: "#8fd0ff",
+  demo: "#ffc94d", demoText: "#1a1300", border: "#716a80", divider: "#241f2d",
   scrimChip: "rgba(0,0,0,0.72)", scrimTop: "rgba(0,0,0,0.55)", scrimBottom: "rgba(0,0,0,0.65)",
   onVideo: "#ffffff", onVideoRing: "rgba(255,255,255,0.7)", progressTrack: "#8a8a8a", progressFill: "#ffffff",
-  overlay: "rgba(0,0,0,0.66)", heroShade: "rgba(11,11,14,0.62)",
+  overlay: "rgba(0,0,0,0.66)", heroShade: "rgba(13,11,18,0.62)",
 } as const;
 export const fs = { xs: 13, sm: 14, md: 16, lg: 17, xl: 24, hero: 40 } as const;
 export const sp = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } as const;

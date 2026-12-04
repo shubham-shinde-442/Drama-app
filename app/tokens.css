@@ -1,33 +1,33 @@
-/* ROOM 12 design tokens. Dark only. System font stack, no external assets.
+/* DramaClips design tokens. Dark only. System font stack, no external assets.
    Contrast ratios for every pair are listed in VISUAL.md section 2 (calculated, WCAG 2.x formula). */
 :root {
   color-scheme: dark;
 
   /* ---- Colour: surfaces ---- */
-  --c-bg: #0b0b0e;          /* page */
-  --c-surface: #15151b;     /* sheet, row hover/focus */
-  --c-surface-2: #1e1e26;   /* secondary button fill */
+  --c-bg: #0d0b12;          /* page */
+  --c-surface: #18151f;     /* sheet, row hover/focus */
+  --c-surface-2: #221e2b;   /* secondary button fill */
   --c-black: #000000;       /* player background */
 
   /* ---- Colour: text ---- */
-  --c-text: #f3f0ee;
-  --c-text-muted: #b4b1bb;  /* old #a29fa8 passed too; lifted for headroom on surface-2 */
-  --c-on-primary: #ffffff;  /* old #f3f0ee on red was 4.40:1 (fail) */
+  --c-text: #f7f5fa;
+  --c-text-muted: #ada6ba;  /* old #a29fa8 passed too; lifted for headroom on surface-2 */
+  --c-on-primary: #16000a;  /* dark text on pink #ff3d81 ≈ 5.9:1 (white was ≈ 3.4:1) */
   --c-toast-text: #111111;
-  --c-toast-bg: #f3f0ee;
+  --c-toast-bg: #f7f5fa;
 
   /* ---- Colour: brand and status ---- */
-  --c-primary: #d6282f;         /* kept from v0 */
-  --c-primary-pressed: #a8141b; /* replaces #ff4a52 pressed fill (white text was 2.91:1) */
-  --c-accent: #ff6a70;          /* text-sized accent on dark (links, "Continue") */
+  --c-primary: #ff3d81;         /* Drama pop, 2026-12-05 */
+  --c-primary-pressed: #e0306f; /* replaces #ff4a52 pressed fill (white text was 2.91:1) */
+  --c-accent: #ff6fa3;          /* text-sized accent on dark (links, "Continue") */
   --c-free: #79d68f;
   --c-locked: #ffb5b8;
-  --c-soon: #e8d28a;
+  --c-soon: #8ef0d0;
   --c-unlocked: #8fd0ff;
-  --c-demo: #ffd479;
+  --c-demo: #ffc94d;
   --c-demo-text: #1a1300;
-  --c-border: #6b6a76;      /* UI component boundary, >= 3:1 on bg/surface/surface-2 */
-  --c-divider: #26262f;     /* decorative only, never the sole boundary of a control */
+  --c-border: #716a80;      /* UI component boundary, >= 3:1 on bg/surface/surface-2 */
+  --c-divider: #241f2d;     /* decorative only, never the sole boundary of a control */
 
   /* ---- Colour: over-video (must work on any frame, worst case = white video) ---- */
   --c-scrim-chip: rgba(0, 0, 0, 0.72);   /* badge, icon buttons, caption background */
@@ -38,7 +38,7 @@
   --c-progress-track: #8a8a8a;           /* solid; 3.4:1 vs worst-case scrim, white fill 3.45:1 vs track */
   --c-progress-fill: #ffffff;
   --c-overlay: rgba(0, 0, 0, 0.66);      /* behind paywall sheet */
-  --hero-shade: linear-gradient(180deg, rgba(11, 11, 14, 0.05) 15%, rgba(11, 11, 14, 0.78) 58%, #0b0b0e 100%);
+  --hero-shade: linear-gradient(180deg, rgba(13, 11, 18, 0.05) 15%, rgba(13, 11, 18, 0.78) 58%, #0d0b12 100%);
 
   /* ---- Type (system stack only) ---- */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

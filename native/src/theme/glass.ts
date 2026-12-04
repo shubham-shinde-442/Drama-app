@@ -99,15 +99,15 @@ type TintSpec = {
 export const glassTints: Record<GlassTint, TintSpec> = {
   dark: {
     scrim: "rgba(0,0,0,0.62)", tint: "rgba(24,24,32,0.30)", text: "#ffffff", mutedText: "#dcd9e2",
-    blurTint: "systemThinMaterialDark", fallback: "#1e1e26", fallbackBorder: "#6b6a76", border: "rgba(255,255,255,0.28)",
+    blurTint: "systemThinMaterialDark", fallback: "#221e2b", fallbackBorder: "#716a80", border: "rgba(255,255,255,0.28)",
   },
   light: {
-    scrim: "rgba(255,255,255,0.60)", tint: "rgba(255,255,255,0.35)", text: "#0b0b0e", mutedText: "#2a2a33",
-    blurTint: "systemThinMaterialLight", fallback: "#f3f0ee", fallbackBorder: "#6b6a76", border: "rgba(255,255,255,0.70)",
+    scrim: "rgba(255,255,255,0.60)", tint: "rgba(255,255,255,0.35)", text: "#0d0b12", mutedText: "#2d2838",
+    blurTint: "systemThinMaterialLight", fallback: "#f7f5fa", fallbackBorder: "#716a80", border: "rgba(255,255,255,0.70)",
   },
   brand: {
-    scrim: "rgba(0,0,0,0.38)", tint: "rgba(214,40,47,0.88)", text: "#ffffff", mutedText: "#ffffff",
-    blurTint: "dark", fallback: "#d6282f", fallbackBorder: "#ffffff", border: "rgba(255,255,255,0.45)",
+    scrim: "rgba(255,255,255,0.30)", tint: "rgba(255,61,129,0.88)", text: "#16000a", mutedText: "#16000a",
+    blurTint: "dark", fallback: "#ff3d81", fallbackBorder: "#16000a", border: "rgba(255,255,255,0.45)",
   },
 };
 /** Plain panel used for CONTENT (cards, rows, fields) when native Liquid Glass owns the controls layer. Tested for 4.5:1 text over white and black frames. */
@@ -195,7 +195,7 @@ export function tagSpec(kind: TagKind): { label: string; icon: GlassIconName; co
     case "free": return { label: "Free", icon: "play", color: "#79d68f" };
     case "locked": return { label: "Locked", icon: "lock", color: "#ffb5b8" };
     case "unlocked": return { label: "Unlocked", icon: "unlock", color: "#8fd0ff" };
-    case "soon": return { label: "Soon", icon: "clock", color: "#e8d28a" };
-    case "demo": return { label: "Demo", icon: "flask", color: "#ffd479" };
+    case "soon": return { label: "Soon", icon: "clock", color: "#8ef0d0" };
+    case "demo": return { label: "Demo", icon: "flask", color: "#ffc94d" };
   }
 }
