@@ -1,5 +1,6 @@
 // Pure view-model for the Home episode list and the free-launch reset. No React.
-import type { AppState, Catalog, Episode } from "./types";
+import type { AppState, Catalog, CatalogV3, Episode } from "./types";
+import { seriesCatalog } from "./catalog";
 import { accessFor, moneyOn, monetizationOf, type Access } from "./entitlements";
 import { rowIcon, rowTag, targetFor } from "./episodes";
 
@@ -15,13 +16,16 @@ export function homeRow(catalog: Catalog, e: Episode, state: AppState, now: numb
   return { n: e.n, access, tag, icon, soon: access === "soon" };
 }
 
-export const homeRows = (catalog: Catalog, state: AppState, now: number): HomeRow[] => catalog.episodes.map((e) => homeRow(catalog, e, state, now));
+export const homeRows = (catalog: Catalog | CatalogV3, state: AppState, now: number): HomeRow[] => {
+  const cat = seriesCatalog(catalog); // v3 catalog -> its first series
+  return cat ? cat.episodes.map((e) => homeRow(cat, e, state, now)) : [];
+};
 
 /** Hero / continue button target; follows the monetization flag (never a paywall when off). */
-export const homeButtonTarget = (catalog: Catalog | null, state: AppState, now: number) => targetFor(catalog, state, now);
+export const homeButtonTarget = (catalog: Catalog | CatalogV3 | null, state: AppState, now: number) => targetFor(catalog, state, now);
 
 /** The "demo build" footer line only exists while money is on. */
-export const showDemoFooter = (catalog: Pick<Catalog, "series"> | null | undefined): boolean => moneyOn(monetizationOf(catalog));
+export const showDemoFooter = (catalog: Pick<Catalog, "series"> | CatalogV3 | null | undefined): boolean => moneyOn(monetizationOf(catalog));
 
 /** Reset in free mode clears watch progress only; saved entitlements are kept (web: resetProgressOnly). */
 export const resetProgressOnly = (state: AppState): AppState => ({ ...state, last: null, progress: {} });

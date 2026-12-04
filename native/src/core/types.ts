@@ -1,6 +1,8 @@
 export interface Episode {
   n: number;
   title?: string;
+  /** schema v3: "YYYY-MM-DD" (UTC) or ISO date-time with offset; on an unreleased row it feeds "Coming soon" + Remind me. */
+  releaseDate?: string;
   video?: string;
   poster?: string;
   captions?: string;
@@ -25,8 +27,22 @@ export interface Series {
   aiLabel?: string;
   freeEpisodes?: number;
   poster?: string;
+  /** schema v3 */
+  tags?: string[];
+  synopsis?: string;
+  heroArt?: string;
+  /** Owner-set only, never computed. */
+  badges?: Badge[];
+  releaseDate?: string;
 }
-export interface Catalog { schema: 1 | 2; series: Series; episodes: Episode[] }
+export type Badge = "new" | "hot" | "exclusive";
+/** One series as the existing screens see it (seriesCatalog(): v2-shaped view of one v3 series). */
+export interface Catalog { schema: 1 | 2 | 3; series: Series; episodes: Episode[] }
+/** A series inside a schema-3 catalog (validateCatalog output: arrays always present). */
+export interface SeriesEntry extends Omit<Series, "shelves"> { id: string; title: string; genres: string[]; tags: string[]; badges: Badge[]; aiLabel: string; freeEpisodes: number; episodes: Episode[] }
+export interface CatalogShelf { id: string; title: string; seriesIds: string[] }
+/** schema 3: the app brand (app.name) is separate from every series title. */
+export interface CatalogV3 { schema: 3; app: { name: string }; series: SeriesEntry[]; shelves: CatalogShelf[]; featured: string[]; ranking: string[] }
 export interface Entitlements { weeklyUntil: number; episodes: number[] }
 export interface Settings { muted: boolean; captions: boolean }
 export interface AppState {

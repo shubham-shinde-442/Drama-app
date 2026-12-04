@@ -1,5 +1,5 @@
 {
- "_doc": "Shared by app/tests/catalog.test.mjs and native/src/__tests__/catalog.test.ts. valid[].expect.monetization null = key absent.",
+ "_doc": "Shared by app/tests/catalog.test.mjs and native/src/__tests__/catalog.test.ts. v1/v2 inputs migrate to schema 3 (series[0]). valid[].expect is checked on seriesCatalog(catalog) (first series, or expect.seriesId): monetization null = key absent; shelves = titles of owner shelves holding that series. expect.seriesIds (optional) = every series id in order.",
  "valid": [
   {
    "name": "v1 migrates to v2 with genres from genre",
@@ -25,7 +25,7 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [
      "Drama"
     ],
@@ -65,7 +65,7 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [
      "Drama",
      "Thriller"
@@ -101,7 +101,7 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [],
     "shelves": [],
     "monetization": "demo"
@@ -132,7 +132,7 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [],
     "shelves": [],
     "monetization": "live"
@@ -172,7 +172,7 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [],
     "shelves": [],
     "monetization": null
@@ -208,10 +208,236 @@
     ]
    },
    "expect": {
-    "schema": 2,
+    "schema": 3,
     "genres": [],
     "shelves": [],
     "monetization": null
+   }
+  },
+  {
+   "name": "v3 two series with shelves, featured, ranking",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "expect": {
+    "schema": 3,
+    "genres": [
+     "Drama"
+    ],
+    "shelves": [
+     "Owner picks"
+    ],
+    "monetization": "off",
+    "seriesIds": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "name": "v3 second series view",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "expect": {
+    "schema": 3,
+    "seriesId": "b",
+    "genres": [],
+    "shelves": [
+     "Owner picks"
+    ],
+    "monetization": null,
+    "seriesIds": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "name": "v3 shelves/featured/ranking optional",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ]
+   },
+   "expect": {
+    "schema": 3,
+    "genres": [
+     "Drama"
+    ],
+    "shelves": [],
+    "monetization": "off",
+    "seriesIds": [
+     "a",
+     "b"
+    ]
    }
   }
  ],
@@ -489,9 +715,9 @@
    "errorIncludes": "freeEpisodes"
   },
   {
-   "name": "schema 3",
+   "name": "schema 4",
    "input": {
-    "schema": 3,
+    "schema": 4,
     "series": {
      "title": "S",
      "aiLabel": "AI",
@@ -939,6 +1165,1920 @@
     ]
    },
    "errorIncludes": "episodes[0].sources"
+  },
+  {
+   "name": "v3 app missing",
+   "input": {
+    "schema": 3,
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "app.name"
+  },
+  {
+   "name": "v3 app name blank",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "  "
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "app.name"
+  },
+  {
+   "name": "v3 series empty",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series"
+  },
+  {
+   "name": "v3 duplicate series id",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "a",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "duplicate id"
+  },
+  {
+   "name": "v3 series id bad format",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "B 2",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[1].id"
+  },
+  {
+   "name": "v3 poster required",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].poster"
+  },
+  {
+   "name": "v3 poster unsafe",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "../x.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].poster"
+  },
+  {
+   "name": "v3 heroArt unsafe",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "https://evil/x.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[1].heroArt"
+  },
+  {
+   "name": "v3 unknown badge",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "trending"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].badges"
+  },
+  {
+   "name": "v3 duplicate badge",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "hot",
+       "hot"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].badges"
+  },
+  {
+   "name": "v3 badge wrong case",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "NEW"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].badges"
+  },
+  {
+   "name": "v3 monetization unknown",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": [],
+      "monetization": "free"
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[1].monetization"
+  },
+  {
+   "name": "v3 too many tags",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "t0",
+       "t1",
+       "t2",
+       "t3",
+       "t4",
+       "t5",
+       "t6",
+       "t7",
+       "t8",
+       "t9",
+       "t10",
+       "t11",
+       "t12",
+       "t13",
+       "t14",
+       "t15",
+       "t16",
+       "t17",
+       "t18",
+       "t19",
+       "t20"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].tags"
+  },
+  {
+   "name": "v3 tag too long",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].tags"
+  },
+  {
+   "name": "v3 title too long",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].title"
+  },
+  {
+   "name": "v3 releaseDate without offset",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].episodes[1].releaseDate"
+  },
+  {
+   "name": "v3 releaseDate impossible day",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-02-30",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].releaseDate"
+  },
+  {
+   "name": "v3 episode video unsafe",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "/abs.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].episodes[0].video"
+  },
+  {
+   "name": "v3 episode numbering",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 1,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[0].episodes[1].n"
+  },
+  {
+   "name": "v3 episodes missing",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg"
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "series[1].episodes"
+  },
+  {
+   "name": "v3 shelf unknown series",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a",
+       "zzz"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "shelves[0].seriesIds"
+  },
+  {
+   "name": "v3 shelf duplicate series",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "shelves[0].seriesIds"
+  },
+  {
+   "name": "v3 shelf duplicate id",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     },
+     {
+      "id": "picks",
+      "title": "Again",
+      "seriesIds": [
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "shelves[1].id"
+  },
+  {
+   "name": "v3 shelf title missing",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "shelves[0].title"
+  },
+  {
+   "name": "v3 featured unknown",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "nope"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "featured"
+  },
+  {
+   "name": "v3 featured duplicate",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "a",
+     "a"
+    ],
+    "ranking": [
+     "a",
+     "b"
+    ]
+   },
+   "errorIncludes": "featured"
+  },
+  {
+   "name": "v3 ranking unknown",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": [
+     "a",
+     "x"
+    ]
+   },
+   "errorIncludes": "ranking"
+  },
+  {
+   "name": "v3 ranking not array",
+   "input": {
+    "schema": 3,
+    "app": {
+     "name": "APP NAME"
+    },
+    "series": [
+     {
+      "id": "a",
+      "title": "A",
+      "aiLabel": "AI",
+      "freeEpisodes": 1,
+      "poster": "media/a.jpg",
+      "genres": [
+       "Drama"
+      ],
+      "tags": [
+       "Revenge"
+      ],
+      "badges": [
+       "new"
+      ],
+      "releaseDate": "2026-11-20",
+      "monetization": "off",
+      "episodes": [
+       {
+        "n": 1,
+        "title": "T1",
+        "video": "media/s1.mp4",
+        "captions": "burned"
+       },
+       {
+        "n": 2,
+        "title": "Coming soon",
+        "releaseDate": "2026-12-05T18:00:00+05:30"
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "title": "B",
+      "aiLabel": "AI",
+      "freeEpisodes": 0,
+      "poster": "media/b.jpg",
+      "heroArt": "media/b-hero.jpg",
+      "episodes": []
+     }
+    ],
+    "shelves": [
+     {
+      "id": "picks",
+      "title": "Owner picks",
+      "seriesIds": [
+       "b",
+       "a"
+      ]
+     }
+    ],
+    "featured": [
+     "b"
+    ],
+    "ranking": "a"
+   },
+   "errorIncludes": "ranking"
   }
  ]
 }

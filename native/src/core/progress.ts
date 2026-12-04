@@ -1,5 +1,6 @@
 // Progress saving rules, resume rule, next-episode decision, home button target. Pure.
-import type { AppState, Catalog, Entitlements, Episode } from "./types";
+import type { AppState, Catalog, CatalogV3, Entitlements, Episode } from "./types";
+import { seriesCatalog } from "./catalog";
 export type NextAction = { type: "play" | "paywall" | "soon"; n: number } | { type: "end"; n: null };
 export interface HomeTarget { n: number; kind: "watch" | "continue" | "again" }
 import { isOpen, isPlayable } from "./entitlements";
@@ -48,7 +49,8 @@ export const markEnded = (state: AppState, n: unknown): AppState => (posInt(n) ?
  * What happens when episode currentN ends or Next is pressed.
  * -> {type:"play",n} | {type:"paywall",n} | {type:"soon",n} | {type:"end",n:null}
  */
-export function nextAction({ catalog, currentN, entitlements, now }: { catalog: Catalog | null; currentN: number; entitlements: Entitlements; now: number }): NextAction {
+export function nextAction({ catalog, currentN, entitlements, now }: { catalog: Catalog | CatalogV3 | null; currentN: number; entitlements: Entitlements; now: number }): NextAction {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps: Episode[] = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const i = eps.findIndex((e) => e.n === currentN);
   const end: NextAction = { type: "end", n: null };
@@ -62,7 +64,8 @@ export function nextAction({ catalog, currentN, entitlements, now }: { catalog: 
  * Home primary button (AC-2, AC-3). -> {n, kind:"watch"|"continue"|"again"} or null if nothing is watchable.
  * watch = "Watch episode N", continue = "Continue episode N", again = "Watch episode N again".
  */
-export function homeTarget({ catalog, state, now }: { catalog: Catalog | null; state: AppState; now: number }): HomeTarget | null {
+export function homeTarget({ catalog, state, now }: { catalog: Catalog | CatalogV3 | null; state: AppState; now: number }): HomeTarget | null {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps: Episode[] = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const free = catalog && catalog.series && catalog.series.freeEpisodes;
   const open = (e: Episode) => isOpen(e, free, state.entitlements, now);

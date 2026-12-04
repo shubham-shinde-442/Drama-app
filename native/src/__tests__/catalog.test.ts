@@ -2,7 +2,7 @@ import catalogJson from "../data/catalog.json";
 import assert from "../testing/assert";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { validateCatalog, migrateCatalog, isSafePath } from "../core/catalog";
+import { validateCatalog, migrateCatalog, isSafePath, seriesCatalog } from "../core/catalog";
 import { sampleCatalog } from "../testing/helpers";
 
 const bad = (mut, expectFragment) => {
@@ -15,7 +15,7 @@ const bad = (mut, expectFragment) => {
 };
 test("valid catalog", () => {
   const r = validateCatalog(sampleCatalog());
-  assert.equal(r.ok, true); assert.deepEqual(r.errors, []); assert.equal(r.catalog.episodes.length, 5);
+  assert.equal(r.ok, true); assert.deepEqual(r.errors, []); assert.equal(r.catalog.series[0].episodes.length, 5);
 });
 test("accepts string JSON? no: only objects (callers parse)", () => {
   assert.equal(validateCatalog("{}").ok, false);
@@ -26,20 +26,20 @@ test("returns error result, never throws, for junk", () => {
     assert.equal(r.ok, false, JSON.stringify(j)); assert.equal(r.catalog, null); assert.ok(Array.isArray(r.errors) && r.errors.length);
   }
 });
-test("schema must be 1 or 2", () => {
+test("schema must be 1, 2 or 3", () => {
   bad((c) => { delete c.schema; }, "schema");
-  bad((c) => { c.schema = 3; }, "schema");
+  bad((c) => { c.schema = 4; }, "schema");
   bad((c) => { c.schema = "1"; }, "schema");
   const c = sampleCatalog(); (c as any).schema = 2; assert.equal(validateCatalog(c).ok, true);
 });
-test("v1 is migrated to v2 without mutating the input", () => {
+test("v1 is migrated (via v2) to v3 without mutating the input", () => {
   const c = sampleCatalog(); const before = JSON.stringify(c);
   const r = validateCatalog(c);
-  assert.equal(r.catalog!.schema, 2); assert.deepEqual(r.catalog!.series.genres, ["Thriller"]); assert.deepEqual(r.catalog!.series.shelves, []);
+  assert.equal(r.catalog!.schema, 3); assert.deepEqual(r.catalog!.series[0].genres, ["Thriller"]); assert.deepEqual(r.catalog!.shelves, []); assert.equal(r.catalog!.app.name, "APP NAME");
   assert.equal(JSON.stringify(c), before);
-  assert.equal((migrateCatalog(c) as any).schema, 2);
+  assert.equal((migrateCatalog(c) as any).schema, 3);
   assert.equal(migrateCatalog(null), null);
-  assert.equal((migrateCatalog({ schema: 3 }) as any).schema, 3);
+  assert.equal((migrateCatalog({ schema: 4 }) as any).schema, 4);
 });
 test("shared contract: catalog.cases.json", () => {
   const f = JSON.parse(readFileSync(join(__dirname, "../../../shared/contract/catalog.cases.json"), "utf8"));
@@ -48,9 +48,11 @@ test("shared contract: catalog.cases.json", () => {
     const r = validateCatalog(k.input);
     assert.equal(r.ok, true, `${k.name}: ${JSON.stringify(r.errors)}`);
     assert.equal(r.catalog!.schema, k.expect.schema, k.name);
-    assert.deepEqual(r.catalog!.series.genres, k.expect.genres, k.name);
-    assert.deepEqual(r.catalog!.series.shelves, k.expect.shelves, k.name);
-    assert.equal(r.catalog!.series.monetization ?? null, k.expect.monetization, k.name);
+    const v = seriesCatalog(r.catalog, k.expect.seriesId)!;
+    assert.deepEqual(v.series.genres, k.expect.genres, k.name);
+    assert.deepEqual(v.series.shelves, k.expect.shelves, k.name);
+    assert.equal(v.series.monetization ?? null, k.expect.monetization, k.name);
+    if (k.expect.seriesIds) assert.deepEqual(r.catalog!.series.map((s: any) => s.id), k.expect.seriesIds, k.name);
   }
   for (const k of f.invalid) {
     const r = validateCatalog(k.input);
@@ -58,13 +60,15 @@ test("shared contract: catalog.cases.json", () => {
     assert.ok(r.errors.some((e) => e.includes(k.errorIncludes)), `${k.name}: ${JSON.stringify(r.errors)}`);
   }
 });
-test("the shipped catalog is schema 2 with monetization off", () => {
-  assert.equal((catalogJson as any).schema, 2); assert.equal((catalogJson as any).series.monetization, "off");
+test("the shipped catalog is schema 3: one real series, monetization off, app brand separate", () => {
+  const raw = catalogJson as any;
+  assert.equal(raw.schema, 3); assert.equal(raw.series.length, 1); assert.equal(raw.series[0].id, "room-12"); assert.equal(raw.series[0].monetization, "off");
+  assert.equal(raw.app.name, "DramaClips"); assert.notEqual(raw.app.name, raw.series[0].title);
 });
 test("zero episodes: valid but flagged empty (AC-53 shows 'No episodes yet.')", () => {
   const c = sampleCatalog(); c.episodes = [];
   const r = validateCatalog(c);
-  assert.equal(r.ok, true); assert.equal(r.empty, true); assert.deepEqual(r.catalog.episodes, []);
+  assert.equal(r.ok, true); assert.equal(r.empty, true); assert.deepEqual(r.catalog.series[0].episodes, []);
   assert.equal(validateCatalog(sampleCatalog()).empty, false);
 });
 test("series fields", () => {
@@ -122,8 +126,8 @@ test("collects every error, not just the first", () => {
 test("normalised output drops unknown/internal fields and does not alias input", () => {
   const c = sampleCatalog(); c.series.note = "dev only"; c.episodes[0].secret = 1;
   const r = validateCatalog(c);
-  assert.equal("note" in r.catalog.series, false); assert.equal("secret" in r.catalog.episodes[0], false);
-  r.catalog.episodes[0].title = "changed"; assert.equal(c.episodes[0].title, "One");
+  assert.equal("note" in r.catalog.series[0], false); assert.equal("secret" in r.catalog.series[0].episodes[0], false);
+  r.catalog.series[0].episodes[0].title = "changed"; assert.equal(c.episodes[0].title, "One");
 });
 test("the shipped src/data/catalog.json validates", () => {
   const raw = catalogJson;
@@ -135,4 +139,56 @@ test("X-5 isSafePath rejects escapes, control chars, query/fragment, dot segment
   for (const p of ["media/%2e%2e/x.mp4", "media/%2E%2E/x.mp4", "a%2fb.mp4", "a%5Cb.mp4", "ja\nvascript:alert(1)", "a\tb.mp4", "a\rb", "a\u0000b", "a b.mp4",
     "x.mp4?x=1", "x.mp4#f", "./x.mp4", "media/./x.mp4", "a\u202eb.mp4", "a%0Ab.mp4", "a%00b"]) assert.equal(isSafePath(p), false, JSON.stringify(p));
   for (const p of ["media/ep1.mp4", "media/ep%201.mp4", "a/b/c.vtt"]) assert.equal(isSafePath(p), true, p);
+});
+
+// ---- schema v3 (mirrors app/tests/catalog.test.mjs) ----
+const v3 = (): any => ({
+  schema: 3, app: { name: "APP NAME" },
+  series: [
+    { id: "a", title: "A", aiLabel: "AI", freeEpisodes: 1, poster: "media/a.jpg", genres: ["Drama"], monetization: "off", episodes: [{ n: 1, title: "One", video: "media/a1.mp4", captions: "burned" }] },
+    { id: "b", title: "B", aiLabel: "AI", freeEpisodes: 0, poster: "media/b.jpg", episodes: [] },
+  ],
+  shelves: [{ id: "picks", title: "Picks", seriesIds: ["b"] }],
+});
+test("v3: output always has app, series[], shelves[], featured[], ranking[] and per-series arrays", () => {
+  const r = validateCatalog(v3());
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.deepEqual(Object.keys(r.catalog!).sort(), ["app", "featured", "ranking", "schema", "series", "shelves"]);
+  assert.deepEqual(r.catalog!.series[1], { id: "b", title: "B", aiLabel: "AI", freeEpisodes: 0, poster: "media/b.jpg", genres: [], tags: [], badges: [], episodes: [] });
+});
+test("v3: size caps on series, episodes, shelves, featured", () => {
+  const many = (n: number, fn: (i: number) => any) => Array.from({ length: n }, (_, i) => fn(i));
+  const c1 = v3(); c1.series = many(201, (i) => ({ ...c1.series[1], id: `s${i}` }));
+  assert.ok(validateCatalog(c1).errors.some((e) => e.startsWith("series: at most")));
+  const c2 = v3(); c2.series[0].episodes = many(501, (i) => ({ n: i + 1 }));
+  assert.ok(validateCatalog(c2).errors.some((e) => e.includes("series[0].episodes: at most")));
+  const c3 = v3(); c3.shelves = many(51, (i) => ({ id: `x${i}`, title: "X", seriesIds: ["a"] }));
+  assert.ok(validateCatalog(c3).errors.some((e) => e.startsWith("shelves:")));
+  const c4 = v3(); c4.series = many(21, (i) => ({ ...c4.series[1], id: `s${i}` })); c4.shelves = []; c4.featured = c4.series.map((s: any) => s.id);
+  assert.ok(validateCatalog(c4).errors.some((e) => e.startsWith("featured")));
+});
+test("v2 per-series shelves become top-level owner shelves; poster falls back to a released episode only", () => {
+  const c = { schema: 2, series: { id: "x", title: "X", aiLabel: "AI", freeEpisodes: 1, shelves: ["Top Picks", "top picks", "Hot"] },
+    episodes: [{ n: 1, title: "Soon", poster: "media/spoiler.jpg" }, { n: 2, title: "Two", video: "media/2.mp4", poster: "media/2.jpg", captions: "burned" }] };
+  const r = validateCatalog(c);
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.deepEqual(r.catalog!.shelves, [{ id: "top-picks", title: "Top Picks", seriesIds: ["x"] }, { id: "hot", title: "Hot", seriesIds: ["x"] }]);
+  assert.equal(r.catalog!.series[0].poster, "media/2.jpg");
+  assert.deepEqual(seriesCatalog(r.catalog)!.series.shelves, ["Top Picks", "Hot"]);
+});
+test("seriesCatalog: v2-shaped view of one series, cached, identity for single-series input", () => {
+  const r = validateCatalog(sampleCatalog());
+  const v = seriesCatalog(r.catalog)!;
+  assert.equal(v.series.title, "ROOM 12"); assert.equal(v.series.genre, "Thriller"); assert.equal(v.episodes.length, 5);
+  assert.equal("episodes" in v.series, false);
+  assert.equal(seriesCatalog(r.catalog), v);
+  assert.equal(seriesCatalog(v), v);
+  assert.equal(seriesCatalog(r.catalog, "nope"), null);
+  assert.equal(seriesCatalog(null), null);
+});
+test("releaseTime: date-only is UTC midnight; date-time needs an offset", () => {
+  const { releaseTime } = require("../core/catalog");
+  assert.equal(releaseTime("2026-12-01"), Date.UTC(2026, 11, 1));
+  assert.equal(releaseTime("2026-12-01T05:30:00+05:30"), Date.UTC(2026, 11, 1));
+  for (const s of ["2026-12-01T05:30", "2026-13-01", "2026-02-30", "26-1-1", "", null, "2026-12-01T25:00Z"]) assert.ok(Number.isNaN(releaseTime(s)));
 });

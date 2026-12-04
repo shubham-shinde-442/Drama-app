@@ -1,5 +1,6 @@
 // Progress saving rules, resume rule, next-episode decision, home button target. Pure.
 import { isOpen, isPlayable } from "./entitlements.js";
+import { seriesCatalog } from "./catalog.js";
 
 export const SAVE_INTERVAL_MS = 5000;
 const num = (v) => typeof v === "number" && Number.isFinite(v);
@@ -46,6 +47,7 @@ export const markEnded = (state, n) => (posInt(n) ? { ...state, progress: clearP
  * -> {type:"play",n} | {type:"paywall",n} | {type:"soon",n} | {type:"end",n:null}
  */
 export function nextAction({ catalog, currentN, entitlements, now }) {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const i = eps.findIndex((e) => e.n === currentN);
   const end = { type: "end", n: null };
@@ -60,6 +62,7 @@ export function nextAction({ catalog, currentN, entitlements, now }) {
  * watch = "Watch episode N", continue = "Continue episode N", again = "Watch episode N again".
  */
 export function homeTarget({ catalog, state, now }) {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const free = catalog && catalog.series && catalog.series.freeEpisodes;
   const open = (e) => isOpen(e, free, state.entitlements, now);

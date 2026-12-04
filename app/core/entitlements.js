@@ -32,8 +32,10 @@ function normalize(ent) {
 /** Monetization flag: only "off" switches money off. Absent/unknown behave as "demo"; "live" is inert (same as "demo") until a PaymentProvider exists. */
 // Fail-safe: ONLY the exact string "off" turns money off; anything else ("OFF", null, typos) is treated as demo.
 export const moneyOn = (mode) => mode !== "off";
-/** series.monetization of a catalog, "demo" when absent. */
-export const monetizationOf = (catalog) => (catalog && catalog.series && catalog.series.monetization) || "demo";
+/** The series a call refers to: a v3 catalog -> its FIRST series; a single-series view {series, episodes} -> .series; else the value itself (a bare series). */
+export const seriesOf = (x) => (!x || typeof x !== "object" ? null : Array.isArray(x.series) ? x.series[0] || null : x.series && typeof x.series === "object" ? x.series : x);
+/** monetization of a series (or of the first series of a catalog / view), "demo" when absent. Only the literal "off" turns money off (moneyOn). */
+export const monetizationOf = (seriesOrCatalog) => { const s = seriesOf(seriesOrCatalog); return (s && s.monetization) || "demo"; };
 
 /** Can the viewer watch this episode now? Coming-soon episodes are never open. mode "off": every playable episode is open. */
 export function isOpen(ep, freeEpisodes, ent, now, mode = "demo") {
@@ -50,6 +52,8 @@ export function episodeAccess(ep, freeEpisodes, ent, now, mode = "demo") {
   return isOpen(ep, freeEpisodes, ent, now, mode) ? "unlocked" : "locked";
 }
 
-/** One-liner for call sites: the access tag of `ep` under this catalog's flag and freeEpisodes. */
-export const accessFor = (catalog, ep, ent, now) =>
-  episodeAccess(ep, catalog && catalog.series && catalog.series.freeEpisodes, ent, now, monetizationOf(catalog));
+/** One-liner for call sites: the access tag of `ep` under its series' flag and freeEpisodes (series, view, or v3 catalog = first series). */
+export const accessFor = (catalog, ep, ent, now) => {
+  const s = seriesOf(catalog);
+  return episodeAccess(ep, s && s.freeEpisodes, ent, now, monetizationOf(s));
+};

@@ -1,5 +1,6 @@
 // Hash routes: #/ , #/watch/N , #/unlock/N. Pure.
 import { accessFor } from "./entitlements.js";
+import { seriesCatalog } from "./catalog.js";
 
 const NUM = /^[1-9]\d{0,5}$/; // positive integer, no leading zero, max 999999
 
@@ -27,6 +28,7 @@ export function buildHash(route) {
  * watch: unknown/soon -> home; locked -> unlock; unlock: already open -> watch (race); unknown/soon -> home.
  */
 export function resolveRoute(route, catalog, entitlements, now) {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const home = { name: "home" };
   if (route && (route.name === "terms" || route.name === "privacy")) return { name: route.name };
   if (!route || (route.name !== "watch" && route.name !== "unlock")) return home;

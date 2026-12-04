@@ -1,6 +1,7 @@
 // Navigation state machine for the app shell. Pure: (state, event, context) -> { state, effects }.
 // Root.tsx holds the state in useReducer-style and runs the effects (announce, grant). Tested in __tests__/nav.test.ts.
-import type { Catalog, Entitlements } from "./types";
+import type { Catalog, CatalogV3, Entitlements } from "./types";
+import { seriesCatalog } from "./catalog";
 import { accessFor, moneyOn, monetizationOf } from "./entitlements";
 import { nextActionFor } from "./episodes";
 import { accountsEnabled } from "./accounts";
@@ -33,7 +34,7 @@ export type NavEvent =
   | { type: "auth"; mode: "login" | "signup" }
   | { type: "back" }; // hardware back
 export type NavEffect = { type: "announce"; key: string; vars?: Record<string, number> } | { type: "grantWeekly" } | { type: "grantEpisode"; n: number };
-export interface NavContext { catalog: Catalog; entitlements: Entitlements; now: number; /** accounts flag; defaults to accountsEnabled(). When false the auth screen is unreachable. */ accounts?: boolean }
+export interface NavContext { /** a single-series view, or a v3 catalog (= its first series) */ catalog: Catalog | CatalogV3; entitlements: Entitlements; now: number; /** accounts flag; defaults to accountsEnabled(). When false the auth screen is unreachable. */ accounts?: boolean }
 export interface NavResult { state: NavState; effects: NavEffect[]; /** only for "back": false = let the OS handle it */ handled?: boolean }
 
 export const initialNav = (): NavState => ({ screen: { name: "home" }, paywall: null, restoreN: null, tab: "home", back: null });
@@ -41,21 +42,22 @@ const done = (state: NavState, effects: NavEffect[] = []): NavResult => ({ state
 const isLegal = (s: Screen) => s.name === "terms" || s.name === "privacy";
 
 export function navReduce(s: NavState, e: NavEvent, ctx: NavContext): NavResult {
+  const cat = seriesCatalog(ctx.catalog)!; // v3 catalog -> its first series; a view passes through
   // Free launch: with monetization "off" there is no paywall, so paywall/unlock events are ignored (entitlements are never touched).
-  if (!moneyOn(monetizationOf(ctx.catalog)) && (e.type === "closePaywall" || e.type === "unlock")) return done(s);
+  if (!moneyOn(monetizationOf(cat)) && (e.type === "closePaywall" || e.type === "unlock")) return done(s);
   // Accounts deferred (ADR 009): with the flag off, auth events are inert and an auth screen can never be shown.
   if (e.type === "auth" && !(ctx.accounts ?? accountsEnabled())) return done(s);
   switch (e.type) {
     case "open": {
-      const ep = ctx.catalog.episodes.find((x) => x.n === e.n);
+      const ep = cat.episodes.find((x) => x.n === e.n);
       if (!ep) return done(s);
-      const acc = accessFor(ctx.catalog, ep, ctx.entitlements, ctx.now);
+      const acc = accessFor(cat, ep, ctx.entitlements, ctx.now);
       if (acc === "soon") return done(s, [{ type: "announce", key: "toast_soon" }]);
       if (acc === "locked") return done({ ...s, restoreN: e.n, paywall: { n: e.n, from: "home" } });
       return done({ ...s, restoreN: e.n, screen: { name: "watch", n: e.n } });
     }
     case "ended": {
-      const a = nextActionFor({ catalog: ctx.catalog, currentN: e.n, entitlements: ctx.entitlements, now: ctx.now });
+      const a = nextActionFor({ catalog: cat, currentN: e.n, entitlements: ctx.entitlements, now: ctx.now });
       if (a.type === "play") return done({ ...s, restoreN: a.n, screen: { name: "watch", n: a.n } }, [{ type: "announce", key: "toast_episode_changed", vars: { n: a.n } }]);
       if (a.type === "paywall") return done({ ...s, restoreN: a.n, paywall: { n: a.n, from: "player" } });
       // UX finding 2: after the last playable episode (next is "soon" or none) show the end screen, which says more is coming; Home would list inert "Soon" rows.

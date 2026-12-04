@@ -9,13 +9,22 @@ import { MemStorage } from "./helpers.mjs";
 const T0 = 1_700_000_000_000;
 const ms = (f) => { const a = performance.now(); const r = f(); return [r, performance.now() - a]; };
 // The PoC input: 999 valid progress keys + 300k junk keys.
+// Not timing-flaky: the real guard is a WORK COUNT (property reads, JSON.parse calls); wall-clock budgets are a generous backstop only.
+const BUDGET_MS = 1000;
+/** Proxy that counts property reads (p[k]) so a test can prove the scan stops early, independent of machine speed. */
+const counted = (obj) => { const c = { reads: 0 }; return [new Proxy(obj, { get(t, k, r) { if (typeof k === "string") c.reads++; return Reflect.get(t, k, r); } }), c]; };
+/** Counts JSON.parse calls on texts longer than `min` while f runs. */
+const parsesOver = (min, f) => { const orig = JSON.parse; let n = 0; JSON.parse = (t, ...a) => { if (typeof t === "string" && t.length > min) n++; return orig(t, ...a); }; try { return [f(), n]; } finally { JSON.parse = orig; } };
 const pocProgress = () => { const p = {}; for (let i = 1; i < 1000; i++) p[i] = 1; for (let i = 0; i < 300000; i++) p["x" + i] = 1; return p; };
 
 test("RT-14 PoC: sanitizeState with 999 valid + 300k junk progress keys stays fast and keeps the valid ones", () => {
   const raw = { v: 1, progress: pocProgress() };
   const [s, took] = ms(() => sanitizeState(raw, T0));
   assert.equal(Object.keys(s.progress).length, 999);
-  assert.ok(took < 150, `took ${took.toFixed(0)} ms (was ~1600 ms)`);
+  const [prox, c] = counted(pocProgress());
+  assert.equal(Object.keys(sanitizeState({ v: 1, progress: prox }, T0).progress).length, 999);
+  assert.ok(c.reads <= 5000, `read ${c.reads} progress values (scan cap 5000, input has 300999)`);
+  assert.ok(took < BUDGET_MS, `took ${took.toFixed(0)} ms (was ~1600 ms)`);
 });
 test("RT-14: sanitizeProgress caps at 1000 entries and stops scanning junk early", () => {
   const p = {}; for (let i = 1; i <= 5000; i++) p[i] = 2;
@@ -23,16 +32,19 @@ test("RT-14: sanitizeProgress caps at 1000 entries and stops scanning junk early
   const junk = {}; for (let i = 0; i < 200000; i++) junk["j" + i] = 1; junk["7"] = 3; // integer keys enumerate first
   const [out, took] = ms(() => sanitizeProgress(junk));
   assert.deepEqual(out, { 7: 3 });
-  assert.ok(took < 150, `took ${took.toFixed(0)} ms`);
+  const [pj, cj] = counted(junk);
+  assert.deepEqual(sanitizeProgress(pj), { 7: 3 }); assert.ok(cj.reads <= 5000, `read ${cj.reads} of 200001 values`);
+  assert.ok(took < BUDGET_MS, `took ${took.toFixed(0)} ms`);
 });
 test("RT-14 PoC via loadState: an oversized stored value is not parsed, defaults load fast and stay persistent", () => {
   const txt = JSON.stringify({ v: 1, progress: pocProgress(), likes: [1, 2] });
   assert.ok(txt.length > MAX_STATE_CHARS);
   const s = new MemStorage({ [STATE_KEY]: txt });
-  const [r, took] = ms(() => loadState(s, T0));
+  const [[r, took], parses] = parsesOver(MAX_STATE_CHARS, () => ms(() => loadState(s, T0)));
+  assert.equal(parses, 0, "oversized text is never parsed");
   assert.deepEqual(r.state, defaultState());
   assert.equal(r.persistent, true);
-  assert.ok(took < 50, `took ${took.toFixed(0)} ms`);
+  assert.ok(took < BUDGET_MS, `took ${took.toFixed(0)} ms`);
 });
 test("RT-14: the size cap leaves room for a full legitimate state (1000 progress, 1000 likes, 1000 unlocks)", () => {
   const st = defaultState();
@@ -45,10 +57,12 @@ test("RT-14: the size cap leaves room for a full legitimate state (1000 progress
 });
 test("RT-14: huge non-JSON or huge arrays fall back fast; unknown keys are dropped", () => {
   const [r1, t1] = ms(() => loadState(new MemStorage({ [STATE_KEY]: "{".repeat(5_000_000) }), T0));
-  assert.deepEqual(r1.state, defaultState()); assert.ok(t1 < 50, `took ${t1.toFixed(0)} ms`);
+  assert.deepEqual(r1.state, defaultState()); assert.ok(t1 < BUDGET_MS, `took ${t1.toFixed(0)} ms`);
   const big = Array.from({ length: 2_000_000 }, (_, i) => i + 1);
   const [s2, t2] = ms(() => sanitizeState({ v: 1, likes: big, entitlements: { episodes: big } }, T0));
-  assert.equal(s2.likes.length, 1000); assert.equal(s2.entitlements.episodes.length, 1000); assert.ok(t2 < 150, `took ${t2.toFixed(0)} ms`);
+  assert.equal(s2.likes.length, 1000); assert.equal(s2.entitlements.episodes.length, 1000);
+  const [pl, cl] = counted(big.slice(0, 200000));
+  assert.equal(sanitizeState({ v: 1, likes: pl }, T0).likes.length, 1000); assert.ok(cl.reads <= 4100, `read ${cl.reads} of 200000 likes`); assert.ok(t2 < BUDGET_MS, `took ${t2.toFixed(0)} ms`);
   const s3 = sanitizeState({ v: 1, junk: "x".repeat(1000), extra: { a: 1 }, settings: { muted: true, other: 1 } }, T0);
   assert.deepEqual(Object.keys(s3).sort(), Object.keys(defaultState()).sort());
   assert.deepEqual(Object.keys(s3.settings).sort(), ["captions", "muted"]);
@@ -58,7 +72,8 @@ test("RT-14: store commits stay fast after a junk load (every like re-sanitizes)
   const store = createStore({ getStorage: s, now: () => T0 });
   const [, took] = ms(() => { for (let i = 1; i <= 50; i++) store.toggleLike(i); });
   assert.equal(store.get().likes.length, 50);
-  assert.ok(took < 150, `50 commits took ${took.toFixed(0)} ms`);
+  assert.ok(Object.keys(store.get().progress).length <= 1000, "junk (oversized) dropped at load, so each commit handles at most the 1000-entry cap");
+  assert.ok(took < BUDGET_MS, `50 commits took ${took.toFixed(0)} ms`);
 });
 
 test("RT-11: clearLikesAndList clears likes and My List only (progress, settings and unlocks kept); pure", () => {

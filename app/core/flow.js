@@ -1,6 +1,7 @@
 // Access-aware flow decisions (next episode, home button, reset). Pure. Every access decision goes through accessFor,
 // so monetization "off" never produces a paywall or a locked state. In "demo"/"live" the results equal progress.js.
 import { accessFor, moneyOn, monetizationOf } from "./entitlements.js";
+import { seriesCatalog } from "./catalog.js";
 
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 
@@ -9,6 +10,7 @@ export const isOpenFor = (catalog, ep, ent, now) => { const a = accessFor(catalo
 
 /** Same contract as progress.nextAction: {type:"play"|"paywall"|"soon"|"end", n}. "paywall" never occurs when money is off. */
 export function nextActionFor({ catalog, currentN, entitlements, now }) {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const i = eps.findIndex((e) => e.n === currentN);
   if (i < 0 || i + 1 >= eps.length) return { type: "end", n: null };
@@ -22,6 +24,7 @@ export const isLastPlayable = ({ catalog, currentN, entitlements, now }) => { co
 
 /** Same contract as progress.homeTarget. */
 export function homeTargetFor({ catalog, state, now }) {
+  catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const open = (e) => isOpenFor(catalog, e, state.entitlements, now);
   const firstOpen = eps.find(open);

@@ -151,7 +151,7 @@ test("RT-01 CLI: --out native, --out ../sibling and --out . are refused with exi
 // ---- RT-02: only RELEASED (playable) episodes may reference shipped media ----
 test("RT-02 build(): captions/poster on a coming-soon row count as unreferenced and are refused", () => {
   const src = miniApp();
-  editCatalog(src, (c) => { c.episodes[3] = { n: 4, title: "Coming soon", captions: "media/ep4.vtt", poster: "media/ep4.jpg" }; });
+  editCatalog(src, (c) => { c.series[0].episodes[3] = { n: 4, title: "Coming soon", captions: "media/ep4.vtt", poster: "media/ep4.jpg" }; });
   fs.writeFileSync(path.join(src, "media/ep4.vtt"), "WEBVTT\n\n00:00.000 --> 00:05.000\nSPOILER\n");
   fs.writeFileSync(path.join(src, "media/ep4.jpg"), "j");
   const { out, distRoot } = outIn();
@@ -162,14 +162,14 @@ test("RT-02 build(): captions/poster on a coming-soon row count as unreferenced 
 });
 test("RT-02 build(): an invalid catalog is refused (the app would not play it either)", () => {
   const src = miniApp();
-  editCatalog(src, (c) => { delete c.series.title; });
+  editCatalog(src, (c) => { delete c.series[0].title; });
   const { out, distRoot } = outIn();
   const r = build({ src, out, distRoot, ...quiet });
   assert.equal(r.ok, false); assert.match(r.reason, /catalog/);
 });
 test("RT-02 build(): local sources[] of a released episode are referenced (not refused)", () => {
   const src = miniApp();
-  editCatalog(src, (c) => { c.episodes[0].sources = [{ src: "media/ep1-720.mp4", type: "video/mp4" }]; });
+  editCatalog(src, (c) => { c.series[0].episodes[0].sources = [{ src: "media/ep1-720.mp4", type: "video/mp4" }]; });
   fs.writeFileSync(path.join(src, "media/ep1-720.mp4"), "v");
   const { out, distRoot } = outIn();
   const r = build({ src, out, distRoot, ...quiet });
@@ -212,4 +212,14 @@ test("build refuses when an import points at a missing module or outside src", (
   ({ out, distRoot } = outIn());
   r = build({ src: src2, out, distRoot, ...quiet });
   assert.equal(r.ok, false); assert.match(r.reason, /outside/);
+});
+
+test("v3 releasedMedia: every series' poster, heroArt and released episodes are referenced; coming-soon rows are not", async () => {
+  const { releasedMedia } = await import("../../scripts/security/release-media.mjs");
+  const m = releasedMedia({ schema: 3, app: { name: "APP NAME" }, series: [
+    { id: "a", title: "A", aiLabel: "AI", freeEpisodes: 0, poster: "media/a.jpg", heroArt: "media/a-hero.jpg", episodes: [{ n: 1, title: "1", video: "media/a1.mp4", captions: "media/a1.vtt" }] },
+    { id: "b", title: "B", aiLabel: "AI", freeEpisodes: 0, poster: "media/b.jpg", episodes: [{ n: 1, title: "1", video: "media/b1.mp4", captions: "burned" }, { n: 2, title: "Soon", poster: "media/b2.jpg", captions: "media/b2.vtt" }] },
+  ] });
+  assert.equal(m.ok, true, m.errors.join());
+  assert.deepEqual([...m.referenced].sort(), ["media/a-hero.jpg", "media/a.jpg", "media/a1.mp4", "media/a1.vtt", "media/b.jpg", "media/b1.mp4"]);
 });

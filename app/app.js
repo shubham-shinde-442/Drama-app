@@ -1,7 +1,7 @@
 // ROOM 12 - app wiring. Logic lives in core/*, this file only connects it to the DOM.
 import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
 import { createStore } from "./core/store.js";
-import { validateCatalog } from "./core/catalog.js";
+import { validateCatalog, seriesCatalog } from "./core/catalog.js";
 import { accessFor } from "./core/entitlements.js";
 import { homeTargetFor, nextActionFor, isLastPlayable, showMoney, resetProgressOnly } from "./core/flow.js";
 import { createDialog } from "./dialog.js";
@@ -9,7 +9,7 @@ import { createPlayer } from "./player.js";
 import { REPORT_EMAIL, REPORT_REASONS, buildReportMailto } from "./core/report.js";
 
 const $ = (id) => document.getElementById(id);
-let copy = {}, catalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
+let copy = {}, catalog = null, fullCatalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
 // ---- copy (pure) ----
 // RT-15: copy.json is untrusted. Only an object with string values is used; t() always returns a string and never throws.
 // Built-in strings cover the screen shown when copy.json itself cannot be loaded (keep equal to copy.json where the key exists).
@@ -254,7 +254,8 @@ async function loadCatalog() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const v = validateCatalog(await r.json());
     if (!v.ok) throw new Error("invalid catalog: " + v.errors.join("; "));
-    catalog = v.catalog;
+    fullCatalog = v.catalog; // schema 3: app brand + every series (for the coming Home); current screens use the first series
+    catalog = seriesCatalog(fullCatalog);
   } catch (err) {
     console.error("catalog:", err.message);
     show("catErr");

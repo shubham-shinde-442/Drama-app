@@ -49,7 +49,7 @@ export function checkBundle(dir, { release = false } = {}) {
     if (!m.ok) add("data/catalog.json", `catalog invalid: ${m.errors.slice(0, 3).join("; ")}`);
     referenced = m.referenced;
     for (const f of referenced) if (!fs.existsSync(path.join(dir, f))) add(f, "catalog references missing file");
-    if (release && m.ok) for (const ep of m.catalog.episodes) if (ep.placeholder) add(`episode ${ep.n}`, "placeholder/TEST ONLY media in release");
+    if (release && m.ok) for (const s of m.catalog.series) for (const ep of s.episodes) if (ep.placeholder) add(`${s.id} episode ${ep.n}`, "placeholder/TEST ONLY media in release");
     if (release && JSON.stringify(catalog).match(/TEST ONLY/i)) add("data/catalog.json", "TEST ONLY marker in catalog");
   }
   for (const { rel } of files) if (rel.startsWith("media/") && !referenced.has(rel)) add(rel, "media not referenced by catalog");

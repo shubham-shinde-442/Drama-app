@@ -9,12 +9,14 @@ export function releasedMedia(raw) {
   const referenced = new Set();
   if (!v.ok) return { ok: false, errors: v.errors, referenced, catalog: null };
   const add = (p) => { if (typeof p === "string" && isSafePath(p)) referenced.add(p); };
-  add(v.catalog.series.poster);
-  for (const ep of v.catalog.episodes) {
-    if (ep.video === undefined) continue; // not released
-    add(ep.video); add(ep.poster);
-    if (ep.captions !== "burned") add(ep.captions);
-    for (const s of ep.sources || []) add(s.src);
+  for (const series of v.catalog.series) { // schema 3: every series (v1/v2 inputs are migrated to series[0])
+    add(series.poster); add(series.heroArt);
+    for (const ep of series.episodes) {
+      if (ep.video === undefined) continue; // not released
+      add(ep.video); add(ep.poster);
+      if (ep.captions !== "burned") add(ep.captions);
+      for (const s of ep.sources || []) add(s.src);
+    }
   }
   return { ok: true, errors: [], referenced, catalog: v.catalog };
 }

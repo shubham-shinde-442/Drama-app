@@ -1,6 +1,7 @@
 // RT-12 / RT-13 regression tests for docs/app/tools/serve.mjs (the local dev server).
 // Each test starts its own server on a random high port (never 8090, the owner's server) and stops it.
-import { test } from "node:test";
+// Every temp dir and child process is tracked and removed/killed in after(), even when a test fails.
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -11,12 +12,20 @@ import { fileURLToPath } from "node:url";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const SERVE = process.env.SERVE_UNDER_TEST || path.join(repo, "docs/app/tools/serve.mjs");
-const tmp = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "serve-")));
+const dirs = [], procs = new Set();
+const tmp = () => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "serve-"))); dirs.push(d); return d; };
+/** spawn + track; the process leaves the set when it exits. */
+const track = (p) => { procs.add(p); p.once("exit", () => procs.delete(p)); return p; };
+const stop = (p) => new Promise((res) => { if (p.exitCode !== null || p.signalCode !== null) return res(); p.once("exit", () => res()); p.kill(); });
+after(async () => {
+  await Promise.all([...procs].map(stop));
+  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+});
 const w = (d, f, c = "x") => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), c); };
 
 async function withServer(root, fn) {
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const p = spawn(process.execPath, [SERVE, String(port), root], { stdio: ["ignore", "pipe", "inherit"] });
+  const p = track(spawn(process.execPath, [SERVE, String(port), root], { stdio: ["ignore", "pipe", "inherit"] }));
   try {
     await new Promise((res, rej) => { p.stdout.once("data", res); p.once("error", rej); p.once("exit", () => rej(new Error("server exited"))); });
     const get = (u, headers = {}, method = "GET") => new Promise((res, rej) => {
@@ -26,7 +35,7 @@ async function withServer(root, fn) {
       q.on("error", rej); q.end();
     });
     await fn(get, port);
-  } finally { p.kill(); }
+  } finally { await stop(p); }
 }
 
 test("RT-13: dotfiles, .env, .git, tests/ and source maps are 404 (also with odd case/encoding)", async () => {
@@ -102,10 +111,10 @@ test("RT-12: openInside refuses a file swapped for an outside symlink between th
 test("RT-12: no outside bytes leak while a file flips between a file and an outside symlink", async () => {
   const outside = tmp(); w(outside, "secret.txt", "TOP SECRET");
   const root = tmp(); w(root, "index.html", "ok");
-  const flip = spawn(process.execPath, ["-e", `
+  const flip = track(spawn(process.execPath, ["-e", `
     const fs = require("fs"); const [f, t] = process.argv.slice(1); const end = Date.now() + 2500;
     while (Date.now() < end) { try { fs.rmSync(f, { force: true }); fs.writeFileSync(f, "harmless\\n"); fs.rmSync(f, { force: true }); fs.symlinkSync(t, f); } catch {} }
-    fs.rmSync(f, { force: true });`, path.join(root, "race.txt"), path.join(outside, "secret.txt")]);
+    fs.rmSync(f, { force: true });`, path.join(root, "race.txt"), path.join(outside, "secret.txt")]));
   let leaked = 0, reqs = 0;
   try {
     await withServer(root, async (get) => {
@@ -115,7 +124,7 @@ test("RT-12: no outside bytes leak while a file flips between a file and an outs
         reqs += rs.length; leaked += rs.filter((r) => r.b.includes("TOP SECRET")).length;
       }
     });
-  } finally { flip.kill(); }
+  } finally { await stop(flip); }
   assert.ok(reqs > 50, `only ${reqs} requests`);
   assert.equal(leaked, 0, `${leaked}/${reqs} responses leaked the outside file`);
 });

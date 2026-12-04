@@ -1,13 +1,23 @@
-// Catalog schema v1/v2 validation (v1 is migrated to v2). Returns a result object, never throws.
+// Catalog schema v3 validation (v1 -> v2 -> v3 migrated). Returns a result object, never throws.
+// v3: { schema:3, app:{name}, series:[{id, title, ..., monetization, episodes[]}], shelves[], featured[], ranking[] }.
+// The app brand (app.name) and a series title are separate things: "ROOM 12" is one series, not the app.
 const str = (s) => typeof s === "string" && s.trim() !== "";
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 
 const MODES = ["off", "demo", "live"];
+export const BADGES = ["new", "hot", "exclusive"];
+/** Placeholder brand used for migrated v1/v2 catalogs and the shipped catalog until the owner picks a name. */
+export const APP_NAME_PLACEHOLDER = "APP NAME";
+/** Size caps (a hostile or broken catalog cannot make the app allocate or render without bound). */
+export const LIMITS = { series: 200, episodes: 500, shelves: 50, shelfItems: 200, featured: 20, ranking: 100, genres: 10, tags: 20, badges: 3, appName: 60, title: 120, tagline: 300, synopsis: 2000, label: 40, shelfTitle: 60 };
+const ID = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+export const isId = (s) => typeof s === "string" && ID.test(s);
+const within = (s, max) => str(s) && s.length <= max;
 
 /** Same-origin relative path only: no scheme, no leading slash, no "..", no backslash. */
 export function isSafePath(p) {
   if (!str(p) || p !== p.trim()) return false;
-  if (/[\u0000-\u0020\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069?#\\]/.test(p)) return false;
+  if (/[\u0000- \u007f-\u009f‎‏‪-‮⁦-⁩?#\\]/.test(p)) return false;
   if (/%(?:2e|2f|5c|[01][0-9a-f]|7f)/i.test(p)) return false;
   if (p.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(p)) return false;
   return !p.split("/").some((seg) => seg === ".." || seg === "." || seg === "");
@@ -17,61 +27,190 @@ const SOURCE_TYPES = ["video/mp4", "application/vnd.apple.mpegurl", "application
 /** Absolute https URL: parseable, non-empty host, no userinfo, no control chars/whitespace/backslash. */
 export function isSafeHttps(u) {
   if (!str(u) || u !== u.trim() || !/^https:\/\/[^/?#]/.test(u)) return false;
-  if (/[\u0000-\u0020\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\\]/.test(u)) return false;
+  if (/[\u0000- \u007f-\u009f‎‏‪-‮⁦-⁩\\]/.test(u)) return false;
   try { const p = new URL(u); return p.protocol === "https:" && p.hostname !== "" && p.username === "" && p.password === "" && !u.split("/")[2].includes("@"); } catch { return false; }
 }
 const isSource = (x) => isObj(x) && (isSafePath(x.src) || isSafeHttps(x.src)) && SOURCE_TYPES.includes(x.type);
 
-/** v1 -> v2 (non-mutating): genres[] derived from series.genre. Anything else is returned untouched for validateCatalog to judge. */
+const DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2}))?$/;
+/**
+ * Release date -> epoch ms, or NaN. "YYYY-MM-DD" (UTC midnight) or a full date-time WITH an offset ("Z" or "+05:30").
+ * A date-time without an offset is rejected: engines read it as local time, so web and native would disagree.
+ */
+export function releaseTime(s) {
+  const m = typeof s === "string" ? DATE.exec(s) : null;
+  if (!m) return NaN;
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  const day = new Date(Date.UTC(y, mo - 1, d));
+  if (day.getUTCFullYear() !== y || day.getUTCMonth() !== mo - 1 || day.getUTCDate() !== d) return NaN; // 2026-02-30
+  if (m[4] !== undefined && (+m[4] > 23 || +m[5] > 59 || (m[6] !== undefined && +m[6] > 59))) return NaN;
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? t : NaN;
+}
+export const isReleaseDate = (s) => Number.isFinite(releaseTime(s));
+
+const slug = (s) => (typeof s === "string" ? s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64).replace(/-+$/, "") : "");
+
+/** v1 -> v2 (genres[] from genre) -> v3 (series[0], app placeholder, per-series shelves -> top-level shelves). Non-mutating; anything else is returned untouched for validateCatalog to judge. */
 export function migrateCatalog(raw) {
-  if (!isObj(raw) || raw.schema !== 1) return raw;
-  const s = raw.series;
-  const series = isObj(s) ? { ...s, genres: s.genres !== undefined ? s.genres : str(s.genre) ? [s.genre] : [] } : s;
-  return { ...raw, schema: 2, series };
+  if (!isObj(raw)) return raw;
+  let c = raw;
+  if (c.schema === 1) {
+    const s = c.series;
+    c = { ...c, schema: 2, series: isObj(s) ? { ...s, genres: s.genres !== undefined ? s.genres : str(s.genre) ? [s.genre] : [] } : s };
+  }
+  if (c.schema !== 2) return c;
+  const s = c.series;
+  if (!isObj(s)) return { schema: 3, app: { name: APP_NAME_PLACEHOLDER }, series: s, legacy: true, episodes: c.episodes };
+  const { shelves: names, ...rest } = s;
+  const id = s.id !== undefined ? s.id : "series-1";
+  const series = { ...rest, id, episodes: c.episodes };
+  if (series.poster === undefined && Array.isArray(c.episodes)) {
+    const p = c.episodes.find((e) => isObj(e) && e.video !== undefined && isSafePath(e.poster)); // released rows only: never a coming-soon poster
+    if (p) series.poster = p.poster;
+  }
+  const shelves = [];
+  if (names !== undefined && !(Array.isArray(names) && names.every(str))) series.shelves = names; // keep it so the validator reports series.shelves
+  else for (const [i, n] of (names || []).entries()) {
+    const sid = slug(n) || `shelf-${i + 1}`;
+    if (!shelves.some((x) => x.id === sid)) shelves.push({ id: sid, title: n.trim(), seriesIds: [id] });
+  }
+  return { schema: 3, app: { name: APP_NAME_PLACEHOLDER }, series: [series], shelves, legacy: true };
 }
 
-/** -> {ok, catalog|null, errors:string[], empty:boolean}. Zero episodes is valid (empty:true). */
+function checkEpisodes(list, at, errors) {
+  const eps = [];
+  if (!Array.isArray(list)) { errors.push(`${at}: must be an array`); return eps; }
+  if (list.length > LIMITS.episodes) { errors.push(`${at}: at most ${LIMITS.episodes} episodes`); return eps; }
+  list.forEach((e, i) => {
+    const ea = `${at}[${i}]`;
+    if (!isObj(e)) { errors.push(`${ea}: must be an object`); return; }
+    if (!Number.isInteger(e.n) || e.n !== i + 1) errors.push(`${ea}.n: must be ${i + 1} (unique integers from 1, in order)`);
+    const out = { n: e.n };
+    if (e.title !== undefined) out.title = e.title;
+    if (e.title !== undefined && typeof e.title === "string" && e.title.length > LIMITS.title) errors.push(`${ea}.title: at most ${LIMITS.title} characters`);
+    if (e.releaseDate !== undefined) { if (isReleaseDate(e.releaseDate)) out.releaseDate = e.releaseDate; else errors.push(`${ea}.releaseDate: must be YYYY-MM-DD or an ISO date-time with an offset`); }
+    if (e.video !== undefined) {
+      if (!isSafePath(e.video)) errors.push(`${ea}.video: must be a safe relative path`);
+      if (!str(e.title)) errors.push(`${ea}.title: required for a playable episode`);
+      const c = e.captions;
+      if (!(c === "burned" || (isSafePath(c) && c.endsWith(".vtt")))) errors.push(`${ea}.captions: must be "burned" or a relative .vtt path`);
+      if (e.poster !== undefined && !isSafePath(e.poster)) errors.push(`${ea}.poster: must be a safe relative path`);
+      if (e.durationSec !== undefined && !(typeof e.durationSec === "number" && Number.isFinite(e.durationSec) && e.durationSec > 0)) errors.push(`${ea}.durationSec: must be a positive number`);
+      if (e.sources !== undefined && !(Array.isArray(e.sources) && e.sources.every(isSource))) errors.push(`${ea}.sources: must be an array of {src, type} (safe path or https URL; type video/mp4, application/vnd.apple.mpegurl or application/x-mpegURL)`);
+      for (const k of ["video", "poster", "captions", "durationSec", "placeholder", "publishedAt", "sources"]) if (e[k] !== undefined) out[k] = e[k];
+    }
+    eps.push(out);
+  });
+  return eps;
+}
+
+const strList = (v, max, maxLen) => Array.isArray(v) && v.length <= max && v.every((x) => within(x, maxLen));
+
+function checkSeries(s, at, epAt, errors, requirePoster) {
+  if (!isObj(s)) { errors.push(`${at}: missing`); return null; }
+  const out = {};
+  if (!isId(s.id)) errors.push(`${at}.id: required, lowercase letters, digits and "-" (max 64)`);
+  if (!str(s.title)) errors.push(`${at}.title: required non-empty string`);
+  else if (s.title.length > LIMITS.title) errors.push(`${at}.title: at most ${LIMITS.title} characters`);
+  if (!str(s.aiLabel)) errors.push(`${at}.aiLabel: required non-empty string`);
+  if (!Number.isInteger(s.freeEpisodes) || s.freeEpisodes < 0) errors.push(`${at}.freeEpisodes: integer >= 0 required`);
+  for (const k of ["poster", "heroArt"]) if (s[k] !== undefined && !isSafePath(s[k])) errors.push(`${at}.${k}: must be a safe relative path`);
+  if (requirePoster && s.poster === undefined) errors.push(`${at}.poster: required (a safe relative path)`);
+  if (s.monetization !== undefined && !MODES.includes(s.monetization)) errors.push(`${at}.monetization: must be "off", "demo" or "live"`);
+  if (s.tagline !== undefined && !within(s.tagline, LIMITS.tagline)) errors.push(`${at}.tagline: non-empty string, at most ${LIMITS.tagline} characters`);
+  if (s.synopsis !== undefined && !within(s.synopsis, LIMITS.synopsis)) errors.push(`${at}.synopsis: non-empty string, at most ${LIMITS.synopsis} characters`);
+  if (s.genre !== undefined && !within(s.genre, LIMITS.label)) errors.push(`${at}.genre: non-empty string, at most ${LIMITS.label} characters`);
+  if (s.genres !== undefined && !strList(s.genres, LIMITS.genres, LIMITS.label)) errors.push(`${at}.genres: must be an array of non-empty strings (max ${LIMITS.genres}, ${LIMITS.label} chars each)`);
+  if (s.tags !== undefined && !strList(s.tags, LIMITS.tags, LIMITS.label)) errors.push(`${at}.tags: must be an array of non-empty strings (max ${LIMITS.tags}, ${LIMITS.label} chars each)`);
+  if (s.shelves !== undefined) errors.push(`${at}.shelves: must be an array of non-empty strings`); // only a broken v2 input still carries it
+  if (s.badges !== undefined && !(Array.isArray(s.badges) && s.badges.length <= LIMITS.badges && s.badges.every((b) => BADGES.includes(b)) && new Set(s.badges).size === s.badges.length)) errors.push(`${at}.badges: must be unique values from "new", "hot", "exclusive" (owner-set)`);
+  if (s.releaseDate !== undefined && !isReleaseDate(s.releaseDate)) errors.push(`${at}.releaseDate: must be YYYY-MM-DD or an ISO date-time with an offset`);
+  out.genres = Array.isArray(s.genres) ? [...s.genres] : [];
+  out.tags = Array.isArray(s.tags) ? [...s.tags] : [];
+  out.badges = Array.isArray(s.badges) ? [...s.badges] : [];
+  for (const k of ["id", "title", "tagline", "synopsis", "genre", "aiLabel", "freeEpisodes", "poster", "heroArt", "releaseDate", "monetization"]) if (s[k] !== undefined) out[k] = s[k];
+  out.episodes = checkEpisodes(s.episodes, epAt, errors);
+  return out;
+}
+
+/** List of known series ids: unique, all known, capped. */
+function checkIdList(v, at, max, known, errors) {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > max) { errors.push(`${at}: must be an array of series ids (max ${max})`); return []; }
+  if (new Set(v).size !== v.length) errors.push(`${at}: duplicate series id`);
+  for (const id of v) if (!known.has(id)) errors.push(`${at}: unknown series id ${JSON.stringify(String(id)).slice(0, 80)}`);
+  return [...v];
+}
+
+/** -> {ok, catalog|null, errors:string[], empty:boolean}. Zero episodes is valid (empty:true). catalog is always schema 3. */
 export function validateCatalog(input) {
   const raw = migrateCatalog(input);
   const errors = [];
   const fail = () => ({ ok: false, catalog: null, errors, empty: false });
   if (!isObj(raw)) { errors.push("catalog: must be an object"); return fail(); }
-  if (raw.schema !== 2) errors.push("schema: must be 1 or 2");
-  const s = raw.series;
-  const series = {};
-  if (!isObj(s)) errors.push("series: missing");
-  else {
-    if (!str(s.title)) errors.push("series.title: required non-empty string");
-    if (!str(s.aiLabel)) errors.push("series.aiLabel: required non-empty string");
-    if (!Number.isInteger(s.freeEpisodes) || s.freeEpisodes < 0) errors.push("series.freeEpisodes: integer >= 0 required");
-    if (s.poster !== undefined && !isSafePath(s.poster)) errors.push("series.poster: must be a safe relative path");
-    if (s.monetization !== undefined && !MODES.includes(s.monetization)) errors.push('series.monetization: must be "off", "demo" or "live"');
-    for (const k of ["genres", "shelves"]) if (s[k] !== undefined && !(Array.isArray(s[k]) && s[k].every(str))) errors.push(`series.${k}: must be an array of non-empty strings`);
-    series.genres = Array.isArray(s.genres) ? [...s.genres] : [];
-    series.shelves = Array.isArray(s.shelves) ? [...s.shelves] : [];
-    for (const k of ["id", "title", "tagline", "genre", "aiLabel", "freeEpisodes", "poster", "monetization"]) if (s[k] !== undefined) series[k] = s[k];
-  }
-  const eps = [];
-  if (!Array.isArray(raw.episodes)) errors.push("episodes: must be an array");
-  else raw.episodes.forEach((e, i) => {
-    const at = `episodes[${i}]`;
-    if (!isObj(e)) { errors.push(`${at}: must be an object`); return; }
-    if (!Number.isInteger(e.n) || e.n !== i + 1) errors.push(`${at}.n: must be ${i + 1} (unique integers from 1, in order)`);
-    const out = { n: e.n };
-    if (e.title !== undefined) out.title = e.title;
-    const playable = e.video !== undefined;
-    if (playable) {
-      if (!isSafePath(e.video)) errors.push(`${at}.video: must be a safe relative path`);
-      if (!str(e.title)) errors.push(`${at}.title: required for a playable episode`);
-      const c = e.captions;
-      if (!(c === "burned" || (isSafePath(c) && c.endsWith(".vtt")))) errors.push(`${at}.captions: must be "burned" or a relative .vtt path`);
-      if (e.poster !== undefined && !isSafePath(e.poster)) errors.push(`${at}.poster: must be a safe relative path`);
-      if (e.durationSec !== undefined && !(typeof e.durationSec === "number" && Number.isFinite(e.durationSec) && e.durationSec > 0)) errors.push(`${at}.durationSec: must be a positive number`);
-      if (e.sources !== undefined && !(Array.isArray(e.sources) && e.sources.every(isSource))) errors.push(`${at}.sources: must be an array of {src, type} (safe path or https URL; type video/mp4, application/vnd.apple.mpegurl or application/x-mpegURL)`);
-      for (const k of ["video", "poster", "captions", "durationSec", "placeholder", "publishedAt", "sources"]) if (e[k] !== undefined) out[k] = e[k];
+  if (raw.schema !== 3) { errors.push("schema: must be 1, 2 or 3"); return fail(); }
+  const legacy = raw.legacy === true && input !== raw; // migrated v1/v2: keep the old error paths ("series.title", "episodes[0].video")
+  if (!isObj(raw.app) || !within(raw.app.name, LIMITS.appName)) errors.push(`app.name: required non-empty string (max ${LIMITS.appName} characters)`);
+  const series = [];
+  if (legacy) {
+    const s = checkSeries(raw.series && raw.series[0] !== undefined ? raw.series[0] : raw.series, "series", "episodes", errors, false);
+    if (s) series.push(s);
+    else if (!Array.isArray(raw.episodes)) errors.push("episodes: must be an array");
+  } else if (!Array.isArray(raw.series) || raw.series.length === 0) errors.push("series: must be a non-empty array");
+  else if (raw.series.length > LIMITS.series) errors.push(`series: at most ${LIMITS.series}`);
+  else raw.series.forEach((s, i) => { const o = checkSeries(s, `series[${i}]`, `series[${i}].episodes`, errors, true); if (o) series.push(o); });
+  const known = new Set();
+  for (const s of series) { if (known.has(s.id)) errors.push(`series: duplicate id ${JSON.stringify(s.id)}`); known.add(s.id); }
+  const shelves = [];
+  if (raw.shelves !== undefined) {
+    if (!Array.isArray(raw.shelves) || raw.shelves.length > LIMITS.shelves) errors.push(`shelves: must be an array (max ${LIMITS.shelves})`);
+    else {
+      const ids = new Set();
+      raw.shelves.forEach((sh, i) => {
+        const at = `shelves[${i}]`;
+        if (!isObj(sh)) { errors.push(`${at}: must be an object`); return; }
+        if (!isId(sh.id)) errors.push(`${at}.id: required, lowercase letters, digits and "-"`);
+        else if (ids.has(sh.id)) errors.push(`${at}.id: duplicate shelf id`);
+        ids.add(sh.id);
+        if (!within(sh.title, LIMITS.shelfTitle)) errors.push(`${at}.title: required non-empty string (max ${LIMITS.shelfTitle} characters)`);
+        const list = sh.seriesIds === undefined ? (errors.push(`${at}.seriesIds: required`), []) : checkIdList(sh.seriesIds, `${at}.seriesIds`, LIMITS.shelfItems, known, errors);
+        shelves.push({ id: sh.id, title: sh.title, seriesIds: list });
+      });
     }
-    eps.push(out);
-  });
+  }
+  const featured = checkIdList(raw.featured, "featured", LIMITS.featured, known, errors);
+  const ranking = checkIdList(raw.ranking, "ranking", LIMITS.ranking, known, errors);
   if (errors.length) return fail();
-  return { ok: true, catalog: { schema: 2, series, episodes: eps }, errors, empty: eps.length === 0 };
+  const catalog = { schema: 3, app: { name: raw.app.name }, series, shelves, featured, ranking };
+  return { ok: true, catalog, errors, empty: series.every((s) => s.episodes.length === 0) };
 }
+
+const views = new WeakMap();
+/**
+ * One series as the existing screens see it: { schema, series: <series without episodes>, episodes }.
+ * Accepts a v3 catalog (series `id`, default the first series), an already single-series catalog (returned as is),
+ * or a bare v3 series. Unknown id / no series -> null. The view adds `genre` (genres[0]) and `shelves` (titles of owner shelves holding it)
+ * so v2-era code keeps behaving identically. Views are cached per catalog object (pure: same input, same output).
+ */
+export function seriesCatalog(x, id) {
+  if (!isObj(x)) return null;
+  if (Array.isArray(x.series)) {
+    const s = id === undefined || id === null ? x.series[0] : x.series.find((y) => isObj(y) && y.id === id);
+    if (!isObj(s)) return null;
+    let m = views.get(x); if (!m) { m = new Map(); views.set(x, m); }
+    if (!m.has(s.id)) m.set(s.id, viewOf(s, x));
+    return m.get(s.id);
+  }
+  if (isObj(x.series)) return x;
+  if (Array.isArray(x.episodes)) return viewOf(x, null);
+  return x;
+}
+function viewOf(s, cat) {
+  const { episodes, ...meta } = s;
+  if (meta.genre === undefined && Array.isArray(meta.genres) && meta.genres.length) meta.genre = meta.genres[0];
+  meta.shelves = cat && Array.isArray(cat.shelves) ? cat.shelves.filter((sh) => Array.isArray(sh.seriesIds) && sh.seriesIds.includes(s.id)).map((sh) => sh.title) : [];
+  return { schema: 3, series: meta, episodes: Array.isArray(episodes) ? episodes : [] };
+}
+/** All series of a v3 catalog ([] otherwise). */
+export const allSeries = (c) => (isObj(c) && Array.isArray(c.series) ? c.series.filter(isObj) : []);

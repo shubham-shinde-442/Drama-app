@@ -1,4 +1,4 @@
-import type { Episode, Entitlements, Catalog, Monetization } from "./types";
+import type { Episode, Entitlements, Catalog, CatalogV3, Monetization, Series } from "./types";
 // Demo entitlements. Pure; `now` is always injected (epoch ms).
 export const WEEK_MS = 7 * 24 * 3600 * 1000;
 
@@ -36,8 +36,16 @@ type Ent = Partial<Entitlements> | null | undefined;
 /** Monetization flag: only "off" switches money off. Absent/unknown behave as "demo"; "live" is inert (same as "demo") until a PaymentProvider exists. */
 // Fail-safe: ONLY the exact string "off" turns money off; anything else ("OFF", null, typos) is treated as demo.
 export const moneyOn = (mode?: string | null): boolean => mode !== "off";
-/** series.monetization of a catalog, "demo" when absent. */
-export const monetizationOf = (catalog: Pick<Catalog, "series"> | null | undefined): Monetization => catalog?.series?.monetization || "demo";
+/** Anything that names a series: a v3 catalog (first series), a single-series view, or a series itself. */
+export type SeriesRef = Pick<Catalog, "series"> | CatalogV3 | Series | null | undefined;
+/** The series a call refers to: a v3 catalog -> its FIRST series; a single-series view {series, episodes} -> .series; else the value itself (a bare series). */
+export const seriesOf = (x: SeriesRef | unknown): Series | null => {
+  if (!x || typeof x !== "object") return null;
+  const v = x as any;
+  return Array.isArray(v.series) ? v.series[0] || null : v.series && typeof v.series === "object" ? v.series : v;
+};
+/** monetization of a series (or of the first series of a catalog / view), "demo" when absent. Only the literal "off" turns money off (moneyOn). */
+export const monetizationOf = (seriesOrCatalog: SeriesRef): Monetization => seriesOf(seriesOrCatalog)?.monetization || "demo";
 
 /** Can the viewer watch this episode now? Coming-soon episodes are never open. mode "off": every playable episode is open. */
 export function isOpen(ep: Episode | null | undefined, freeEpisodes: unknown, ent: Ent, now: number, mode: Monetization = "demo"): boolean {
@@ -54,6 +62,8 @@ export function episodeAccess(ep: Episode | null | undefined, freeEpisodes: unkn
   return isOpen(ep, freeEpisodes, ent, now, mode) ? "unlocked" : "locked";
 }
 
-/** One-liner for call sites: the access tag of `ep` under this catalog's flag and freeEpisodes. */
-export const accessFor = (catalog: Pick<Catalog, "series"> | null | undefined, ep: Episode | null | undefined, ent: Ent, now: number): Access =>
-  episodeAccess(ep, catalog?.series?.freeEpisodes, ent, now, monetizationOf(catalog));
+/** One-liner for call sites: the access tag of `ep` under its series' flag and freeEpisodes (series, view, or v3 catalog = first series). */
+export const accessFor = (catalog: SeriesRef, ep: Episode | null | undefined, ent: Ent, now: number): Access => {
+  const s = seriesOf(catalog);
+  return episodeAccess(ep, s?.freeEpisodes, ent, now, monetizationOf(s));
+};

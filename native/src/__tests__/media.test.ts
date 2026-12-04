@@ -4,10 +4,13 @@ import copyJson from "../data/copy.json";
 import { mediaModule } from "../data/media";
 import { t } from "../data/copy";
 
-test("native: every playable catalog episode has video, poster and captions bundled", () => {
-  for (const e of catalogJson.episodes as { n: number; video?: string; poster?: string; captions?: string }[]) {
-    if (!e.video) continue;
-    for (const p of [e.video, e.poster, e.captions]) assert.ok(mediaModule(p) !== null, `ep ${e.n}: ${p}`);
+test("native: every playable catalog episode has video, poster and captions bundled; every series poster/heroArt too", () => {
+  for (const s of (catalogJson as any).series as { id: string; poster?: string; heroArt?: string; episodes: { n: number; video?: string; poster?: string; captions?: string }[] }[]) {
+    for (const p of [s.poster, s.heroArt]) if (p) assert.ok(mediaModule(p) !== null, `${s.id}: ${p}`);
+    for (const e of s.episodes) {
+      if (!e.video) continue;
+      for (const p of [e.video, e.poster, e.captions]) assert.ok(mediaModule(p) !== null, `${s.id} ep ${e.n}: ${p}`);
+    }
   }
 });
 test("native: copy lookup substitutes variables and falls back to the key", () => {
