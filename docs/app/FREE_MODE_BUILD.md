@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3, W1-10 0fe0a80, W1-11 44515bb (resumed 2026-12-05 after the owner's pause). Wave 1 complete |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3, W1-10 0fe0a80, W1-11 44515bb (resumed 2026-12-05 after the owner's pause). Wave 1 complete. Wave 2a: packages 5c65498, W2-02 05ec36b, CSP/allow-list 9f9a30e, W2-01 7a41a0d. Wave 2b running (W2-03..W2-07) |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -50,6 +50,10 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 ## Manager to-do (between waves)
 - DONE (after W1-10/11): privacy copy names `r12:v2`; web privacy texts say Reset also clears settings (spec 2.23).
 - Native privacy/reset texts (`privacy_body*_native`, `home_reset_confirm_native`) still say Reset clears demo unlocks and keeps preferences. Native resetDevice keeps unlocks in every mode and resets v2 settings, while `r12:ui` prefs are separate. Web money-on `resetDemo` still clears unlocks; native removed `resetDemo`. Reconcile in W3-03 (money stays off, so no user sees it now).
+- Brand: native Logo now draws mark.svg exactly (pinned by fonts.test). render_icons.py draws the outer ring around (256,256) instead of (281,256), so the PNG app icons are off-centre vs mark.svg/icon.svg. Ask owner, then fix render_icons.py and regenerate app/icons + native/assets/images. Retire native/assets/brand/build_icons.py (it would overwrite geometry.ts) and the old ROOM 12 SVGs there (W3-02).
+- Native: 31 `fontWeight` uses in old screens/components still on the system font; Wave 2c screens use `type.*` only.
+- Native packages: `npx expo install` fails on an old react-dom 19.3.1 / react 19.3.0 peer conflict; install with `npm install --force <pkg>@<expo version>` (never --legacy-peer-deps: it drops react-dom and Metro config). expo-doctor: expo 58.0.25 vs ~58.1.1 and patch drift (not acted on).
+- Optional copy key "See all {title}" for distinct shelf link names (W2-01).
 - Rename native `AppState`/`ViewState` once `state.ts`/`progress.ts` retire (W3-02). Web `flow.js resetProgressOnly` is now unused by app.js (W3-01).
 - Maybe a copy key for the bare range tab label "1–25" (W1-06; only `sheet_episodes_range` exists) — decide in W2-38 / web sheet WP.
 - DONE: pending W1-07 markers removed (9e6ec07).
@@ -66,5 +70,5 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 
 ## RESUME POINT (paused by the owner, 2026-12-05)
 - Last WP commit: 44515bb (W1-11).
-- Wave 1 complete. Next: browser smoke (play, reload, progress kept), then Wave 2a: W2-01 WEB-KIT ∥ W2-02 NAT-BRAND.
+- Wave 1 + 2a complete (web smoke passed: v1->v2 migration, progress saved and resumed after reload, no console errors). Wave 2b launched; next Wave 2c.
 - Per WP: rerun web + native suites and the security gate yourself, commit only that WP's files, push with the gh credential command in decision 6.
