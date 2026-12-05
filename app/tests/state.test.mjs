@@ -156,10 +156,12 @@ test("resetDemo keeps likes and myList", () => {
   const s = toggleMyList(toggleLike(defaultState(), 3));
   const r = resetDemo(s); assert.deepEqual(r.likes, [3]); assert.equal(r.myList, true);
 });
-test("store persists likes and myList", async () => {
+test("store persists likes and myList (device state v2)", async () => {
   const { createStore } = await import("../core/store.js");
+  const { seriesView, LEGACY_SERIES_ID: SID } = await import("../core/device.js");
   const st = new MemStorage(); const a = createStore({ getStorage: () => st, now: () => T0 });
-  a.toggleLike(2); a.toggleMyList();
+  a.toggleLike(SID, 2); a.toggleMyList(SID);
   const b = createStore({ getStorage: () => st, now: () => T0 });
-  assert.deepEqual(b.get().likes, [2]); assert.equal(b.get().myList, true);
+  assert.deepEqual(b.get().likes, [{ seriesId: SID, n: 2 }]); assert.deepEqual(b.get().myList, [SID]);
+  const v = seriesView(b.get(), SID); assert.deepEqual([v.likes, v.myList], [[2], true]);
 });

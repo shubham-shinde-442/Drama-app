@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { STATE_KEY, defaultState, sanitizeState, sanitizeProgress, loadState, clearLikesAndList, MAX_STATE_CHARS } from "../core/state.js";
 import { createStore } from "../core/store.js";
+import { DEVICE_KEY, LEGACY_SERIES_ID as SID } from "../core/device.js";
 import { MemStorage } from "./helpers.mjs";
 
 const T0 = 1_700_000_000_000;
@@ -67,12 +68,12 @@ test("RT-14: huge non-JSON or huge arrays fall back fast; unknown keys are dropp
   assert.deepEqual(Object.keys(s3).sort(), Object.keys(defaultState()).sort());
   assert.deepEqual(Object.keys(s3.settings).sort(), ["captions", "muted"]);
 });
-test("RT-14: store commits stay fast after a junk load (every like re-sanitizes)", () => {
+test("RT-14: store commits stay fast after a junk v1 load migrated to v2 (every like re-sanitizes)", () => {
   const s = new MemStorage({ [STATE_KEY]: JSON.stringify({ v: 1, progress: pocProgress() }) });
   const store = createStore({ getStorage: s, now: () => T0 });
-  const [, took] = ms(() => { for (let i = 1; i <= 50; i++) store.toggleLike(i); });
+  const [, took] = ms(() => { for (let i = 1; i <= 50; i++) store.toggleLike(SID, i); });
   assert.equal(store.get().likes.length, 50);
-  assert.ok(Object.keys(store.get().progress).length <= 1000, "junk (oversized) dropped at load, so each commit handles at most the 1000-entry cap");
+  assert.ok(Object.keys(store.get().series[SID]?.progress || {}).length <= 1000, "junk (oversized) dropped at load, so each commit handles at most the 1000-entry cap");
   assert.ok(took < BUDGET_MS, `50 commits took ${took.toFixed(0)} ms`);
 });
 
@@ -86,8 +87,8 @@ test("RT-11: clearLikesAndList clears likes and My List only (progress, settings
 test("RT-11: store.clearLikesAndList persists the cleared likes and list", () => {
   const s = new MemStorage();
   const store = createStore({ getStorage: s, now: () => T0 });
-  store.toggleLike(2); store.toggleMyList();
+  store.toggleLike(SID, 2); store.toggleMyList(SID);
   store.clearLikesAndList();
-  const saved = JSON.parse(s.getItem(STATE_KEY));
-  assert.deepEqual([saved.likes, saved.myList], [[], false]);
+  const saved = JSON.parse(s.getItem(DEVICE_KEY));
+  assert.deepEqual([saved.likes, saved.myList], [[], []]);
 });

@@ -1,11 +1,12 @@
 // Player controller: owns the <video>, seek slider, captions overlay, controls auto-hide, progress saving.
 import { formatTime, seekValueText, seekKeyTarget, clamp } from "./core/time.js";
-import { resumeTime, shouldSave, recordPlayed, markEnded } from "./core/progress.js";
+import { resumeTime, shouldSave } from "./core/progress.js";
 import { parseVtt, activeCueText } from "./core/vtt.js";
 import { captionsMode, episodeCaptionsSource } from "./core/captions.js";
-import { setSetting } from "./core/state.js";
+import { seriesView, LEGACY_SERIES_ID } from "./core/device.js";
 
-export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack, announce }) {
+/** seriesId: the series being played (today's single-series screens: LEGACY_SERIES_ID). Progress is written through store actions. */
+export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack, announce, seriesId = LEGACY_SERIES_ID }) {
   const { root, video: v, bar, timeText, captions, playBtn, ccBtn, muteBtn, nextBtn, spinner, vErr, vErrTitle, vErrBody, vRetry } = els;
   let ep = null, epoch = 0, loaded = false, cues = [], ccFailed = false, lastSaved = 0, lastAria = -10, lastCue = "", raf = 0;
   let idleTimer = 0, stallTimer = 0, spinTimer = 0, dragging = false, isLast = false;
@@ -65,7 +66,7 @@ export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack,
     if (!shouldSave({ lastSavedAt: lastSaved, now: ts, force })) return;
     lastSaved = ts;
     const c = v.currentTime, d = dur();
-    store.update((s) => recordPlayed(s, n, c, d));
+    store.recordPlayed(seriesId, n, c, d);
   }
 
   function teardown() {
@@ -101,7 +102,7 @@ export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack,
     v.poster = ep.poster || "";
     v.src = ep.video;
     lastSaved = 0; lastAria = -10;
-    const saved = store.get().progress[ep.n];
+    const saved = seriesView(store.get(), seriesId).progress[ep.n];
     v.addEventListener("loadedmetadata", () => {
       if (my !== epoch) return;
       const r = resumeTime(saved, v.duration);
@@ -131,7 +132,7 @@ export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack,
   v.addEventListener("ended", () => {
     if (!ep) return;
     const n = ep.n; clearTimeout(stallTimer); paintState();
-    store.update((s) => markEnded(s, n));
+    store.markEnded(seriesId, n, dur());
     onEnded(n);
   });
   const paused = () => v.paused;
@@ -146,11 +147,11 @@ export function createPlayer({ els, t, store, now, onEnded, onBack, onRetryBack,
   els.back.addEventListener("click", () => onBack());
   els.backList.addEventListener("click", () => onRetryBack());
   vRetry.addEventListener("click", () => { if (!ep) return; const e = ep, l = isLast; start(e, l); });
-  muteBtn.addEventListener("click", () => { store.update((s) => setSetting(s, "muted", !s.settings.muted)); paintMute(); poke(); });
+  muteBtn.addEventListener("click", () => { store.setSetting("muted", !store.get().settings.muted); paintMute(); poke(); });
   ccBtn.addEventListener("click", () => {
     poke();
     if (ccBtn.dataset.mode === "unavailable") { announce(t("player_captions_unavailable")); return; }
-    store.update((s) => setSetting(s, "captions", !s.settings.captions)); paintCC();
+    store.setSetting("captions", !store.get().settings.captions); paintCC();
   });
   nextBtn.addEventListener("click", () => { save(true); onEnded(ep && ep.n, true); });
   root.addEventListener("pointermove", poke);

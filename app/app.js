@@ -1,9 +1,10 @@
 // ROOM 12 - app wiring. Logic lives in core/*, this file only connects it to the DOM.
 import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
 import { createStore } from "./core/store.js";
+import { seriesView, LEGACY_SERIES_ID } from "./core/device.js";
 import { validateCatalog, seriesCatalog } from "./core/catalog.js";
 import { accessFor } from "./core/entitlements.js";
-import { homeTargetFor, nextActionFor, isLastPlayable, showMoney, resetProgressOnly } from "./core/flow.js";
+import { homeTargetFor, nextActionFor, isLastPlayable, showMoney } from "./core/flow.js";
 import { createDialog } from "./dialog.js";
 import { createPlayer } from "./player.js";
 import { REPORT_EMAIL, REPORT_REASONS, buildReportMailto } from "./core/report.js";
@@ -38,6 +39,9 @@ const t = makeT(() => copy);
 const tm = (k, vars) => t(!money && ownStr(copy, k + "_free") ? k + "_free" : k, vars);
 const now = () => Date.now() + clockOffset;
 const store = createStore({ getStorage: () => window.localStorage, now });
+// Today's screens show one series; they read its one-series view and write through store actions (device state v2).
+const SID = LEGACY_SERIES_ID;
+const view = () => seriesView(store.get(), SID);
 
 // ---- announcements (persistent live region, text swapped, never display-toggled) ----
 let toastTimer = 0, toastTimer2 = 0;
@@ -75,7 +79,7 @@ const player = createPlayer({
   els: { root: $("player"), video: $("video"), bar: $("bar"), timeText: $("timeText"), captions: $("captions"), playBtn: $("playBtn"), ccBtn: $("ccBtn"),
     muteBtn: $("muteBtn"), nextBtn: $("nextBtn"), spinner: $("spinner"), vErr: $("vErr"), vErrTitle: $("vErrTitle"), vErrBody: $("vErrBody"), vRetry: $("vRetry"),
     h1: $("playerH1"), label: $("epLabel"), back: $("backBtn"), backList: $("vBackList"), tap: $("tapArea") },
-  t, store, now, announce,
+  t, store, now, announce, seriesId: SID,
   onBack: () => goBack(),
   onRetryBack: () => goBack(),
   onEnded: (n, manual) => advance(n),
@@ -99,35 +103,35 @@ function openReport(opener) {
   reportDlg.open(opener);
 }
 
-// Like / My List: state is shared with native (state.likes, state.myList). Buttons are real toggles (aria-pressed).
+// Like / My List: device state shared with native (likes, myList), read through the series view. Buttons are real toggles (aria-pressed).
 function paintRail() {
-  const n = player.current(), st = store.get();
+  const n = player.current(), st = view();
   $("likeBtn").setAttribute("aria-pressed", String(n !== null && st.likes.includes(n)));
   $("listBtn").setAttribute("aria-pressed", String(st.myList));
 }
 function onLike() {
   const n = player.current(); if (n === null) return;
-  store.toggleLike(n); paintRail();
-  announce(t(store.get().likes.includes(n) ? "player_rail_liked" : "player_rail_unliked", { n }));
+  store.toggleLike(SID, n); paintRail();
+  announce(t(view().likes.includes(n) ? "player_rail_liked" : "player_rail_unliked", { n }));
 }
 function onList() {
-  store.toggleMyList(); paintRail();
-  announce(t(store.get().myList ? "player_rail_added" : "player_rail_removed"));
+  store.toggleMyList(SID); paintRail();
+  announce(t(view().myList ? "player_rail_added" : "player_rail_removed"));
 }
 function openLibrary(opener) {
-  const st = store.get();
+  const st = view();
   const fill = (id, rows, emptyKey) => {
     const box = $(id); box.textContent = "";
     if (!rows.length) { box.appendChild(el("p", "libempty", t(emptyKey))); return; }
     for (const r of rows) { const b = el("button", "plan alt", r.label); b.type = "button"; b.addEventListener("click", r.act); box.appendChild(b); }
   };
-  fill("libList", st.myList ? [{ label: catalog.series.title + " - " + t("library_mylist_series"), act: () => { libDlg.close(false); const tgt = homeTargetFor({ catalog, state: store.get(), now: now() }); if (tgt) openEpisode(tgt.n, $("libBtn")); else $("libBtn").focus(); } }] : [], "library_mylist_empty");
+  fill("libList", st.myList ? [{ label: catalog.series.title + " - " + t("library_mylist_series"), act: () => { libDlg.close(false); const tgt = homeTargetFor({ catalog, state: view(), now: now() }); if (tgt) openEpisode(tgt.n, $("libBtn")); else $("libBtn").focus(); } }] : [], "library_mylist_empty");
   fill("libLiked", st.likes.filter((n) => catalog.episodes.some((e) => e.n === n)).map((n) => ({ label: t("ep_label", { n }), act: () => { libDlg.close(false); openEpisode(n, $("libBtn")); } })), "library_liked_empty");
   libDlg.open(opener);
 }
 
 function advance(n) {
-  const a = nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(), now: now() });
+  const a = nextActionFor({ catalog, currentN: n, entitlements: view().entitlements, now: now() });
   if (a.type === "play") { go({ name: "watch", n: a.n }, { replace: true }); announce(t("toast_episode_changed", { n: a.n })); }
   else if (a.type === "paywall") { player.pause(); pwOpener = $("nextBtn"); go({ name: "unlock", n: a.n }, { replace: true }); }
   else { endPending = a.type; announce(t(a.type === "soon" ? "toast_more_soon" : "toast_end_of_series")); goHome(); }
@@ -150,7 +154,7 @@ function renderHome() {
   $("title").textContent = s.title; $("tagline").textContent = s.tagline || ""; $("aiBadge").textContent = s.aiLabel;
   const first = eps.find((e) => e.poster); const poster = s.poster || (first && first.poster) || "";
   if (poster) $("heroImg").src = poster; else $("heroImg").removeAttribute("src");
-  const tgt = homeTargetFor({ catalog, state: store.get(), now: now() });
+  const tgt = homeTargetFor({ catalog, state: view(), now: now() });
   const cta = $("watchBtn");
   cta.hidden = !tgt;
   if (tgt) {
@@ -161,7 +165,7 @@ function renderHome() {
   $("epsHeading").hidden = eps.length === 0;
   const list = $("episodes"); list.textContent = "";
   for (const e of eps) {
-    const acc = accessFor(catalog, e, store.entitlements(), now());
+    const acc = accessFor(catalog, e, view().entitlements, now());
     const li = el("li"), b = el("button", "ep"); b.type = "button"; b.dataset.n = e.n;
     if (acc === "soon") b.setAttribute("aria-disabled", "true");
     const th = el("div", "th");
@@ -179,7 +183,7 @@ function renderHome() {
 function openEpisode(n, opener) {
   const e = catalog.episodes.find((x) => x.n === n);
   if (!e) return;
-  const acc = accessFor(catalog, e, store.entitlements(), now());
+  const acc = accessFor(catalog, e, view().entitlements, now());
   if (acc === "soon") { announce(t("toast_soon")); return; }
   if (acc === "locked") { pwOpener = opener; restoreN = n; go({ name: "unlock", n }); return; }
   restoreN = n; go({ name: "watch", n });
@@ -195,7 +199,7 @@ function fillPaywall(n) {
 function render() {
   if (!catalog) return;
   const raw = parseHash(location.hash);
-  const r = resolveRoute(raw, catalog, store.entitlements(), now());
+  const r = resolveRoute(raw, catalog, view().entitlements, now());
   if (raw.invalid || raw.name !== r.name || raw.n !== r.n) history.replaceState(history.state || { d: 0 }, "", buildHash(r));
   const prev = screen;
 
@@ -209,7 +213,7 @@ function render() {
     show("player"); restoreN = ep.n;
     setTitle(t("page_title_player", { n: ep.n, title: ep.title }));
     if (player.current() !== ep.n) {
-      player.start(ep, isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(), now: now() }));
+      player.start(ep, isLastPlayable({ catalog, currentN: ep.n, entitlements: view().entitlements, now: now() }));
       if (prev !== "player") player.focusBack();
     }
     paintRail();
@@ -315,7 +319,7 @@ async function boot() {
   const unlock = (kind) => {
     if (busy || pwN === null) return; busy = true; setTimeout(() => { busy = false; }, 300);
     const n = pwN;
-    if (kind === "week") store.grantWeekly(); else store.grantEpisode(n);
+    if (kind === "week") store.grantWeekly(); else store.grantEpisode(SID, n);
     paywall.close(false);
     announce(t(kind === "week" ? "toast_unlocked_week" : "toast_unlocked_coins", { n }));
     go({ name: "watch", n }, { replace: true });
@@ -337,7 +341,7 @@ async function boot() {
   $("cfNo").addEventListener("click", () => confirmDlg.close());
   $("cfYes").addEventListener("click", () => {
     const all = $("cfAll").checked; // RT-11: likes and My List are cleared only when the viewer ticks the box
-    if (money) store.resetDemo(); else store.update(resetProgressOnly);
+    if (money) store.resetDemo(); else store.resetDevice();
     if (all) store.clearLikesAndList();
     clearShellCaches(); confirmDlg.close(false); restoreN = null;
     if (catalog) renderHome(); $("resetBtn").focus(); announce(all ? tm("home_reset_done_all") : tm("home_reset_done"));

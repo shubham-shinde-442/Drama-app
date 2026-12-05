@@ -22,7 +22,13 @@ test("rail buttons meet the 44px target and motion is reduce-safe", () => {
   assert.match(read("../tokens.css"), /--player-btn: 44px/);
   assert.ok(!/@keyframes\s+(?!spin)/.test(css) || /prefers-reduced-motion/.test(css + read("../tokens.css")));
 });
-test("web shape matches native persisted fields", () => {
-  const native = read("../../native/src/core/state.ts");
-  assert.match(native, /likes: \[\], myList: false/);
+test("web device state limits and key match native device.ts", async () => {
+  const web = await import("../core/device.js"), native = read("../../native/src/core/device.ts");
+  const names = ["DEVICE_KEY", "STATE_KEY_V1", "LEGACY_SERIES_ID", "MAX_SERIES", "MAX_HISTORY", "MAX_REMINDERS", "MAX_RECENT", "MAX_QUERY", "MAX_TIPS", "MAX_ITEMS", "MAX_EPISODE"];
+  for (const k of names) {
+    const m = native.match(new RegExp(`export const ${k}(?:: [A-Za-z]+)? = ([^;]+);`));
+    assert.ok(m, k + " missing in device.ts");
+    assert.deepEqual(JSON.parse(m[1].trim()), web[k], k);
+  }
+  assert.match(native, /likes: \[\], myList: \[\]/, "native default likes / myList are lists like web");
 });
