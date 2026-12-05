@@ -1,1 +1,45 @@
-/* Stub created by W2-03; owned by the matching Wave 2c WP. */
+/* Home > New (W2-11; board New.dc.html). Tokens only (tokens.css); no new colour values. */
+.newtab { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter) var(--sp-6); }
+.newtab__section { padding-top: var(--sp-4); }
+.newtab__section + .newtab__section { padding-top: var(--sp-6); }
+.newtab__h { margin: 0 0 var(--sp-3); font: var(--fw-heavy) var(--type-section)/var(--lh-tight) var(--font-display); }
+.newtab__empty { margin: var(--sp-6) 0; color: var(--c-text-muted); font: var(--fw-medium) var(--fs-md)/var(--lh-body) var(--font-sans); }
+
+.newtab-soon, .newtab-rel { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--card-gap);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); }
+.newtab-soon__item, .newtab-rel__item { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+
+/* Coming soon row: date, dashed placeholder card (series, EP n, Coming soon), Remind me */
+.newtab-soon__date { font: var(--fw-bold) var(--fs-xs)/1.3 var(--font-sans); color: var(--c-soon); }
+.newtab-soon__date--tba { color: var(--c-text-muted); }
+.newtab-soon__card { aspect-ratio: 2 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
+  padding: var(--sp-2); border: 1px solid var(--c-border); border-radius: var(--r-card); background: var(--c-surface); text-align: center; min-height: 0; }
+.newtab-soon__series { font: var(--fw-semibold) var(--fs-xs)/1.3 var(--font-sans); color: var(--c-text-muted); overflow-wrap: anywhere; }
+.newtab-soon__ep { font: var(--fw-heavy) var(--type-title)/1.1 var(--font-display); color: var(--c-text); }
+.newtab-soon__tag { font: var(--fw-regular) var(--type-tag)/1.3 var(--font-sans); color: var(--c-text-muted); }
+.newtab .reminder-toggle { width: 100%; min-height: var(--hit-min); justify-content: center; gap: var(--sp-1); padding: 0 var(--sp-2);
+  font-size: var(--fs-xs); }
+.newtab .reminder-toggle[aria-pressed="false"] { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary); }
+.newtab .reminder-toggle[aria-pressed="false"]:active { background: var(--c-primary-pressed); }
+.newtab .reminder-toggle[aria-pressed="true"] { background: var(--c-surface-2); color: var(--c-text); border-color: var(--c-border); border-radius: var(--r-md); }
+.newtab .reminder-toggle[aria-pressed="true"] .kit-icon { color: var(--c-free); }
+.newtab .reminder-toggle .kit-icon { width: 16px; height: 16px; flex: none; }
+
+/* New releases: episode card (whole card one link) */
+.newtab-rel__card { display: flex; flex-direction: column; gap: var(--sp-1); color: var(--c-text); text-decoration: none; border-radius: var(--r-card); min-width: 0; }
+.newtab-rel__card:focus-visible { outline: var(--focus-width) solid var(--focus-color); outline-offset: var(--focus-offset); }
+.newtab-rel__art { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: var(--r-card); overflow: hidden; background: var(--c-placeholder); margin-bottom: var(--sp-1); }
+.newtab-rel__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.newtab-rel__art .kit-tag { position: absolute; top: var(--sp-2); left: var(--sp-2); }
+.newtab-rel__art .kit-ai { position: absolute; bottom: var(--sp-2); left: var(--sp-2); }
+.newtab-rel__card:active .newtab-rel__art { filter: brightness(0.85); transform: scale(0.97); }
+.newtab-rel__title { font: var(--fw-bold) var(--fs-sm)/1.25 var(--font-sans);
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.newtab-rel__series { font: var(--fw-regular) var(--fs-xs)/1.3 var(--font-sans); color: var(--c-text-muted); }
+
+@media (min-width: 768px) {
+  .newtab-soon, .newtab-rel { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newtab-rel__card:active .newtab-rel__art { transform: none; }
+}
