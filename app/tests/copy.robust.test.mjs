@@ -59,7 +59,7 @@ test("RT-15: boot validates copy and shows a visible error screen with Retry ins
 test("RT-11: privacy text (both modes) names likes and My List and says what Reset keeps or clears", () => {
   for (const k of ["privacy_body", "privacy_body_free"]) {
     assert.match(copy[k], /likes/i, k); assert.match(copy[k], /My List/, k);
-    assert.match(copy[k], /r12:v1/, k);
+    assert.match(copy[k], /r12:v2/, k);
     assert.match(copy[k], new RegExp(copy.home_reset_also_clear.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")), k + " must name the clear option");
   }
 });

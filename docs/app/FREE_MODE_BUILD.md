@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3 (resumed 2026-12-05 after the owner's pause); 1c running |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3, W1-10 0fe0a80, W1-11 44515bb (resumed 2026-12-05 after the owner's pause). Wave 1 complete |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -48,7 +48,9 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - Not installed (native): expo-notifications, clipboard, expo-sharing, expo-localization; expo-font comes only via expo.
 
 ## Manager to-do (between waves)
-- Privacy copy (`privacy_body*`, web and `_native`) names the key `r12:v1`; after W1-10/11 it must say `r12:v2` (copy.json + sync-copy).
+- DONE (after W1-10/11): privacy copy names `r12:v2`; web privacy texts say Reset also clears settings (spec 2.23).
+- Native privacy/reset texts (`privacy_body*_native`, `home_reset_confirm_native`) still say Reset clears demo unlocks and keeps preferences. Native resetDevice keeps unlocks in every mode and resets v2 settings, while `r12:ui` prefs are separate. Web money-on `resetDemo` still clears unlocks; native removed `resetDemo`. Reconcile in W3-03 (money stays off, so no user sees it now).
+- Rename native `AppState`/`ViewState` once `state.ts`/`progress.ts` retire (W3-02). Web `flow.js resetProgressOnly` is now unused by app.js (W3-01).
 - Maybe a copy key for the bare range tab label "1–25" (W1-06; only `sheet_episodes_range` exists) — decide in W2-38 / web sheet WP.
 - DONE: pending W1-07 markers removed (9e6ec07).
 - W1-11: add `r12:v2` to native persist.ts KEYS (W1-02 report).
@@ -63,6 +65,6 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - `resetDevice` keeps `firstRunDone` and clears `tipsDismissed` (spec 2.23 + ADR); spec 3.2's "clears firstRun/tips" line is stale (doc fix in W3-03).
 
 ## RESUME POINT (paused by the owner, 2026-12-05)
-- Last commit: c39066c (W1-02). Tree clean; a partial app/core/search.js from the stopped W1-05 run was deleted.
-- Next: relaunch W1-03, W1-04, W1-05, W1-06 in parallel (disjoint files; briefs = the WP sections in FREE_MODE_WORK_PACKAGES.md + "How to read and run"), then W1-10 ∥ W1-11, then Wave 2a.
+- Last WP commit: 44515bb (W1-11).
+- Wave 1 complete. Next: browser smoke (play, reload, progress kept), then Wave 2a: W2-01 WEB-KIT ∥ W2-02 NAT-BRAND.
 - Per WP: rerun web + native suites and the security gate yourself, commit only that WP's files, push with the gh credential command in decision 6.
