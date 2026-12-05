@@ -1,0 +1,53 @@
+/* App shell (W2-03): header, tab bar, Home sub-tabs, screen sections, toast placement, layout widths.
+   Layout class on <html>: layout-phone (< 768), layout-tablet (768-1023), layout-desktop (>= 1024). Tokens in tokens.css. */
+#app { max-width: var(--app-max-width); }
+html.layout-tablet #app { max-width: 100%; }
+html.layout-desktop #app { max-width: var(--content-max); }
+.scr { min-height: 50dvh; }
+html.sh-has-tabbar #main { padding-bottom: calc(64px + var(--safe-b)); }
+
+/* ---- header ---- */
+.sh-hdr { position: sticky; top: 0; z-index: var(--z-player); background: var(--c-bg); padding: calc(var(--safe-t) + var(--sp-2)) var(--gutter) 0; }
+.sh-hdr__row { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; }
+.sh-logo { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; color: var(--c-text); text-decoration: none; font-family: var(--font-display); font-weight: var(--fw-heavy); font-size: var(--type-section); }
+.sh-logo__mark { width: 32px; height: 32px; border-radius: var(--r-sm); }
+.sh-topnav { display: none; }
+.sh-topnav__list, .sh-tabbar__list { list-style: none; margin: 0; padding: 0; display: flex; }
+.sh-search { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; min-width: 44px; padding: 0 var(--sp-3); border-radius: var(--r-pill); background: var(--c-surface-2); color: var(--c-text-muted); text-decoration: none; font-size: var(--type-body); }
+.sh-search__hint { display: none; }
+.sh-me { display: none; }
+.sh-subtabs .kit-subtabs { margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); }
+
+/* desktop: logo, Home / For You / My List, search field, Me icon button */
+html.layout-desktop .sh-hdr { padding-left: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--sp-8))); padding-right: var(--sp-8); }
+html.layout-desktop .sh-topnav { display: block; margin-left: var(--sp-6); }
+html.layout-desktop .sh-topnav__list { gap: var(--sp-2); }
+.sh-toplink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--c-text-muted); text-decoration: none; font-size: var(--type-tab); font-weight: var(--fw-semibold); }
+.sh-toplink .kit-icon { display: none; }
+.sh-toplink[aria-current="page"] { color: var(--c-text); font-weight: var(--fw-heavy); }
+html.layout-desktop .sh-search { min-width: 240px; }
+html.layout-desktop .sh-search__hint { display: inline; }
+html.layout-desktop .sh-me { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c-surface-2); color: var(--c-text); }
+html.layout-desktop .sh-me[aria-current="page"] { color: var(--c-primary); }
+
+/* ---- tab bar (phone, tablet): 4 tabs, active = filled pink icon + bold label + aria-current ---- */
+.sh-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-player); background: var(--c-bg); border-top: 1px solid var(--c-divider); padding-bottom: var(--safe-b); }
+.sh-tabbar__list { max-width: var(--app-max-width); margin: 0 auto; }
+html.layout-tablet .sh-tabbar__list { max-width: 100%; }
+.sh-tabbar__list > li { flex: 1; }
+.sh-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 49px; min-width: 44px; padding: var(--sp-1) 0; color: var(--c-text-muted); text-decoration: none; font-size: var(--type-meta); font-weight: var(--fw-semibold); }
+.sh-tab[aria-current="page"] { color: var(--c-primary); font-weight: var(--fw-heavy); }
+.sh-tab[aria-current="page"] .kit-icon { fill: currentColor; }
+
+/* ---- money-on demo notice ---- */
+.sh-demo { padding: var(--sp-4) var(--gutter); color: var(--c-text-muted); font-size: var(--fs-xs); }
+
+/* ---- toast: above the tab bar, never covering it; action button only with an action ---- */
+.toast { display: flex; align-items: center; gap: var(--sp-3); }
+.toast.show .toast-action { pointer-events: auto; }
+.toast-action { min-height: 44px; padding: 0 var(--sp-3); background: none; border: 0; color: var(--c-on-primary); background: var(--c-primary); border-radius: var(--r-md); font-weight: var(--fw-bold); }
+html.sh-has-tabbar .toast { bottom: calc(64px + var(--sp-3) + var(--safe-b)); }
+
+/* ---- player overlay / aside hosts (W2-16, W2-17 fill them) ---- */
+#playerOverlay { position: fixed; inset: 0; z-index: var(--z-sheet); pointer-events: none; }
+#playerOverlay > * { pointer-events: auto; }

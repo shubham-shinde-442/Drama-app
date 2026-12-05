@@ -1,21 +1,23 @@
-// ROOM 12 - app wiring. Logic lives in core/*, this file only connects it to the DOM.
-import { parseHash, buildHash, resolveRoute, backPlan } from "./core/router.js";
+// DramaClips - app wiring (W2-03 shell). Logic lives in core/*, screens in ui/*; this file boots and connects them.
+// Screen registry and chrome: ui/shell.js. Every screen module: render(root, ctx, route) / optional leave().
+import { parseHash, buildHash, resolveRoute2, historyMode, backPlan } from "./core/router.js";
 import { createStore } from "./core/store.js";
-import { seriesView, LEGACY_SERIES_ID } from "./core/device.js";
-import { validateCatalog, seriesCatalog } from "./core/catalog.js";
-import { accessFor } from "./core/entitlements.js";
-import { homeTargetFor, nextActionFor, isLastPlayable, showMoney } from "./core/flow.js";
+import { seriesView } from "./core/device.js";
+import { validateCatalog, seriesCatalog, allSeries } from "./core/catalog.js";
+import { nextActionFor, isLastPlayable, showMoney } from "./core/flow.js";
+import { ranking } from "./core/home.js";
 import { createDialog } from "./dialog.js";
 import { createPlayer } from "./player.js";
-import { REPORT_EMAIL, REPORT_REASONS, buildReportMailto } from "./core/report.js";
+import { useCopy } from "./ui/kit.js";
+import { createShell, createScreens, createSheets, createToaster, layoutFor, tabFor, OVERLAY_LOADERS } from "./ui/shell.js";
 
 const $ = (id) => document.getElementById(id);
-let copy = {}, catalog = null, fullCatalog = null, screen = "none", pwN = null, pwOpener = null, endPending = null, restoreN = null, clockOffset = 0, money = true;
+let copy = {}, catalog = null, clockOffset = 0, money = true, route = null, pwN = null, pwOpener = null, layout = "phone", lastHomeRoute = { name: "home" };
 // ---- copy (pure) ----
 // RT-15: copy.json is untrusted. Only an object with string values is used; t() always returns a string and never throws.
 // Built-in strings cover the screen shown when copy.json itself cannot be loaded (keep equal to copy.json where the key exists).
 const FALLBACK_COPY = Object.freeze({
-  app_name: "ROOM 12", ai_badge_series: "AI-generated fictional series", error_retry: "Try again",
+  app_name: "DramaClips", ai_badge_series: "AI-generated fictional series", error_retry: "Try again",
   error_copy_title: "We couldn't load the app.", error_copy_body: "Check your connection and try again.",
 });
 const ownStr = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === "string";
@@ -39,154 +41,84 @@ const t = makeT(() => copy);
 const tm = (k, vars) => t(!money && ownStr(copy, k + "_free") ? k + "_free" : k, vars);
 const now = () => Date.now() + clockOffset;
 const store = createStore({ getStorage: () => window.localStorage, now });
-// Today's screens show one series; they read its one-series view and write through store actions (device state v2).
-const SID = LEGACY_SERIES_ID;
-const view = () => seriesView(store.get(), SID);
+const firstSeriesId = () => { const s = allSeries(catalog)[0]; return s ? s.id : null; };
+const viewOf = (sid) => seriesView(store.get(), sid);
+const seriesOf = (sid) => seriesCatalog(catalog, sid);
 
-// ---- announcements (persistent live region, text swapped, never display-toggled) ----
-let toastTimer = 0, toastTimer2 = 0;
-function announce(msg) {
-  const s = $("status");
-  clearTimeout(toastTimer); clearTimeout(toastTimer2); s.classList.remove("show"); s.textContent = "";
-  toastTimer2 = setTimeout(() => { s.textContent = msg; s.classList.add("show"); toastTimer = setTimeout(() => s.classList.remove("show"), 6000); }, 30);
-}
-store.subscribe(() => { if (store.takeStorageNotice()) announce(t("toast_storage_blocked")); });
+// ---- shell: toast, chrome, screens, sheets ----
+const toaster = createToaster();
+const toast = (msg, opts) => toaster.toast(msg, opts);
+store.subscribe(() => { if (store.takeStorageNotice()) toast(t("toast_storage_blocked")); });
 
-// ---- navigation: pushState for home->watch / ->unlock / legal, replaceState for episode-to-episode ----
+// ctx handed to every ui/* module (catalog = the full v3 catalog; read one series with seriesCatalog(ctx.catalog, id)).
+const ctx = {
+  t, tm, store, now,
+  get catalog() { return catalog; },
+  go: (r, opts) => go(r, opts),
+  back: () => goBack(),
+  toast,
+  openSheet: (name, params) => sheets.open(name, params),
+  layout: () => layout,
+};
+let shell = null; // built once copy is loaded (its labels come from copy)
+const screens = createScreens({ ctx });
+const sheets = createSheets({ ctx, inertEls: () => [$("app")] });
+
+// ---- navigation (ADR-010 3.1): historyMode decides push/replace; depth counts the app's own pushed entries ----
 const depth = () => (history.state && Number.isInteger(history.state.d) ? history.state.d : 0);
-function go(route, { replace = false } = {}) {
-  const url = buildHash(route);
-  if (replace) history.replaceState({ d: depth() }, "", url); else history.pushState({ d: depth() + 1 }, "", url);
+function go(to, { retap = false } = {}) {
+  const mode = historyMode(route, to, { retap });
+  const url = buildHash(to);
+  if (mode === "replace") history.replaceState({ d: depth() }, "", url); else history.pushState({ d: depth() + 1 }, "", url);
   render();
 }
-function goBack() { if (backPlan(depth()) === "back") history.back(); else go({ name: "home" }, { replace: true }); }
-function goHome() { if (depth() > 0) history.go(-depth()); else go({ name: "home" }, { replace: true }); }
+function goBack() { if (backPlan(depth()) === "back") history.back(); else go({ name: "home" }, { retap: true }); }
 
-// Reset demo also drops this app's service-worker caches (named r12-shell-*), nothing else (Q-C-3).
-function clearShellCaches() {
-  if (!("caches" in window)) return;
-  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("r12-shell-")).map((k) => caches.delete(k)))).catch(() => {});
+// ---- dialogs (money-on paywall only; free mode removes it) ----
+const paywall = $("paywall") ? createDialog({ wrap: $("paywall"), inertEls: [$("app")], onRequestClose: () => goBack() }) : null;
+
+// ---- player (app/player.js, owned by W2-16). Today's catalog has one series; the player records progress for it. ----
+let player = null;
+function makePlayer(sid) {
+  return createPlayer({
+    els: { root: $("player"), video: $("video"), bar: $("bar"), timeText: $("timeText"), captions: $("captions"), playBtn: $("playBtn"), ccBtn: $("ccBtn"),
+      muteBtn: $("muteBtn"), nextBtn: $("nextBtn"), spinner: $("spinner"), vErr: $("vErr"), vErrTitle: $("vErrTitle"), vErrBody: $("vErrBody"), vRetry: $("vRetry"),
+      h1: $("playerH1"), label: $("epLabel"), back: $("backBtn"), backList: $("vBackList"), tap: $("tapArea") },
+    t, store, now, announce: (m) => toast(m, { replace: true }), seriesId: sid,
+    onBack: () => goBack(),
+    onRetryBack: () => go({ name: "series", seriesId: sid }),
+    onEnded: (n, manual) => onEnded(sid, n, manual),
+  });
 }
-
-// ---- dialogs ----
-const paywall = createDialog({ wrap: $("paywall"), inertEls: [$("app")], onRequestClose: () => goBack() });
-const confirmDlg = createDialog({ wrap: $("confirm"), inertEls: [$("app")], onRequestClose: () => confirmDlg.close() });
-
-const libDlg = createDialog({ wrap: $("library"), inertEls: [$("app")], onRequestClose: () => libDlg.close() });
-const reportDlg = createDialog({ wrap: $("report"), inertEls: [$("app")], onRequestClose: () => reportDlg.close() });
-
-const player = createPlayer({
-  els: { root: $("player"), video: $("video"), bar: $("bar"), timeText: $("timeText"), captions: $("captions"), playBtn: $("playBtn"), ccBtn: $("ccBtn"),
-    muteBtn: $("muteBtn"), nextBtn: $("nextBtn"), spinner: $("spinner"), vErr: $("vErr"), vErrTitle: $("vErrTitle"), vErrBody: $("vErrBody"), vRetry: $("vRetry"),
-    h1: $("playerH1"), label: $("epLabel"), back: $("backBtn"), backList: $("vBackList"), tap: $("tapArea") },
-  t, store, now, announce, seriesId: SID,
-  onBack: () => goBack(),
-  onRetryBack: () => goBack(),
-  onEnded: (n, manual) => advance(n),
-});
-
-// Report this episode: each reason is a plain link (href set with DOM APIs, no markup strings). Tapping it hands off to the user's mail app; the app sends nothing.
-function openReport(opener) {
-  const n = player.current();
-  if (n === null) return;
-  player.pause();
-  const box = $("rpReasons"); box.textContent = "";
-  for (const r of REPORT_REASONS) {
-    const url = buildReportMailto({ email: REPORT_EMAIL, series: catalog.series.id, episode: n, reason: r });
-    const a = el("a", "plan alt", t("report_reason_" + r));
-    if (url) a.setAttribute("href", url);
-    else a.setAttribute("aria-disabled", "true");
-    a.addEventListener("click", () => setTimeout(() => reportDlg.close(), 0));
-    box.appendChild(a);
+// Episode end: ui/upnext.js (W2-17) takes over when its render returns true; until then (stub) the old flow plays the next one.
+async function onEnded(sid, n, manual) {
+  if (!manual) {
+    try {
+      const mod = await OVERLAY_LOADERS.upnext();
+      if (await mod.render($("playerOverlay"), ctx, { name: "upnext", seriesId: sid, n })) return;
+    } catch (e) { console.error("upnext:", e); }
   }
-  $("rpFallback").textContent = t("report_fallback", { address: REPORT_EMAIL });
-  reportDlg.open(opener);
+  const a = nextActionFor({ catalog: seriesOf(sid), currentN: n, entitlements: viewOf(sid).entitlements, now: now() });
+  if (a.type === "play") { go({ name: "watch", seriesId: sid, n: a.n }); toast(t("toast_episode_changed", { n: a.n }), { replace: true }); }
+  else if (a.type === "paywall") { player.pause(); pwOpener = $("nextBtn"); go({ name: "unlock", seriesId: sid, n: a.n }); }
+  else { toast(t(a.type === "soon" ? "toast_more_soon" : "toast_end_of_series"), { replace: true }); go({ name: "series", seriesId: sid }); }
 }
 
-// Like / My List: device state shared with native (likes, myList), read through the series view. Buttons are real toggles (aria-pressed).
+// Like / My List rail in the #player block (device state shared with native). Report opens the W2-19 sheet.
 function paintRail() {
-  const n = player.current(), st = view();
+  const n = player.current(), sid = route && route.seriesId, st = viewOf(sid);
   $("likeBtn").setAttribute("aria-pressed", String(n !== null && st.likes.includes(n)));
   $("listBtn").setAttribute("aria-pressed", String(st.myList));
 }
 function onLike() {
-  const n = player.current(); if (n === null) return;
-  store.toggleLike(SID, n); paintRail();
-  announce(t(view().likes.includes(n) ? "player_rail_liked" : "player_rail_unliked", { n }));
+  const n = player.current(), sid = route && route.seriesId; if (n === null || !sid) return;
+  store.toggleLike(sid, n); paintRail();
+  toast(t(viewOf(sid).likes.includes(n) ? "player_rail_liked" : "player_rail_unliked", { n }), { replace: true });
 }
 function onList() {
-  store.toggleMyList(SID); paintRail();
-  announce(t(view().myList ? "player_rail_added" : "player_rail_removed"));
-}
-function openLibrary(opener) {
-  const st = view();
-  const fill = (id, rows, emptyKey) => {
-    const box = $(id); box.textContent = "";
-    if (!rows.length) { box.appendChild(el("p", "libempty", t(emptyKey))); return; }
-    for (const r of rows) { const b = el("button", "plan alt", r.label); b.type = "button"; b.addEventListener("click", r.act); box.appendChild(b); }
-  };
-  fill("libList", st.myList ? [{ label: catalog.series.title + " - " + t("library_mylist_series"), act: () => { libDlg.close(false); const tgt = homeTargetFor({ catalog, state: view(), now: now() }); if (tgt) openEpisode(tgt.n, $("libBtn")); else $("libBtn").focus(); } }] : [], "library_mylist_empty");
-  fill("libLiked", st.likes.filter((n) => catalog.episodes.some((e) => e.n === n)).map((n) => ({ label: t("ep_label", { n }), act: () => { libDlg.close(false); openEpisode(n, $("libBtn")); } })), "library_liked_empty");
-  libDlg.open(opener);
-}
-
-function advance(n) {
-  const a = nextActionFor({ catalog, currentN: n, entitlements: view().entitlements, now: now() });
-  if (a.type === "play") { go({ name: "watch", n: a.n }, { replace: true }); announce(t("toast_episode_changed", { n: a.n })); }
-  else if (a.type === "paywall") { player.pause(); pwOpener = $("nextBtn"); go({ name: "unlock", n: a.n }, { replace: true }); }
-  else { endPending = a.type; announce(t(a.type === "soon" ? "toast_more_soon" : "toast_end_of_series")); goHome(); }
-}
-
-// ---- rendering ----
-const SECTIONS = ["home", "player", "endscreen", "catErr", "legal"];
-function show(name) {
-  SECTIONS.forEach((s) => { $(s).hidden = s !== name; });
-  $("foot").hidden = name === "player";
-  screen = name;
-}
-function setTitle(s) { document.title = s; }
-
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-
-function renderHome() {
-  const s = catalog.series, eps = catalog.episodes;
-  const fl = tm("home_free_line"); $("freeLine").textContent = fl; $("freeLine").hidden = !fl; // free mode only: base copy is empty
-  $("title").textContent = s.title; $("tagline").textContent = s.tagline || ""; $("aiBadge").textContent = s.aiLabel;
-  const first = eps.find((e) => e.poster); const poster = s.poster || (first && first.poster) || "";
-  if (poster) $("heroImg").src = poster; else $("heroImg").removeAttribute("src");
-  const tgt = homeTargetFor({ catalog, state: view(), now: now() });
-  const cta = $("watchBtn");
-  cta.hidden = !tgt;
-  if (tgt) {
-    cta.textContent = tgt.kind === "continue" ? t("home_cta_continue", { n: tgt.n }) : tgt.kind === "again" ? t("home_cta_again_n", { n: tgt.n }) : t("home_cta_watch_n", { n: tgt.n });
-    cta.onclick = () => openEpisode(tgt.n, cta);
-  }
-  $("emptyMsg").hidden = eps.length > 0; $("emptyMsg").textContent = t("home_empty");
-  $("epsHeading").hidden = eps.length === 0;
-  const list = $("episodes"); list.textContent = "";
-  for (const e of eps) {
-    const acc = accessFor(catalog, e, view().entitlements, now());
-    const li = el("li"), b = el("button", "ep"); b.type = "button"; b.dataset.n = e.n;
-    if (acc === "soon") b.setAttribute("aria-disabled", "true");
-    const th = el("div", "th");
-    if (e.poster) { const im = el("img"); im.src = e.poster; im.alt = ""; im.loading = "lazy"; im.width = 64; im.height = 96; im.addEventListener("error", () => im.remove()); th.appendChild(im); }
-    const meta = el("div", "meta");
-    meta.appendChild(el("b", "", t("ep_label", { n: e.n })));
-    meta.appendChild(el("span", "", acc === "soon" ? t("ep_title_soon") : e.title + (e.placeholder ? " " + t("ep_sample_video") : "")));
-    b.append(th, meta);
-    if (acc !== "open") b.appendChild(el("span", "tag " + acc, t("ep_tag_" + acc))); // free mode: no tag except "Soon"
-    b.addEventListener("click", () => openEpisode(e.n, b));
-    li.appendChild(b); list.appendChild(li);
-  }
-}
-
-function openEpisode(n, opener) {
-  const e = catalog.episodes.find((x) => x.n === n);
-  if (!e) return;
-  const acc = accessFor(catalog, e, view().entitlements, now());
-  if (acc === "soon") { announce(t("toast_soon")); return; }
-  if (acc === "locked") { pwOpener = opener; restoreN = n; go({ name: "unlock", n }); return; }
-  restoreN = n; go({ name: "watch", n });
+  const sid = route && route.seriesId; if (!sid) return;
+  store.toggleMyList(sid); paintRail();
+  toast(t(viewOf(sid).myList ? "player_rail_added" : "player_rail_removed"), { replace: true });
 }
 
 function fillPaywall(n) {
@@ -196,133 +128,166 @@ function fillPaywall(n) {
   $("planCoins").setAttribute("aria-label", t("paywall_coins_button_aria", { n }));
 }
 
-function render() {
+// ---- rendering ----
+function resolve(raw) {
+  const sid = raw.seriesId || firstSeriesId();
+  return resolveRoute2(raw, catalog, sid ? viewOf(sid).entitlements : undefined, now(), { hasRanking: ranking(catalog).length > 0 });
+}
+/** keepSheets: a layout change repaints without closing open sheets. */
+function render(keepSheets = false) {
   if (!catalog) return;
   const raw = parseHash(location.hash);
-  const r = resolveRoute(raw, catalog, view().entitlements, now());
-  if (raw.invalid || raw.name !== r.name || raw.n !== r.n) history.replaceState(history.state || { d: 0 }, "", buildHash(r));
-  const prev = screen;
+  const r = resolve(raw);
+  if (raw.invalid || buildHash(raw) !== buildHash(r)) history.replaceState(history.state || { d: 0 }, "", buildHash(r)); // legacy #/watch/N, bad ids
+  const prev = route; route = r;
+  if (["home", "new", "ranking", "categories"].includes(r.name)) lastHomeRoute = r;
+  if (!keepSheets) sheets.closeAll();
+  if (paywall && r.name !== "unlock" && paywall.isOpen()) { paywall.close(true); pwOpener = null; }
 
-  if (r.name !== "home" && libDlg.isOpen()) libDlg.close(false);
-  if (r.name !== "watch" && reportDlg.isOpen()) reportDlg.close(false);
-  const closedPw = r.name !== "unlock" && paywall.isOpen();
-  if (closedPw) { paywall.close(true); pwOpener = null; }
-
-  if (r.name === "watch") {
-    const ep = catalog.episodes.find((e) => e.n === r.n);
-    show("player"); restoreN = ep.n;
-    setTitle(t("page_title_player", { n: ep.n, title: ep.title }));
+  if (r.name === "watch" || (r.name === "unlock" && money && player && player.current() !== null)) {
+    const sid = r.seriesId || firstSeriesId();
+    const view = seriesOf(sid);
+    const ep = view && view.episodes.find((e) => e.n === r.n);
+    shell.paint(r, { catalog, layout }); screens.show(r, layout);
+    $("player").hidden = false;
+    if (!player) player = makePlayer(sid);
+    if (r.name === "unlock") {
+      fillPaywall(r.n); pwN = r.n; player.pause();
+      if (paywall && !paywall.isOpen()) paywall.open(pwOpener);
+      return;
+    }
+    document.title = t("page_title_player", { n: ep.n, title: ep.title });
     if (player.current() !== ep.n) {
-      player.start(ep, isLastPlayable({ catalog, currentN: ep.n, entitlements: view().entitlements, now: now() }));
-      if (prev !== "player") player.focusBack();
+      player.start(ep, isLastPlayable({ catalog: view, currentN: ep.n, entitlements: viewOf(sid).entitlements, now: now() }));
+      if (!prev || prev.name !== "watch") player.focusBack();
     }
     paintRail();
     return;
   }
-  if (r.name === "unlock" && money) {
-    fillPaywall(r.n); pwN = r.n; restoreN = r.n;
-    if (player.current() !== null) { player.pause(); show("player"); } else if (screen !== "home") { show("home"); setTitle(catalog.series.title); renderHome(); }
-    if (!paywall.isOpen()) paywall.open(pwOpener);
-    return;
-  }
-  if (r.name === "terms" || r.name === "privacy") {
-    player.stop(); show("legal");
-    $("legalTitle").textContent = t(r.name + "_title"); $("legalBody").textContent = tm(r.name + "_body");
-    $("legalTodoTitle").textContent = t(r.name + "_owner_todo_title"); $("legalTodo").textContent = tm(r.name + "_owner_todo");
-    setTitle(t(r.name + "_title") + " - " + catalog.series.title);
-    $("legalTitle").setAttribute("tabindex", "-1"); $("legalTitle").focus();
-    return;
-  }
-  // home
-  const wasPlayer = prev === "player";
-  player.stop();
-  if (endPending) {
-    const kind = endPending; endPending = null;
-    show("endscreen"); setTitle(t("end_title") + " - " + catalog.series.title);
-    $("endTitle").textContent = t("end_title"); $("endBody").textContent = t("end_body");
-    $("endAgain").textContent = t("end_watch_again"); $("endHome").textContent = t("end_home");
-    $("endTitle").setAttribute("tabindex", "-1"); $("endTitle").focus();
-    return;
-  }
-  show("home"); setTitle(catalog.series.title); renderHome();
-  if (wasPlayer || prev === "legal" || prev === "endscreen" || prev === "catErr") { const row = document.querySelector(`.ep[data-n="${restoreN}"]`); (row || $("watchBtn")).focus(); }
-  const a0 = document.activeElement;
-  if (a0 === document.body || (closedPw && (!a0.isConnected || a0.closest("[hidden]")))) { const row = document.querySelector(`.ep[data-n="${restoreN}"]`) || $("watchBtn"); if (row && !row.hidden) row.focus(); }
+  if (player) player.stop();
+  $("player").hidden = true;
+  document.title = t("app_name");
+  const shown = r.name === "unlock" ? { name: "home" } : r; // free mode never resolves to unlock
+  shell.paint(shown, { catalog, layout });
+  if (r.name === "unlock" && paywall) { fillPaywall(r.n); pwN = r.n; if (!paywall.isOpen()) paywall.open(pwOpener); } // money on, nothing playing: paywall over Home
+  screens.show(shown, layout).then(() => {
+    const a = document.activeElement;
+    if (!a || a === document.body || !a.isConnected || a.closest("[hidden]")) $("main").focus();
+  });
+  if (r.name === "mylist" && layout === "desktop" && !keepSheets) sheets.open("mylist", { side: true }).catch((e) => console.error(e));
+}
+
+// Tab bar / header links: tab switch = push to the tab root; re-tapping the active tab = replace + scroll top (Home keeps its sub-tab).
+function onLinkClick(ev) {
+  const a = ev.target.closest && ev.target.closest("a[href^='#']");
+  if (!a || ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  const href = a.getAttribute("href");
+  if (href === "#main") return;
+  ev.preventDefault();
+  let to = parseHash(href);
+  const tab = a.getAttribute("data-tab"), retap = !!tab && tab === tabFor(route);
+  if (retap && tab === "home") to = lastHomeRoute;
+  go(to, { retap });
+  if (retap) window.scrollTo(0, 0);
+}
+
+function setLayout() {
+  const l = layoutFor(window.innerWidth);
+  if (l === layout && document.documentElement.classList.contains("layout-" + l)) return;
+  layout = l;
+  if (catalog) render(true); else if (shell) shell.paint(route || { name: "loaderror" }, { catalog, layout });
 }
 
 // ---- boot / catalog ----
+// Load error (A-loaderror): ui/launch.js renders it; a built-in line keeps the screen from ever being blank (RT-15).
+async function showLoadError(kind, retry) {
+  route = { name: "loaderror" };
+  $("player").hidden = true;
+  if (!shell) shell = createShell({ t });
+  shell.paint(route, { catalog, layout });
+  document.title = t("app_name");
+  const root = $("scr-loaderror");
+  await screens.show({ name: "loaderror", kind, retry }, layout);
+  if (!root.children.length) fallbackError(root, kind, retry);
+}
+function fallbackError(root, kind, retry) {
+  const h1 = document.createElement("h1"), p = document.createElement("p"), b = document.createElement("button");
+  h1.id = "loadErrTitle"; h1.tabIndex = -1;
+  h1.textContent = t(kind === "copy" ? "error_copy_title" : "loaderror_title");
+  p.textContent = t(kind === "copy" ? "error_copy_body" : "loaderror_line");
+  b.type = "button"; b.className = "cta"; b.textContent = t("error_retry");
+  b.setAttribute("aria-describedby", "loadErrTitle");
+  b.addEventListener("click", retry);
+  root.setAttribute("role", "alert");
+  root.replaceChildren(h1, p, b);
+  b.focus();
+}
+
 async function loadCatalog() {
-  $("catErr").hidden = true;
   try {
     const r = await fetch("data/catalog.json", { cache: "no-cache" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const v = validateCatalog(await r.json());
     if (!v.ok) throw new Error("invalid catalog: " + v.errors.join("; "));
-    fullCatalog = v.catalog; // schema 3: app brand + every series (for the coming Home); current screens use the first series
-    catalog = seriesCatalog(fullCatalog);
+    catalog = v.catalog; // schema 3: app brand + every series
   } catch (err) {
     console.error("catalog:", err.message);
-    show("catErr");
-    $("catErrTitle").textContent = t("error_catalog_title"); $("catErrBody").textContent = t("error_catalog_body"); $("catRetry").textContent = t("error_retry");
-    setTitle(t("app_name")); $("catErrTitle").setAttribute("tabindex", "-1"); $("catErrTitle").focus();
+    showLoadError("catalog", () => { $("scr-loaderror").replaceChildren(); loadCatalog(); });
     return;
   }
   applyMode();
   render();
+  start();
 }
 
-// Free launch (monetization "off"): no paywall markup, no demo/pass copy. Called once the catalog is known.
+// Free launch (monetization "off"): no paywall markup, no demo/pass copy. Money-on keeps the legacy paywall and the demo notice.
 function applyMode() {
-  money = showMoney(catalog);
-  $("resetBtn").textContent = tm("home_reset_demo"); // shipped neutral ("Reset progress"); demo wording only once money mode is known
+  money = showMoney(seriesCatalog(catalog));
   if (money) { $("demoNotice").hidden = false; return; } // shipped hidden; only money mode reveals it (no flash before the catalog loads)
   const pw = $("paywall"); if (pw) pw.remove(); // dead dialog must not exist for screen readers
-  $("cfTitle").textContent = tm("home_reset_title"); $("cfText").textContent = tm("home_reset_confirm");
+}
+
+// After the first screen: due-reminder toasts (ui/reminders.js, queued one after another) and the first-run sheet.
+async function start() {
+  try { const { announceDue } = await import("./ui/reminders.js"); announceDue(ctx); } catch (e) { console.error("reminders:", e); }
+  if (!store.get().firstRunDone && route && route.name !== "watch") sheets.open("firstrun").catch((e) => console.error(e));
 }
 
 // RT-15: no usable copy.json -> a visible error screen in built-in English with Retry (reloads the page), never a blank app.
 function showCopyError() {
   console.error("copy: data/copy.json missing or invalid");
-  show("catErr"); $("foot").hidden = true;
-  document.querySelectorAll("#catErr [data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
-  $("catErrTitle").textContent = t("error_copy_title"); $("catErrBody").textContent = t("error_copy_body");
-  $("catRetry").textContent = t("error_retry"); $("catRetry").addEventListener("click", () => location.reload());
-  setTitle(t("app_name")); $("catErrTitle").setAttribute("tabindex", "-1"); $("catErrTitle").focus();
+  showLoadError("copy", () => location.reload());
 }
 
 async function boot() {
+  layout = layoutFor(window.innerWidth);
   let loaded = null;
   try { const r = await fetch("data/copy.json"); if (r.ok) loaded = validCopy(await r.json()); } catch (err) { console.error("copy:", err.message); }
   if (!loaded) { showCopyError(); return; }
   copy = loaded;
+  useCopy(tm);
+  shell = createShell({ t });
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll("[data-t-aria]").forEach((e) => e.setAttribute("aria-label", t(e.dataset.tAria)));
   $("playBtn").setAttribute("aria-label", t("player_play"));
   $("vRetry").textContent = t("error_retry"); $("vBackList").textContent = t("error_back_to_episodes");
   if (!history.state) history.replaceState({ d: 0 }, "");
-  if (store.takeStorageNotice()) announce(t("toast_storage_blocked"));
+  if (store.takeStorageNotice()) toast(t("toast_storage_blocked"));
 
-  $("catRetry").addEventListener("click", loadCatalog);
-  $("endAgain").addEventListener("click", () => { go({ name: "watch", n: 1 }); });
-  $("endHome").addEventListener("click", () => { show("home"); setTitle(catalog.series.title); renderHome(); $("watchBtn").focus(); });
-  $("legalBack").addEventListener("click", goBack);
   document.querySelector(".skip").addEventListener("click", (ev) => { ev.preventDefault(); $("main").focus(); });
   window.addEventListener("popstate", render);
-  document.addEventListener("click", (ev) => {
-    const a = ev.target.closest && ev.target.closest("a[data-route]");
-    if (!a) return;
-    ev.preventDefault(); go({ name: a.dataset.route });
-  });
+  window.addEventListener("resize", setLayout);
+  document.addEventListener("click", onLinkClick);
 
-  // paywall actions (300 ms guard against double taps)
+  // paywall actions, money on only (300 ms guard against double taps)
   let busy = false;
   const unlock = (kind) => {
-    if (busy || pwN === null) return; busy = true; setTimeout(() => { busy = false; }, 300);
-    const n = pwN;
-    if (kind === "week") store.grantWeekly(); else store.grantEpisode(SID, n);
+    if (busy || pwN === null || !route) return; busy = true; setTimeout(() => { busy = false; }, 300);
+    const n = pwN, sid = route.seriesId || firstSeriesId();
+    if (kind === "week") store.grantWeekly(); else store.grantEpisode(sid, n);
     paywall.close(false);
-    announce(t(kind === "week" ? "toast_unlocked_week" : "toast_unlocked_coins", { n }));
-    go({ name: "watch", n }, { replace: true });
+    toast(t(kind === "week" ? "toast_unlocked_week" : "toast_unlocked_coins", { n }), { replace: true });
+    go({ name: "watch", seriesId: sid, n }, { retap: true });
     player.focusBack();
   };
   if ($("planWeek")) {
@@ -333,33 +298,24 @@ async function boot() {
 
   $("likeBtn").addEventListener("click", onLike);
   $("listBtn").addEventListener("click", onList);
-  $("libBtn").addEventListener("click", (ev) => openLibrary(ev.currentTarget));
-  $("libClose").addEventListener("click", () => libDlg.close());
-  $("reportBtn").addEventListener("click", (ev) => openReport(ev.currentTarget));
-  $("rpClose").addEventListener("click", () => reportDlg.close());
-  $("resetBtn").addEventListener("click", (ev) => { $("cfAll").checked = false; confirmDlg.open(ev.currentTarget); });
-  $("cfNo").addEventListener("click", () => confirmDlg.close());
-  $("cfYes").addEventListener("click", () => {
-    const all = $("cfAll").checked; // RT-11: likes and My List are cleared only when the viewer ticks the box
-    if (money) store.resetDemo(); else store.resetDevice();
-    if (all) store.clearLikesAndList();
-    clearShellCaches(); confirmDlg.close(false); restoreN = null;
-    if (catalog) renderHome(); $("resetBtn").focus(); announce(all ? tm("home_reset_done_all") : tm("home_reset_done"));
+  $("reportBtn").addEventListener("click", (ev) => {
+    const n = player && player.current(); if (n === null || !route) return;
+    player.pause();
+    sheets.open("report", { seriesId: route.seriesId, n, opener: ev.currentTarget }).catch((e) => console.error(e));
   });
 
+  // Esc: kit sheets close themselves (ui/dialog.js); here only the money-on paywall and the player (back).
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape" || ev.defaultPrevented) return;
-    if (confirmDlg.isOpen()) { confirmDlg.close(); return; }
-    if (reportDlg.isOpen()) { reportDlg.close(); return; }
-    if (libDlg.isOpen()) { libDlg.close(); return; }
-    if (paywall.isOpen()) { goBack(); return; }
-    if (screen === "player" || screen === "legal") goBack();
+    if (paywall && paywall.isOpen()) { goBack(); return; }
+    if (route && route.name === "watch") goBack();
   });
 
   if (["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("test") === "1") {
     window.__r12 = { state: () => store.get(), setClockOffset: (ms) => { clockOffset = ms; render(); } }; // tests only
   }
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
+  setLayout();
   await loadCatalog();
 }
 boot();

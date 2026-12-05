@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = (p) => fileURLToPath(new URL("../" + p, import.meta.url));
@@ -43,8 +43,18 @@ test("service worker precaches every statically imported module", async () => {
     seen.add(file);
     const src = readFileSync(join(root, file), "utf8");
     for (const m of src.matchAll(/(?:import|export)[^'"]*?from\s*["'](\.[^"']+)["']/g)) walk(relative(root, join(root, dirname(file), m[1])));
+    for (const m of src.matchAll(/\bimport\s*\(\s*["'](\.[^"']+)["']\s*\)/g)) walk(relative(root, join(root, dirname(file), m[1]))); // W2-03 screen registry
   };
   walk("app.js");
   const missing = [...seen].filter((f) => !shell.has(f));
   assert.deepEqual(missing, []);
+});
+
+test("W2-03: SHELL precaches both fonts, every ui/ file and every stylesheet index.html links", () => {
+  const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/\s+/g, " "));
+  for (const f of ["fonts/Outfit-Variable.woff2", "fonts/DMSans-Variable.woff2", "core/ics.js", "ui/reminders.js"]) assert.ok(shell.includes(f), f);
+  for (const f of readdirSync(root("ui"))) assert.ok(shell.includes("ui/" + f), "ui/" + f);
+  const html = readFileSync(root("index.html"), "utf8");
+  for (const m of html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)) assert.ok(shell.includes(m[1]), m[1]);
+  assert.match(sw, /CACHE = PREFIX \+ "v9"/);
 });

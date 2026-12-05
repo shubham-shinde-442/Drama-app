@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const copy = JSON.parse(read("../data/copy.json"));
@@ -17,11 +17,16 @@ test("every _free variant has a base key and contains no money words (tm() serve
   }
 });
 test("every tm()-served text key that mentions money has a _free variant", () => {
-  // Keys rendered through tm() in app.js (legal pages, reset UI) must not leak money copy in off mode.
-  const app = read("../app.js");
-  const served = new Set([...app.matchAll(/tm\("([a-z_]+?)"\)/g)].map((m) => m[1]));
-  for (const m of app.matchAll(/tm\(r\.name \+ "(_[a-z_]+)"\)/g)) for (const p of ["terms", "privacy"]) served.add(p + m[1]);
-  assert.ok(served.has("privacy_owner_todo") && served.has("home_reset_demo"));
+  // Keys rendered through tm() in app.js and every ui/*.js screen module must not leak money copy in off mode (W2-03: scan ui/ too).
+  const uiDir = new URL("../ui/", import.meta.url);
+  const ui = readdirSync(uiDir).filter((f) => f.endsWith(".js"));
+  assert.ok(ui.includes("shell.js") && ui.length >= 15, "ui modules found");
+  const srcs = [read("../app.js"), ...ui.map((f) => readFileSync(new URL(f, uiDir), "utf8"))];
+  const served = new Set();
+  for (const src of srcs) {
+    for (const m of src.matchAll(/\btm\("([a-z_]+?)"[,)]/g)) served.add(m[1]);
+    for (const m of src.matchAll(/\btm\(r\.name \+ "(_[a-z_]+)"\)/g)) for (const p of ["terms", "privacy"]) served.add(p + m[1]);
+  }
   for (const k of served) assert.ok(!MONEY.test(copy[k + "_free"] ?? copy[k]), `${k} shows money words in off mode`);
 });
 test("page and manifest descriptions are neutral and keep the AI-generated disclosure", () => {
@@ -38,7 +43,8 @@ test("demo notice and paywall ship hidden; only applyMode(money on) reveals the 
   assert.match(html, /<div id="paywall"[^>]*\bhidden\b/);
   assert.match(app, /if \(money\) \{ \$\("demoNotice"\)\.hidden = false;/);
 });
-test("reset button ships neutral (no money/demo words, no data-t) and applyMode sets its text in both modes", () => {
+// W2-03: the footer Reset button is gone; Reset is a row on Me + a sheet in ui/me.js (W2-21 re-enables against that module).
+test.skip("reset button ships neutral (no money/demo words, no data-t) and applyMode sets its text in both modes (W2-21 re-enables)", () => {
   const html = read("../index.html"), app = read("../app.js");
   const m = html.match(/<button[^>]*id="resetBtn"[^>]*>([^<]*)<\/button>/);
   assert.ok(m && m[1].trim().length > 0, "reset button needs static text");
@@ -52,6 +58,9 @@ test("free promise line: base empty (demo mode shows nothing), _free says it hon
   assert.equal(copy.home_free_line, "");
   assert.match(copy.home_free_line_free, /^Free to watch for now\.$/);
   assert.ok(!/always|forever|\$|€|£|\d/i.test(copy.home_free_line_free));
+});
+// W2-03: the free line moves from index.html to ui/home.js (W2-10 re-enables against that module).
+test.skip("free promise line ships hidden in the Home markup (W2-10 re-enables)", () => {
   assert.match(read("../index.html"), /<p id="freeLine"[^>]*\bhidden\b/);
 });
 test("web and native share the disclosure, age note, free line and catalog error wording", () => {

@@ -13,27 +13,40 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="ui/kit.css">
+  <link rel="stylesheet" href="ui/shell.css">
+  <link rel="stylesheet" href="ui/home.css">
+  <link rel="stylesheet" href="ui/newtab.css">
+  <link rel="stylesheet" href="ui/categories.css">
+  <link rel="stylesheet" href="ui/search.css">
+  <link rel="stylesheet" href="ui/foryou.css">
+  <link rel="stylesheet" href="ui/detail.css">
+  <link rel="stylesheet" href="ui/player.css">
+  <link rel="stylesheet" href="ui/upnext.css">
+  <link rel="stylesheet" href="ui/sheets-ep.css">
+  <link rel="stylesheet" href="ui/sheets-rs.css">
+  <link rel="stylesheet" href="ui/mylist.css">
+  <link rel="stylesheet" href="ui/me.css">
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip_to_content"></a>
   <div id="app">
+    <header id="hdr" class="sh-hdr" hidden></header>
     <main id="main" tabindex="-1">
-      <section id="home" hidden>
-        <div class="hero">
-          <img id="heroImg" alt="" width="360" height="520" decoding="async">
-          <div class="hero-text">
-            <span class="badge" id="aiBadge"></span>
-            <h1 id="title"></h1>
-            <p id="tagline"></p>
-            <p id="freeLine" hidden></p>
-            <button class="cta" id="watchBtn" type="button" hidden></button>
-          </div>
-        </div>
-        <h2 class="sec" id="epsHeading" data-t="home_episodes_heading"></h2>
-        <p id="emptyMsg" hidden></p>
-        <ul id="episodes" class="eps" aria-labelledby="epsHeading"></ul>
-        <div class="libwrap"><button class="ghost" id="libBtn" type="button" data-t="library_open"></button></div>
-      </section>
+      <section id="scr-home" class="scr" hidden></section>
+      <section id="scr-new" class="scr" hidden></section>
+      <section id="scr-cats" class="scr" hidden></section>
+      <section id="scr-genre" class="scr" hidden></section>
+      <section id="scr-search" class="scr" hidden></section>
+      <section id="scr-foryou" class="scr" hidden></section>
+      <section id="scr-detail" class="scr" hidden></section>
+      <section id="scr-mylist" class="scr" hidden></section>
+      <section id="scr-me" class="scr" hidden></section>
+      <section id="scr-settings" class="scr" hidden></section>
+      <section id="scr-about" class="scr" hidden></section>
+      <section id="scr-terms" class="scr" hidden></section>
+      <section id="scr-privacy" class="scr" hidden></section>
+      <section id="scr-loaderror" class="scr" hidden></section>
 
       <section id="player" hidden aria-label="Player" data-t-aria="player_region_aria">
         <div class="stage" id="stage">
@@ -86,39 +99,14 @@
           </div>
         </div>
       </section>
-
-      <section id="endscreen" class="panel" hidden>
-        <span class="badge" data-t="ai_badge_series"></span>
-        <h1 id="endTitle"></h1><p id="endBody"></p>
-        <button class="cta" id="endAgain" type="button"></button>
-        <button class="ghost" id="endHome" type="button"></button>
-      </section>
-
-      <section id="catErr" class="panel" hidden role="group" aria-labelledby="catErrTitle" aria-describedby="catErrBody">
-        <span class="badge" data-t="ai_badge_series"></span>
-        <h1 id="catErrTitle"></h1><p id="catErrBody"></p>
-        <button class="cta" id="catRetry" type="button"></button>
-      </section>
-
-      <section id="legal" class="panel" hidden>
-        <p class="banner" data-t="legal_placeholder_banner"></p>
-        <h1 id="legalTitle"></h1><p id="legalBody"></p>
-        <h2 id="legalTodoTitle"></h2><p id="legalTodo"></p>
-        <button class="cta" id="legalBack" type="button" data-t="legal_back"></button>
-      </section>
+      <div id="playerOverlay" hidden></div>
+      <aside id="playerAside" hidden></aside>
     </main>
-
-    <footer class="foot" id="foot">
-      <p data-t="ai_footer"></p>
-      <p data-t="age_note"></p>
-      <p id="demoNotice" hidden data-t="demo_notice_footer"></p>
-      <nav aria-label="Legal links" data-t-aria="footer_links_aria">
-        <a href="#/terms" data-route="terms" data-t="home_footer_terms"></a>
-        <a href="#/privacy" data-route="privacy" data-t="home_footer_privacy"></a>
-        <button type="button" class="linkbtn" id="resetBtn">Reset progress</button>
-      </nav>
-    </footer>
+    <nav id="tabbar" class="sh-tabbar" hidden></nav>
+    <p id="demoNotice" class="sh-demo" hidden data-t="demo_notice_footer"></p>
   </div>
+
+  <div id="sheets"></div>
 
   <div id="paywall" class="sheet-wrap" hidden>
     <div class="sheet" id="pwSheet" role="dialog" aria-modal="true" aria-labelledby="pwTitle" aria-describedby="pwDesc">
@@ -135,38 +123,10 @@
     </div>
   </div>
 
-  <div id="confirm" class="sheet-wrap" hidden>
-    <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">
-      <h2 id="cfTitle" data-t="home_reset_title"></h2>
-      <p id="cfText" data-t="home_reset_confirm"></p>
-      <p class="check"><input type="checkbox" id="cfAll"> <label for="cfAll" data-t="home_reset_also_clear"></label></p>
-      <button class="later" id="cfNo" type="button" data-t="home_reset_confirm_no"></button>
-      <button class="plan alt" id="cfYes" type="button" data-t="home_reset_confirm_yes"></button>
-    </div>
+  <div class="toast" id="toast">
+    <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
   </div>
-
-  <div id="report" class="sheet-wrap" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rpTitle" aria-describedby="rpIntro">
-      <h2 id="rpTitle" data-t="report_title"></h2>
-      <p id="rpIntro" data-t="report_intro"></p>
-      <div id="rpReasons" class="reasons"></div>
-      <p class="small" id="rpFallback"></p>
-      <button class="later" id="rpClose" type="button" data-t="report_close"></button>
-    </div>
-  </div>
-
-  <div id="library" class="sheet-wrap" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="libTitle">
-      <h2 id="libTitle" data-t="library_title"></h2>
-      <h3 class="libh" id="libListH" data-t="library_mylist_heading"></h3>
-      <div id="libList" class="reasons"></div>
-      <h3 class="libh" id="libLikedH" data-t="library_liked_heading"></h3>
-      <div id="libLiked" class="reasons"></div>
-      <button class="later" id="libClose" type="button" data-t="library_close"></button>
-    </div>
-  </div>
-
-  <div id="status" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
