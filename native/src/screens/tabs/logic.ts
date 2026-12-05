@@ -1,6 +1,7 @@
 // Pure logic for Home / Library / Profile / Settings. No React, no storage.
-import type { AppState, Catalog, Episode } from "../../core/types";
+import type { Catalog, Episode, ViewState } from "../../core/types";
 import { accessFor } from "../../core/entitlements";
+import { copyKey, t } from "../../data/copy";
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -23,7 +24,7 @@ export function formatTimeLeft(sec: number | null): string {
   return `${Math.ceil(sec / 60)} min left`;
 }
 
-function resumable(catalog: Catalog, state: AppState, now: number, e: Episode | undefined): ContinueItem | null {
+function resumable(catalog: Catalog, state: ViewState, now: number, e: Episode | undefined): ContinueItem | null {
   if (!e || !e.video) return null;
   const acc = accessFor(catalog, e, state.entitlements, now);
   if (acc !== "free" && acc !== "unlocked" && acc !== "open") return null;
@@ -34,7 +35,7 @@ function resumable(catalog: Catalog, state: AppState, now: number, e: Episode | 
   return { episode: e, positionSec: pos, durationSec: dur, leftSec: timeLeftSec(pos, dur), fraction: progressFraction(pos, dur) };
 }
 /** The episode to offer under "Continue watching": the last opened one if it has progress, else the furthest episode with progress. */
-export function continueWatching(catalog: Catalog | null, state: AppState, now: number): ContinueItem | null {
+export function continueWatching(catalog: Catalog | null, state: ViewState, now: number): ContinueItem | null {
   if (!catalog || !Array.isArray(catalog.episodes)) return null;
   const eps = catalog.episodes;
   const byLast = resumable(catalog, state, now, eps.find((e) => e.n === state.last));
@@ -46,7 +47,7 @@ export function continueWatching(catalog: Catalog | null, state: AppState, now: 
   return null;
 }
 /** Episodes open only because of a (demo) purchase, not the free ones. Always empty when monetization is "off" (accessFor never returns "unlocked"). */
-export function unlockedEpisodes(catalog: Catalog | null, state: AppState, now: number): Episode[] {
+export function unlockedEpisodes(catalog: Catalog | null, state: ViewState, now: number): Episode[] {
   if (!catalog || !Array.isArray(catalog.episodes)) return [];
   return catalog.episodes.filter((e) => accessFor(catalog, e, state.entitlements, now) === "unlocked");
 }
@@ -82,3 +83,14 @@ export const profileAccountRows = (accounts: boolean, signedIn: boolean): Profil
 export const showProfileBanner = (accounts: boolean): boolean => accounts;
 /** Reset may clear local auth data only when accounts exist. */
 export const resetClearsAuth = (accounts: boolean): boolean => accounts;
+
+/**
+ * Native wording (ADR-010 decision 4): where web and native texts differ, native keeps `<key>_native`. Picks the mode-aware key
+ * (copyKey), then its `_native` variant when one exists; `_free_noacct` keys have none and stay as they are.
+ */
+export function nativeKey(key: string, mode?: string | null, accounts?: boolean): string {
+  const k = accounts === undefined ? copyKey(key, mode) : copyKey(key, mode, accounts);
+  return t(k + "_native") !== k + "_native" ? k + "_native" : k;
+}
+/** t() with the native variant: `tn("settings_title")`, `tn("privacy_body", mode)`. */
+export const tn = (key: string, mode?: string | null, vars?: Record<string, string | number>): string => t(nativeKey(key, mode), vars);

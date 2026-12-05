@@ -25,7 +25,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
   onOpenProfile?: () => void;
   onOpenSeries?: () => void;
 }) {
-  const { catalog, state, now, announce } = useApp();
+  const { catalog, view, now, announce } = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { reduceTransparency, reduceMotion } = useGlassA11y();
@@ -35,8 +35,8 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
   const scrollY = useRef(new Animated.Value(0)).current;
   const series = catalog.series;
   const freeLine = tm("home_free_line", monetizationOf(catalog)); // free mode only; base copy is empty
-  const tgt = homeButtonTarget(catalog, state, now());
-  const cont = continueWatching(catalog, state, now());
+  const tgt = homeButtonTarget(catalog, view, now());
+  const cont = continueWatching(catalog, view, now());
   const posterPath = series.poster ?? catalog.episodes.find((e) => e.poster)?.poster;
   const hero = posterSource(posterPath);
   const heroH = Math.min(Math.round(Math.min(width, appMaxWidth) * 1.3), 560);
@@ -116,7 +116,7 @@ export function Home({ restoreN, onOpen, onLegal, onOpenProfile, onOpenSeries }:
             {catalog.episodes.length === 0 ? <GlassText variant="body" muted>{t("home_empty")}</GlassText> : (
               <GlassCard tint="dark" blur={false} padding={space[1]}>
                 {catalog.episodes.map((e) => {
-                  const row = homeRow(catalog, e, state, now());
+                  const row = homeRow(catalog, e, view, now());
                   const label = t("ep_label", { n: e.n });
                   const title = row.soon ? `${label} · ${t("ep_title_soon")}` : t("ep_label_title", { n: e.n, title: `${e.title ?? ""}${e.placeholder ? " " + t("ep_sample_video") : ""}` });
                   return (

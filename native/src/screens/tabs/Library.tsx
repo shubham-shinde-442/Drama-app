@@ -11,16 +11,16 @@ import { continueWatching, formatTimeLeft, unlockedEpisodes } from "./logic";
 import { Scaffold } from "./Scaffold";
 
 export function Library({ onOpen, onBrowse }: { onOpen: (n: number, from: "home") => void; onBrowse: () => void }) {
-  const { catalog, state, now } = useApp();
-  const cont = continueWatching(catalog, state, now());
-  const unlocked = moneyOn(monetizationOf(catalog)) ? unlockedEpisodes(catalog, state, now()) : []; // no "Unlocked" section in the free launch
-  const listTarget = myListItem(catalog, state, now());
-  const liked = catalog.episodes.filter((e) => state.likes.includes(e.n));
+  const { catalog, view, now } = useApp();
+  const cont = continueWatching(catalog, view, now());
+  const unlocked = moneyOn(monetizationOf(catalog)) ? unlockedEpisodes(catalog, view, now()) : []; // no "Unlocked" section in the free launch
+  const listTarget = myListItem(catalog, view, now());
+  const liked = catalog.episodes.filter((e) => view.likes.includes(e.n));
   const seriesPoster = posterSource(catalog.series.poster) ?? posterSource(catalog.episodes.find((e) => e.poster)?.poster);
   const empty = !cont && unlocked.length === 0 && !listTarget && liked.length === 0;
 
   return (
-    <Scaffold title={t("library_title")} testID="library-scroll">
+    <Scaffold title={t("library_title_native")} testID="library-scroll">
       {listTarget ? (
         <View style={{ gap: space[2] }} testID="library-mylist">
           <GlassText variant="title3" accessibilityRole="header" style={{ fontWeight: "700" }}>{t("library_mylist_heading")}</GlassText>
@@ -59,7 +59,7 @@ export function Library({ onOpen, onBrowse }: { onOpen: (n: number, from: "home"
                 icon="unlock"
                 title={t("ep_label_title", { n: e.n, title: e.title ?? "" })}
                 subtitle={e.durationSec ? formatTime(e.durationSec) : undefined}
-                tag={accessFor(catalog, e, state.entitlements, now()) === "unlocked" ? "unlocked" : undefined}
+                tag={accessFor(catalog, e, view.entitlements, now()) === "unlocked" ? "unlocked" : undefined}
                 onPress={() => onOpen(e.n, "home")}
               />
             ))}

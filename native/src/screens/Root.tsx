@@ -35,21 +35,21 @@ export function Root() {
 
 /** All navigation decisions live in core/nav.ts (pure, tested). This component only holds the state and runs the effects. */
 function Shell() {
-  const { catalog, store, now, announce, toast } = useApp();
+  const { catalog, store, sid, now, announce, toast } = useApp();
   const [nav, setNav] = useState<NavState>(initialNav);
   const navRef = useRef(nav);
 
   const dispatch = useCallback((e: NavEvent) => {
-    const r = navReduce(navRef.current, e, { catalog, entitlements: store.entitlements(), now: now() });
+    const r = navReduce(navRef.current, e, { catalog, entitlements: store.entitlements(sid), now: now() });
     navRef.current = r.state;
     setNav(r.state);
     for (const fx of r.effects) {
       if (fx.type === "announce") announce(t(fx.key, fx.vars));
       else if (fx.type === "grantWeekly") store.grantWeekly();
-      else store.grantEpisode(fx.n);
+      else store.grantEpisode(sid, fx.n);
     }
     return r;
-  }, [catalog, store, now, announce]);
+  }, [catalog, store, sid, now, announce]);
 
   // Android hardware back / future parity: close the paywall first, then Terms/Privacy, then leave the screen.
   useEffect(() => {
@@ -68,7 +68,7 @@ let body: React.ReactNode;
   if (screen.name === "watch") {
     const ep = catalog.episodes.find((e) => e.n === screen.n);
     body = ep ? (
-      <PlayerScreen episode={ep} isLast={isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(), now: now() })} suspended={!!paywall} onBack={home} onEnded={(n) => dispatch({ type: "ended", n })} onPickEpisode={openEpisode} />
+      <PlayerScreen episode={ep} isLast={isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(sid), now: now() })} suspended={!!paywall} onBack={home} onEnded={(n) => dispatch({ type: "ended", n })} onPickEpisode={openEpisode} />
     ) : null;
   } else if (screen.name === "end") {
     body = <EndScreen onAgain={() => dispatch({ type: "again" })} onHome={home} />;

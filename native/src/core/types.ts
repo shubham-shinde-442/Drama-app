@@ -1,3 +1,4 @@
+import type { SeriesView } from "./device";
 export interface Episode {
   n: number;
   title?: string;
@@ -45,6 +46,14 @@ export interface CatalogShelf { id: string; title: string; seriesIds: string[] }
 export interface CatalogV3 { schema: 3; app: { name: string }; series: SeriesEntry[]; shelves: CatalogShelf[]; featured: string[]; ranking: string[] }
 export interface Entitlements { weeklyUntil: number; episodes: number[] }
 export interface Settings { muted: boolean; captions: boolean }
+/** Device state v2 (`r12:v2`, ADR-010 decision 1) is the live store; its one-series view is what today's screens read. */
+export type { DeviceState, SeriesView } from "./device";
+/** What the one-series helpers (homeView, episodes, seriesDetail, tabs/logic) read: a `seriesView(state, sid)`. A v1 AppState fits too. */
+export type ViewState = Pick<SeriesView, "last" | "progress" | "entitlements" | "likes" | "myList">;
+/**
+ * The v1 stored shape (`r12:v1`). No longer the live store: only core/state.ts (the v1 sanitizer that migrateV1 uses) and
+ * core/progress.ts still type with it. Screens use DeviceState / SeriesView.
+ */
 export interface AppState {
   v: 1;
   /** last episode OPENED (not necessarily played or finished) */

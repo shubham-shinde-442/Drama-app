@@ -8,8 +8,8 @@ import { GlassCard, GlassListRow, GlassSheet, GlassText, space } from "../compon
 
 /** All episodes as a glass sheet. Switching / paywall / soon are decided by the caller (Root.openEpisode) so the paywall path is shared. */
 export function EpisodesSheet({ visible, currentN, onClose, onPick }: { visible: boolean; currentN: number; onClose: () => void; onPick: (n: number) => void }) {
-  const { catalog, state, now } = useApp();
-  const rows = episodeRows(catalog, state, now(), currentN);
+  const { catalog, view, now } = useApp();
+  const rows = episodeRows(catalog, view, now(), currentN);
   return (
     <GlassSheet visible={visible} onClose={onClose} title={t("episodes_title")} maxHeightRatio={0.8}>
       <View testID="episodes-sheet" style={{ paddingBottom: space[2], gap: space[3] }}>

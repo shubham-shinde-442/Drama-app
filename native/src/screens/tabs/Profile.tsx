@@ -4,11 +4,11 @@ import { useApp } from "../../state/AppContext";
 import { useAuth } from "../../state/auth";
 import { t, tm } from "../../data/copy";
 import { moneyOn, monetizationOf } from "../../core/entitlements";
-import { applyReset } from "../../core/state";
+import { resetDevice } from "../../core/deviceActions";
 import { ta } from "../../data/copyAuth";
 import { maskEmail } from "../../core/authValidation";
 import { GlassButton, GlassCard, GlassIcon, GlassListRow, GlassSheet, GlassSurface, GlassText, GlassTag, MIN_TOUCH, radius as R, space, useGlassColors, type GlassIconName } from "../../components/glass";
-import { displayName, profileAccountRows, resetClearsAuth, showProfileBanner } from "./logic";
+import { displayName, profileAccountRows, resetClearsAuth, showProfileBanner, tn } from "./logic";
 import { accountsEnabled } from "../../core/accounts";
 import { Scaffold } from "./Scaffold";
 import appJson from "../../../app.json";
@@ -34,7 +34,7 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
   const reset = () => { setClearLikes(false); setResetOpen(true); };
   const confirmReset = () => {
     const all = clearLikes;
-    store.update((s) => applyReset(s, { money: moneyOn(mode), clearLikes: all }));
+    store.update((s) => resetDevice(s, { alsoLikesAndList: all })); // spec 2.23: unlocks are kept in every mode (ADR-008)
     if (resetClearsAuth(accounts)) signOut(); // NX-2: Reset demo also clears local auth data
     setResetOpen(false); setClearLikes(false);
     announce(all ? t("home_reset_done_all") : tm("home_reset_done", mode));
@@ -96,7 +96,7 @@ export function Profile({ onOpenAuth, onOpenSettings, onLegal }: {
 
       <GlassSheet visible={resetOpen} onClose={() => setResetOpen(false)} title={tm("home_reset_demo", mode)}>
         <View style={{ gap: space[3] }}>
-          <GlassText variant="body">{tm("home_reset_confirm", mode)}</GlassText>
+          <GlassText variant="body">{tn("home_reset_confirm", mode)}</GlassText>
           <CheckRow label={t("home_reset_also_clear")} checked={clearLikes} onToggle={() => setClearLikes((v) => !v)} />
           <GlassButton variant="secondary" label={t("home_reset_confirm_no")} onPress={() => setResetOpen(false)} testID="reset-cancel" />
           <GlassButton variant="destructive" label={t("home_reset_confirm_yes")} onPress={confirmReset} testID="reset-confirm" />

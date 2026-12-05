@@ -6,6 +6,8 @@ import assert from "../testing/assert";
 import { STATE_KEY, MAX_STATE_CHARS, defaultState, sanitizeState, sanitizeProgress, loadState, clearLikesAndList, applyReset, resetDemo } from "../core/state";
 import { resetProgressOnly } from "../core/homeView";
 import { createStore } from "../core/store";
+import { DEVICE_KEY, LEGACY_SERIES_ID, seriesView, withSeriesView } from "../core/device";
+import { resetDevice, toggleLike } from "../core/deviceActions";
 import { MemStorage } from "../testing/helpers";
 import copyJson from "../data/copy.json";
 
@@ -73,11 +75,11 @@ describe("RT-14 state robustness", () => {
     assert.deepEqual(Object.keys(s3.settings).sort(), ["captions", "muted"]);
   });
   test("store commits stay fast after a junk load (every commit re-sanitizes)", () => {
-    const s = new MemStorage({ [STATE_KEY]: JSON.stringify({ v: 1, progress: pocProgress() }) });
+    const s = new MemStorage({ [DEVICE_KEY]: JSON.stringify({ v: 2, series: { [LEGACY_SERIES_ID]: { progress: pocProgress() } } }) });
     const store = createStore({ getStorage: s, now: () => T0 });
-    const [, took] = ms(() => { for (let i = 1; i <= 50; i++) store.update((st) => ({ ...st, likes: [...st.likes, i] })); });
+    const [, took] = ms(() => { for (let i = 1; i <= 50; i++) store.update((st) => toggleLike(st, LEGACY_SERIES_ID, i, T0)); });
     assert.equal(store.get().likes.length, 50);
-    assert.ok(Object.keys(store.get().progress).length <= 1000, "junk (oversized) dropped at load, so each commit handles at most the 1000-entry cap");
+    assert.ok(Object.keys(seriesView(store.get(), LEGACY_SERIES_ID).progress).length <= 1000, "junk (oversized) dropped at load, so each commit handles at most the 1000-entry cap");
     assert.ok(took < BUDGET_MS, `50 commits took ${took.toFixed(0)} ms`);
   });
 });
@@ -105,10 +107,10 @@ describe("RT-11 reset: optional clear of likes and My List", () => {
   test("one commit persists the cleared likes and list", () => {
     const s = new MemStorage();
     const store = createStore({ getStorage: s, now: () => T0 });
-    store.update((x) => ({ ...x, likes: [2], myList: true, progress: { 2: 9 } }));
-    store.update((x) => applyReset(x, { money: false, clearLikes: true }));
-    const saved = JSON.parse(s.getItem(STATE_KEY) as string);
-    assert.deepEqual([saved.likes, saved.myList, saved.progress], [[], false, {}]);
+    store.update((x) => withSeriesView(x, LEGACY_SERIES_ID, { likes: [2], myList: true, progress: { 2: 9 } }));
+    store.update((x) => resetDevice(x, { alsoLikesAndList: true }));
+    const saved = JSON.parse(s.getItem(DEVICE_KEY) as string);
+    assert.deepEqual([saved.likes, saved.myList, saved.series], [[], [], {}]);
   });
   test("copy matches web wording; privacy text says what Reset keeps", () => {
     const web = JSON.parse(readFileSync(join(__dirname, "../../../app/data/copy.json"), "utf8"));
@@ -116,13 +118,13 @@ describe("RT-11 reset: optional clear of likes and My List", () => {
     for (const k of ["home_reset_also_clear", "home_reset_done_all"]) assert.equal(nat[k], web[k], k);
     for (const k of ["privacy_body", "privacy_body_free", "privacy_body_free_noacct"]) assert.ok(nat[k].includes("Also clear my likes and My List"), k);
   });
-  test("Profile reset sheet: checkbox role + state, 44pt target, unchecked on every open, one applyReset commit", () => {
+  test("Profile reset sheet: checkbox role + state, 44pt target, unchecked on every open, one resetDevice commit", () => {
     const p = readFileSync(join(__dirname, "../screens/tabs/Profile.tsx"), "utf8");
     assert.ok(/accessibilityRole="checkbox"/.test(p) && /accessibilityState=\{\{ checked \}\}/.test(p) && /accessibilityLabel=\{label\}/.test(p));
     assert.ok(/minHeight: MIN_TOUCH/.test(p));
     assert.ok(/useState\(false\)/.test(p) && /const reset = \(\) => \{ setClearLikes\(false\); setResetOpen\(true\); \}/.test(p));
     assert.ok(/label=\{t\("home_reset_also_clear"\)\}/.test(p));
-    assert.ok(/store\.update\(\(s\) => applyReset\(s, \{ money: moneyOn\(mode\), clearLikes: all \}\)\)/.test(p));
+    assert.ok(/store\.update\(\(s\) => resetDevice\(s, \{ alsoLikesAndList: all \}\)\)/.test(p));
     assert.ok(!/resetProgressOnly/.test(p), "no second reset path");
   });
 });

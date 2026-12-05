@@ -1,5 +1,7 @@
 import assert from "../testing/assert";
-import { continueWatching, unlockedEpisodes, timeLeftSec, formatTimeLeft, progressFraction, headerOpacity, parseUiPrefs, serializeUiPrefs, defaultUiPrefs, displayName } from "../screens/tabs/logic";
+import { continueWatching, unlockedEpisodes, timeLeftSec, formatTimeLeft, progressFraction, headerOpacity, parseUiPrefs, serializeUiPrefs, defaultUiPrefs, displayName, nativeKey, tn } from "../screens/tabs/logic";
+import { defaultDevice, withSeriesView, seriesView, LEGACY_SERIES_ID } from "../core/device";
+import copyJson from "../data/copy.json";
 import type { AppState, Catalog } from "../core/types";
 
 const cat: Catalog = {
@@ -102,4 +104,25 @@ test("off: continueWatching resumes any playable episode (3 is not locked); demo
   assert.equal(continueWatching(offCat(), base({ progress: { "3": 20 } }), NOW)!.episode.n, 3);
   assert.equal(continueWatching(cat, base({ progress: { "3": 20 } }), NOW), null);
   assert.equal(continueWatching(offCat(), base({ progress: { "5": 20 } }), NOW), null, "coming soon is never resumable");
+});
+
+test("continueWatching reads a v2 seriesView the same as a v1 state", () => {
+  const dev = withSeriesView(defaultDevice(), LEGACY_SERIES_ID, { last: 2, progress: { "2": 30 } });
+  assert.equal(continueWatching(cat, seriesView(dev, LEGACY_SERIES_ID), NOW)!.episode.n, 2);
+});
+test("native copy: every *_native key is reachable through nativeKey; noacct keys stay", () => {
+  assert.equal(nativeKey("settings_title"), "settings_title_native");
+  assert.equal(nativeKey("privacy_body", "demo", true), "privacy_body_native");
+  assert.equal(nativeKey("privacy_body", "off", true), "privacy_body_free_native");
+  assert.equal(nativeKey("privacy_body", "off", false), "privacy_body_free_noacct");
+  assert.equal(nativeKey("home_reset_confirm", "off", false), "home_reset_confirm_free_noacct");
+  assert.equal(nativeKey("end_title"), "end_title", "no native variant -> the key itself");
+  assert.equal(tn("legal_back"), (copyJson as Record<string, string>).legal_back_native);
+  const natives = Object.keys(copyJson).filter((k) => k.endsWith("_native"));
+  assert.equal(natives.length, 10);
+  for (const k of natives) {
+    const base = k.replace(/_native$/, "");
+    const plain = base.replace(/_free$/, "");
+    assert.equal(nativeKey(plain, base.endsWith("_free") ? "off" : "demo", true), k, k);
+  }
 });

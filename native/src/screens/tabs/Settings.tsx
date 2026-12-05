@@ -1,7 +1,7 @@
 import React from "react";
 import { Switch, View } from "react-native";
 import { useApp } from "../../state/AppContext";
-import { setSetting } from "../../core/state";
+import { setSetting } from "../../core/deviceActions";
 import { t } from "../../data/copy";
 import { GlassButton, GlassCard, GlassText, haptic, space } from "../../components/glass";
 import { Scaffold } from "./Scaffold";
@@ -13,7 +13,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const set = (key: "captions" | "muted", v: boolean) => { haptic("selection"); store.update((s) => setSetting(s, key, v)); };
 
   return (
-    <Scaffold title={t("settings_title")} testID="settings-scroll">
+    <Scaffold title={t("settings_title_native")} testID="settings-scroll">
       <View style={{ alignSelf: "flex-start" }}>
         <GlassButton variant="ghost" label={t("settings_back")} onPress={onBack} testID="settings-back" />
       </View>

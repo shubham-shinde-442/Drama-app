@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { SyncStorage } from "../core/types";
-import { STATE_KEY } from "../core/state";
+import { DEVICE_KEY, STATE_KEY_V1 } from "../core/device";
 
-const KEYS = [STATE_KEY, "r12_unlocked", "r12_progress", "r12_last"];
+/** Preloaded keys: device state v2, v1 (read once for migration, then removed) and the old pre-v1 keys. */
+const KEYS = [DEVICE_KEY, STATE_KEY_V1, "r12_unlocked", "r12_progress", "r12_last"];
 
 /**
  * The core is synchronous (it was written for localStorage). AsyncStorage is async, so we read the known keys once at

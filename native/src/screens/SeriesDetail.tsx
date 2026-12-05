@@ -11,9 +11,9 @@ import { appMaxWidth, c } from "../theme/tokens";
 
 /** Series page: poster, title, tagline, genre, AI label, episode list, one primary button. All decisions come from core/seriesDetail.ts. */
 export function SeriesDetail({ onBack, onOpen }: { onBack: () => void; onOpen: (n: number) => void }) {
-  const { catalog, state, now } = useApp();
+  const { catalog, view, now } = useApp();
   const insets = useSafeAreaInsets();
-  const v = seriesDetailView(catalog, state, now());
+  const v = seriesDetailView(catalog, view, now());
   const poster = posterSource(v.poster);
   const ctaLabel = !v.cta ? "" : v.cta.kind === "continue" ? t("home_cta_continue", { n: v.cta.n }) : v.cta.kind === "again" ? t("home_cta_again_n", { n: v.cta.n }) : t("home_cta_watch_n", { n: v.cta.n });
   return (

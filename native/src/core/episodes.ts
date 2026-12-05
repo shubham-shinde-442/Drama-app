@@ -1,5 +1,5 @@
 // Rows for the in-player Episodes sheet and the Library "My List" target. Pure.
-import type { AppState, Catalog, CatalogV3, Entitlements, Episode } from "./types";
+import type { Catalog, CatalogV3, Entitlements, Episode, ViewState } from "./types";
 import { seriesCatalog } from "./catalog";
 import { accessFor, moneyOn, monetizationOf, type Access } from "./entitlements";
 import { nextAction, type NextAction } from "./progress";
@@ -7,7 +7,7 @@ import { nextAction, type NextAction } from "./progress";
 export type RowAction = "switch" | "paywall" | "soon" | "none"; // none = the episode already playing; "paywall" never occurs when monetization is "off"
 export interface EpisodeRow { n: number; title: string; durationSec: number | null; tag: Access; current: boolean; action: RowAction }
 
-export function episodeRows(catalog: Catalog | CatalogV3 | null, state: AppState, now: number, currentN: number): EpisodeRow[] {
+export function episodeRows(catalog: Catalog | CatalogV3 | null, state: ViewState, now: number, currentN: number): EpisodeRow[] {
   catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   if (!catalog || !Array.isArray(catalog.episodes)) return [];
   return catalog.episodes.map((e) => {
@@ -45,7 +45,7 @@ export const isLastPlayable = (args: { catalog: Catalog | CatalogV3 | null; curr
  * Home primary button target (AC-2, AC-3), decided through accessFor so it follows the monetization flag.
  * watch = first open episode, continue = last opened (or the next open one after it), again = nothing left after the last.
  */
-export function targetFor(catalog: Catalog | CatalogV3 | null, state: AppState, now: number): { n: number; kind: "watch" | "continue" | "again" } | null {
+export function targetFor(catalog: Catalog | CatalogV3 | null, state: ViewState, now: number): { n: number; kind: "watch" | "continue" | "again" } | null {
   catalog = seriesCatalog(catalog); // v3 catalog -> its first series (single-series view); a view passes through
   const eps: Episode[] = catalog && Array.isArray(catalog.episodes) ? catalog.episodes : [];
   const open = (e: Episode) => watchable(accessFor(catalog, e, state.entitlements, now));
@@ -61,7 +61,7 @@ export function targetFor(catalog: Catalog | CatalogV3 | null, state: AppState, 
 }
 
 /** The episode the My List series card opens: same rule as the Home button (continue, else first open). */
-export function myListItem(catalog: Catalog | CatalogV3 | null, state: AppState, now: number): { n: number; kind: "watch" | "continue" | "again" } | null {
+export function myListItem(catalog: Catalog | CatalogV3 | null, state: ViewState, now: number): { n: number; kind: "watch" | "continue" | "again" } | null {
   if (!state.myList) return null;
   return targetFor(catalog, state, now);
 }

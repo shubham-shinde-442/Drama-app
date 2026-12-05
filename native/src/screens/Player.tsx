@@ -7,12 +7,13 @@ import { Asset } from "expo-asset";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useApp } from "../state/AppContext";
 import type { Episode } from "../core/types";
-import { markEnded, recordPlayed, shouldSave } from "../core/progress";
+import { shouldSave } from "../core/progress";
+import { markEnded, recordPlayed, setSetting, toggleLike, toggleMyList } from "../core/deviceActions";
+import { seriesView } from "../core/device";
 import { nextActionFor } from "../core/episodes";
 import { AUTO_HIDE_MS, LOAD_TIMEOUT_MS, autoHideEnabled, controlsVisible, countdownSecs, isSwipeUp, readyPlan, shouldFailOnLoadTimeout, shouldPauseOnAppState, tapAction, upNextPlan, type UpNextPlan } from "../core/playerUi";
 import { parseVtt, activeCueText } from "../core/vtt";
 import { captionsMode, episodeCaptionsSource } from "../core/captions";
-import { setLike, setSetting, toggleMyList } from "../core/state";
 import { clamp, formatTime, seekFraction, seekTarget, seekValueText } from "../core/time";
 import { t } from "../data/copy";
 import { mediaModule, posterSource } from "../data/media";
@@ -51,7 +52,7 @@ type TimeSource = ReturnType<typeof createTimeSource>;
 const useTime = (src: TimeSource) => useSyncExternalStore(src.subscribe, src.get, src.get);
 
 function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisode, onRetry }: Props & { onRetry: () => void }) {
-  const { state, store, now, announce, catalog } = useApp();
+  const { state, view, sid, store, now, announce, catalog } = useApp();
   const { reduceMotion } = useGlassA11y();
   const { prefs } = useUiPrefs();
   const [epsOpen, setEpsOpen] = useState(false);
@@ -94,22 +95,22 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
     if (!shouldSave({ lastSavedAt: lastSaved.current, now: ts, force })) return;
     lastSaved.current = ts;
     const tt = timeRef.current, d = durRef.current;
-    store.update((s) => recordPlayed(s, n, tt, d));
-  }, [n, now, store]);
+    store.update((s) => recordPlayed(s, sid, n, tt, d, ts));
+  }, [n, sid, now, store]);
 
   useEffect(() => {
     if (status === "readyToPlay" && !loaded.current) {
       loaded.current = true;
       const d = player.duration;
       durRef.current = d; setDuration(d);
-      const plan = readyPlan({ saved: store.get().progress[n], duration: d, suspended: suspendedRef.current });
+      const plan = readyPlan({ saved: seriesView(store.get(), sid).progress[n], duration: d, suspended: suspendedRef.current });
       if (plan.resumeAt > 0) { player.currentTime = plan.resumeAt; timeRef.current = plan.resumeAt; timeSrc.set(plan.resumeAt); }
       setReady(true);
       if (plan.autoplay) player.play();
     } else if (status === "error") {
       setFailed(true);
     }
-  }, [status, player, store, n, timeSrc]);
+  }, [status, player, store, sid, n, timeSrc]);
 
   // Stall / timeout (AC-54): still loading after 10 s -> error screen with Try again.
   useEffect(() => {
@@ -125,9 +126,9 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
   useEventListener(player, "playToEnd", () => {
     if (ended.current) return;
     ended.current = true;
-    store.update((s) => markEnded(s, n));
+    store.update((s) => markEnded(s, sid, n, durRef.current, now()));
     // End-of-episode beat: a 3 s card first when the next episode will play or hit the paywall.
-    const plan = upNextPlan(nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(), now: now() }), catalog, reduceMotion, prefs.autoAdvance);
+    const plan = upNextPlan(nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(sid), now: now() }), catalog, reduceMotion, prefs.autoAdvance);
     if (plan) setUpNext(plan); else onEnded(n, false);
   });
   useEffect(() => { if (!isPlaying) save(true); }, [isPlaying, save]);
@@ -207,10 +208,10 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
     const v = clamp(sec, 0, d); player.currentTime = v; timeRef.current = v; timeSrc.set(v);
     poke();
   }, [player, poke, timeSrc]);
-  const liked = state.likes.includes(n);
-  const onList = state.myList;
-  const onLike = () => { poke(); haptic("selection"); store.update((s) => setLike(s, n, !liked)); AccessibilityInfo.announceForAccessibility(t(liked ? "player_rail_unliked" : "player_rail_liked", { n })); };
-  const onMyList = () => { poke(); haptic("selection"); store.update((s) => toggleMyList(s)); AccessibilityInfo.announceForAccessibility(t(onList ? "player_rail_removed" : "player_rail_added")); };
+  const liked = view.likes.includes(n);
+  const onList = view.myList;
+  const onLike = () => { poke(); haptic("selection"); store.update((s) => toggleLike(s, sid, n, now())); AccessibilityInfo.announceForAccessibility(t(liked ? "player_rail_unliked" : "player_rail_liked", { n })); };
+  const onMyList = () => { poke(); haptic("selection"); store.update((s) => toggleMyList(s, sid)); AccessibilityInfo.announceForAccessibility(t(onList ? "player_rail_removed" : "player_rail_added")); };
   // Plain text only: no URL, no tracking parameters.
   const onShare = () => { poke(); haptic("light"); Share.share({ message: t("player_rail_share_message") }).catch(() => {}); };
   const onEpisodes = () => { poke(); haptic("light"); setEpsOpen(true); };
@@ -229,7 +230,7 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
       <View style={[styles.root, styles.center]}>
         <GlassSurface tint="dark" elevation={3} radius={R.xl} style={{ width: "100%", maxWidth: 360 }} contentStyle={{ padding: space[6], gap: space[4] }}>
           <GlassText variant="title2" accessibilityRole="header" style={{ textAlign: "center" }}>{t("error_video_title")}</GlassText>
-          <GlassText muted style={{ textAlign: "center" }}>{t("error_video_body")}</GlassText>
+          <GlassText muted style={{ textAlign: "center" }}>{t("error_video_body_native")}</GlassText>
           <GlassButton testID="video-retry" label={t("error_retry")} icon="play" onPress={onRetry} />
           <GlassButton label={t("error_back_to_episodes")} variant="secondary" onPress={onBack} />
         </GlassSurface>
@@ -249,7 +250,7 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
       </View>
 
       {!ready ? (
-        <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none" accessible accessibilityLabel={t("player_loading_video")} testID="player-loading">
+        <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none" accessible accessibilityLabel={t("player_loading_video_native")} testID="player-loading">
           <ActivityIndicator color="#ffffff" />
         </View>
       ) : null}
