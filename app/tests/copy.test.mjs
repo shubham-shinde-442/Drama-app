@@ -59,10 +59,6 @@ test("free promise line: base empty (demo mode shows nothing), _free says it hon
   assert.match(copy.home_free_line_free, /^Free to watch for now\.$/);
   assert.ok(!/always|forever|\$|€|£|\d/i.test(copy.home_free_line_free));
 });
-// W2-03: the free line moves from index.html to ui/home.js (W2-10 re-enables against that module).
-test.skip("free promise line ships hidden in the Home markup (W2-10 re-enables)", () => {
-  assert.match(read("../index.html"), /<p id="freeLine"[^>]*\bhidden\b/);
-});
 test("web and native share the disclosure, age note, free line and catalog error wording", () => {
   const native = JSON.parse(read("../../native/src/data/copy.json"));
   for (const k of ["ai_footer", "age_note", "ai_badge", "ai_badge_series", "home_free_line", "home_free_line_free", "error_catalog_title", "error_catalog_body", "end_title", "end_body", "error_retry"]) {
