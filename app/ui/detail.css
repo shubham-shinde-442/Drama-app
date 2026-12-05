@@ -1,1 +1,62 @@
-/* Stub created by W2-03; owned by the matching Wave 2c WP. */
+/* Series detail (W2-15; spec 2.11, boards Series-detail and B-detailsoon). Tokens only; mobile-first, desktop >= 1024 px. */
+.dt { color: var(--c-text); background: var(--c-bg); padding-bottom: calc(var(--sp-8) + var(--safe-b)); }
+
+/* ---- hero ---- */
+.dt-hero { position: relative; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; }
+.dt-hero--noart { min-height: 340px; }
+.dt-art { position: absolute; inset: 0; overflow: hidden; background: var(--c-placeholder); }
+.dt-art__img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+.dt-art::after { content: ""; position: absolute; inset: 0; background: var(--hero-shade); pointer-events: none; }
+.dt-hero--noart .dt-art::after { content: none; }
+.dt-art__ph { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: var(--sp-4); }
+.dt-hero__bar { position: absolute; top: calc(var(--safe-t) + var(--sp-3)); left: var(--sp-2); right: var(--sp-2); display: flex; justify-content: space-between; }
+.dt-round { background: var(--c-scrim-chip); color: var(--c-on-video); }
+.dt-round:active { background: var(--c-scrim-chip); }
+.dt-hero__info { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); padding: 0 var(--gutter) var(--sp-2); }
+.dt-hero--noart .dt-hero__info { padding-bottom: var(--sp-4); }
+.dt-chip { align-self: flex-start; background: var(--c-scrim-chip); border: 1px solid var(--tag-ai-border); color: var(--c-on-video);
+  font: var(--fw-semibold) var(--type-tag)/1.3 var(--font-sans); padding: 3px var(--sp-3); border-radius: var(--r-pill); }
+.dt-title { margin: 0; font: var(--fw-heavy) var(--type-display)/var(--lh-tight) var(--font-display); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.dt-meta { margin: 0; font: var(--fw-regular) var(--type-body)/var(--lh-body) var(--font-sans); color: var(--c-text-muted); }
+
+/* ---- body ---- */
+.dt-body { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-3) var(--gutter) 0; }
+.dt-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.dt-cta { flex: 1 1 12rem; border-radius: var(--r-pill); text-decoration: none; }
+.dt-cta .kit-icon { fill: currentColor; }
+.dt-mylist { min-height: 48px; }
+.dt-mylist[aria-pressed="true"] .kit-icon { fill: currentColor; }
+.dt-tagline { margin: 0; font: var(--fw-semibold) var(--type-body-lg)/var(--lh-body) var(--font-sans); }
+.dt-synopsis { margin: 0; font: var(--fw-regular) var(--type-body)/var(--lh-body) var(--font-sans); color: var(--c-text-muted); }
+
+.dt-eps { display: flex; flex-direction: column; gap: var(--sp-3); }
+.dt-eps__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
+.dt-h2 { margin: 0; font: var(--fw-heavy) var(--type-title)/var(--lh-tight) var(--font-display); }
+.dt-eps__out { font: var(--fw-regular) var(--type-meta)/1.3 var(--font-sans); color: var(--c-text-muted); }
+.dt-eps .kit-tile { min-height: var(--hit-min); }
+
+.dt-next { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-3); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: var(--r-lg); }
+.dt-next__line { flex: 1 1 10rem; margin: 0; font: var(--fw-bold) var(--type-body-lg)/1.3 var(--font-sans); }
+.dt-next__date { color: var(--c-soon); }
+.dt-remind { min-height: var(--hit-min); }
+.dt-remind[aria-pressed="false"] { background: var(--c-primary); color: var(--c-on-primary); border-color: var(--c-primary); }
+.dt-remind[aria-pressed="false"]:active { background: var(--c-primary-pressed); }
+/* coming soon only: the card is the main action block (Remind me primary, My List secondary, stacked) */
+.dt-next--primary { flex-direction: column; align-items: stretch; padding: var(--sp-4); }
+.dt-next--primary .dt-next__line { flex: none; }
+.dt-next--primary .dt-remind { min-height: 52px; }
+
+.dt-report { align-self: flex-start; background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* ---- desktop: art left, details right ---- */
+@media (min-width: 1024px) {
+  .dt { max-width: var(--content-max); margin: 0 auto; padding-top: var(--sp-6); }
+  .dt-hero { min-height: 440px; border-radius: var(--r-hero); overflow: hidden; }
+  .dt-title { font-size: var(--type-display-lg); }
+  .dt-body { padding-top: var(--sp-5); }
+  .dt-actions .dt-cta { flex: 0 1 auto; padding: 0 var(--sp-8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-remind:active, .dt-cta:active { transform: none; }
+}
