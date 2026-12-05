@@ -284,6 +284,7 @@
  "search_episodes": "Episodes",
  "search_series": "Series",
  "search_none": "No results for “{q}”",
+ "search_ep_meta": "{series} · {genre}",
  "browse_categories": "Browse categories",
  "foryou_title": "For You",
  "foryou_watch_from": "Watch from Episode {n}",
