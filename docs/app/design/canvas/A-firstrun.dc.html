@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First run</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}a:hover{color:#ff9cc0}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif">
+<img src="/_blob/1319180a2fb1a20f9bda571ff5c918b6" alt="" style="position:absolute;left:16px;right:16px;top:166px;width:361px;height:300px;object-fit:cover;object-position:center 22%;border-radius:14px">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.66)"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="fr-h" style="position:absolute;left:0;right:0;bottom:0;background:#18151f;border-top:1px solid #716a80;border-radius:20px 20px 0 0;padding:10px 20px 40px;display:flex;flex-direction:column;gap:16px">
+<div aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px;background:#716a80"></div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<h1 id="fr-h" style="font-family:Outfit,sans-serif;margin:0;font-size:24px;font-weight:800">Welcome</h1>
+<p style="margin:0;font-size:15px;line-height:1.45;color:#ada6ba">Free short dramas. No account needed.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span id="lang-l" style="font-size:14px;font-weight:700">Language</span>
+<div role="radiogroup" aria-labelledby="lang-l" style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" role="radio" aria-checked="true" style="min-height:44px;padding:0 16px;display:flex;align-items:center;gap:6px;background:#f7f5fa;color:#0d0b12;border:0;border-radius:999px;font:700 15px DM Sans,system-ui,sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>English</button>
+<button type="button" role="radio" aria-checked="false" style="min-height:44px;padding:0 16px;background:#221e2b;color:#f7f5fa;border:1px solid #716a80;border-radius:999px;font:600 15px DM Sans,system-ui,sans-serif">[LANGUAGE 2]</button>
+</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#221e2b;border-radius:12px">
+<label for="cc" style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Captions</span></label>
+<input id="cc" type="checkbox" role="switch" checked style="width:51px;height:31px;accent-color:#ff3d81">
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<a href="Main.dc.html" style="min-height:52px;display:flex;align-items:center;justify-content:center;background:#ff3d81;color:#16000a;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none">Start watching</a>
+<a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;font-weight:600;font-size:15px;text-decoration:none">Skip</a>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

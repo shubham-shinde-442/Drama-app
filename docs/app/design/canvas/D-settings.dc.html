@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings: captions, language, motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;box-sizing:border-box;padding-top:54px">
+<header style="height:52px;display:flex;align-items:center;gap:4px;padding:0 8px">
+<a href="Me.dc.html" aria-label="Back to Me" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#f7f5fa"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></a>
+<h1 style="font-family:Outfit,sans-serif;margin:0;font-size:22px;font-weight:800">Playback and captions</h1>
+</header>
+<div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:10px">
+<h2 style="font-family:Outfit,sans-serif;margin:0;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#ada6ba">CAPTIONS</h2>
+<div style="background:#18151f;border-radius:14px;overflow:hidden">
+<div style="min-height:52px;padding:0 14px;display:flex;align-items:center;border-bottom:1px solid #241f2d"><label for="s1" style="flex:1;font-size:16px">Show captions</label><input id="s1" type="checkbox" role="switch" checked style="width:24px;height:24px;accent-color:#ff3d81"></div>
+<div style="padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #241f2d">
+<span id="sz" style="font-size:16px">Caption size</span>
+<div role="radiogroup" aria-labelledby="sz" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+<button type="button" role="radio" aria-checked="false" style="min-height:44px;background:#221e2b;border:1px solid #716a80;border-radius:8px;color:#f7f5fa;font:600 14px DM Sans,system-ui,sans-serif">Small</button>
+<button type="button" role="radio" aria-checked="true" style="min-height:44px;background:#f7f5fa;border:0;border-radius:8px;color:#0d0b12;font:800 16px DM Sans,system-ui,sans-serif">✓ Medium</button>
+<button type="button" role="radio" aria-checked="false" style="min-height:44px;background:#221e2b;border:1px solid #716a80;border-radius:8px;color:#f7f5fa;font:600 19px DM Sans,system-ui,sans-serif">Large</button>
+</div>
+<p style="margin:2px 0 0;text-align:center"><span style="background:rgba(0,0,0,0.72);border:1px solid #716a80;padding:4px 8px;border-radius:6px;font-size:16px;font-weight:600">Eight years. Why hide, Jonah?</span></p>
+</div>
+<a href="C-speedcc.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;color:#f7f5fa;text-decoration:none;font-size:16px"><span style="flex:1">Caption language</span><span style="color:#ada6ba;font-size:14px">English</span></a>
+</div>
+<h2 style="font-family:Outfit,sans-serif;margin:8px 0 0;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#ada6ba">LANGUAGE AND PLAYBACK</h2>
+<div style="background:#18151f;border-radius:14px;overflow:hidden">
+<a href="D-settings.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;color:#f7f5fa;text-decoration:none;font-size:16px;border-bottom:1px solid #241f2d"><span style="flex:1">App language</span><span style="color:#ada6ba;font-size:14px">English</span></a>
+<div style="min-height:52px;padding:0 14px;display:flex;align-items:center;border-bottom:1px solid #241f2d"><label for="s2" style="flex:1;font-size:16px">Play next episode automatically</label><input id="s2" type="checkbox" role="switch" checked style="width:24px;height:24px;accent-color:#ff3d81"></div>
+<a href="C-speedcc.dc.html" style="min-height:52px;padding:0 14px;display:flex;align-items:center;color:#f7f5fa;text-decoration:none;font-size:16px"><span style="flex:1">Default speed</span><span style="color:#ada6ba;font-size:14px">1.0x</span></a>
+</div>
+<div role="note" style="margin-top:6px;padding:12px;border:1px solid #716a80;border-radius:12px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:15px;font-weight:700">Reduce motion</span>
+<span style="font-size:14px;line-height:1.45;color:#ada6ba">Follows your phone’s setting.</span>
+</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:83px"><dc-import name="TabBar" active="me" hint-size="393px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

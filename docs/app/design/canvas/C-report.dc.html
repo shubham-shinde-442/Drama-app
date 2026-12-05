@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#000000;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif">
+<img src="/_blob/da626793a0f10060b34f5b62c32b8d95" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.66)"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="rp-h" style="position:absolute;left:0;right:0;bottom:0;background:#18151f;border-top:1px solid #716a80;border-radius:20px 20px 0 0;box-sizing:border-box;padding:8px 16px 34px;display:flex;flex-direction:column;gap:12px">
+<div aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px;background:#716a80"></div>
+<div style="display:flex;align-items:center">
+<h2 id="rp-h" style="font-family:Outfit,sans-serif;flex:1;margin:0;font-size:20px;font-weight:800">Report episode 2</h2>
+<button type="button" aria-label="Close" style="width:44px;height:44px;border:0;border-radius:999px;background:#221e2b;color:#f7f5fa;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px">
+<legend style="font-size:14px;color:#ada6ba;margin-bottom:6px">What’s wrong?</legend>
+<label style="min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#221e2b;border:2px solid #f7f5fa;border-radius:10px;font-size:15px;font-weight:600"><input type="radio" name="r" checked style="width:20px;height:20px;accent-color:#ff3d81">Offensive or harmful content</label>
+<label style="min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#221e2b;border:1px solid #716a80;border-radius:10px;font-size:15px"><input type="radio" name="r" style="width:20px;height:20px;accent-color:#ff3d81">Looks like a real person</label>
+<label style="min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#221e2b;border:1px solid #716a80;border-radius:10px;font-size:15px"><input type="radio" name="r" style="width:20px;height:20px;accent-color:#ff3d81">Video, sound or captions problem</label>
+<label style="min-height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#221e2b;border:1px solid #716a80;border-radius:10px;font-size:15px"><input type="radio" name="r" style="width:20px;height:20px;accent-color:#ff3d81">Something else</label>
+</fieldset>
+<label for="rd" style="font-size:14px;color:#ada6ba">Details (optional)</label>
+<textarea id="rd" rows="2" style="background:#0d0b12;border:1px solid #716a80;border-radius:10px;color:#f7f5fa;font:15px DM Sans,system-ui,sans-serif;padding:10px;resize:none"></textarea>
+<button type="button" style="min-height:52px;background:#ff3d81;color:#16000a;border:0;border-radius:999px;font:700 17px DM Sans,system-ui,sans-serif">Send report by email</button>
+<div style="padding:12px;border:1px solid #716a80;border-radius:10px;display:flex;align-items:center;gap:10px">
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#ada6ba">No mail app? Write to</span><span style="font-size:15px;font-weight:700">[REPORT EMAIL]</span></div>
+<button type="button" style="min-height:44px;padding:0 14px;background:#221e2b;border:1px solid #716a80;border-radius:10px;color:#f7f5fa;font:600 14px DM Sans,system-ui,sans-serif">Copy</button>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

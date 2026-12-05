@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My List empty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;box-sizing:border-box;padding-top:54px">
+<header style="height:52px;display:flex;align-items:center;padding:0 16px"><h1 style="font-family:Outfit,sans-serif;margin:0;font-size:28px;font-weight:800">My List</h1></header>
+<div style="padding:8px 16px 0">
+<div role="tablist" aria-label="My List sections" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#18151f;border:1px solid #716a80;border-radius:12px">
+<button type="button" role="tab" aria-selected="true" style="min-height:40px;background:#f7f5fa;color:#0d0b12;border:0;border-radius:8px;font:700 14px DM Sans,system-ui,sans-serif">Following</button>
+<a href="D-liked.dc.html" role="tab" aria-selected="false" style="min-height:40px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;text-decoration:none;font-size:14px;font-weight:600">Liked</a>
+<a href="D-history.dc.html" role="tab" aria-selected="false" style="min-height:40px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;text-decoration:none;font-size:14px;font-weight:600">History</a>
+</div>
+</div>
+<div style="padding:110px 32px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#ada6ba" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>
+<h2 style="font-family:Outfit,sans-serif;margin:0;font-size:21px;font-weight:800">Nothing saved yet</h2>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#ada6ba">Tap My List on a series to keep it here.</p>
+<a href="Main.dc.html" style="margin-top:6px;min-height:48px;padding:0 22px;display:flex;align-items:center;background:#ff3d81;color:#16000a;border-radius:999px;font-weight:700;font-size:16px;text-decoration:none">Browse series</a>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:83px"><dc-import name="TabBar" active="list" hint-size="393px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

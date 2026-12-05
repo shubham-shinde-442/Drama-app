@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#ff6fa3}a:hover{color:#ff9cc0}
+</style>
+</helmet>
+<div style="width: 393px; height: 852px; position: relative; overflow: hidden; background: #0d0b12; color: #f7f5fa; font-family: DM Sans, system-ui, sans-serif; box-sizing: border-box; padding-top: 54px">
+
+<header style="height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search series and episodes</label>
+<div style="flex: 1; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 14px; background: #221e2b; border: 2px solid #f7f5fa; border-radius: 999px; box-sizing: border-box">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ada6ba" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+<input id="q" type="search" value="key" style="flex: 1; min-width: 0; background: none; border: 0; color: #f7f5fa; font: 500 16px DM Sans, system-ui, sans-serif; outline: none">
+<button type="button" aria-label="Clear search" style="width: 36px; height: 36px; flex: none; border: 0; border-radius: 999px; background: #716a80; color: #0d0b12; display: flex; align-items: center; justify-content: center; padding: 0">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<a href="Main.dc.html" style="min-height: 44px; min-width: 60px; display: flex; align-items: center; justify-content: center; color: #f7f5fa; font-weight: 600; font-size: 16px; text-decoration: none">Cancel</a>
+</header>
+
+<div style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<p role="status" style="margin: 0; font-size: 14px; color: #ada6ba">1 result for “key”</p>
+
+<h2 style="font-family:Outfit,sans-serif;margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #ada6ba">EPISODES</h2>
+<a href="Player.dc.html" style="display: flex; gap: 12px; align-items: center; padding: 8px; background: #18151f; border-radius: 12px; text-decoration: none; color: #f7f5fa">
+<div style="position: relative; width: 64px; height: 96px; flex: none; border-radius: 8px; overflow: hidden">
+<img src="/_blob/8b9192d00911141b653836cd644645fe" alt="" style="width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,0.72); color: #ffffff; font-size: 12px; font-weight: 600; padding: 0 5px; border-radius: 6px">AI</span>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; font-weight: 500">Episode 3 · The <strong style="font-weight: 800; text-decoration: underline; text-underline-offset: 3px">Key</strong></span>
+<span style="font-size: 13px; color: #ada6ba">ROOM 12 · Thriller</span>
+<span style="align-self: flex-start; margin-top: 2px; font-size: 12px; font-weight: 700; background: #8ef0d0; color: #1a1300; padding: 2px 7px; border-radius: 6px">New</span>
+</div>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ada6ba" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+</a>
+
+<h2 style="font-family:Outfit,sans-serif;margin: 14px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #ada6ba">SERIES</h2>
+
+
+<div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center">
+<h2 style="font-family:Outfit,sans-serif;margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #ada6ba">RECENT ON THIS DEVICE</h2>
+<button type="button" style="min-height: 44px; padding: 0 4px; background: none; border: 0; color: #ff6fa3; font: 600 14px DM Sans, system-ui, sans-serif">Clear</button>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="min-height: 44px; padding: 0 16px; background: #18151f; color: #f7f5fa; border: 1px solid #716a80; border-radius: 999px; font: 500 15px DM Sans, system-ui, sans-serif">thriller</button>
+</div>
+</div>
+
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 83px; box-sizing: border-box; padding-bottom: 34px; background: rgba(13,11,18,0.96); border-top: 1px solid #241f2d; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #f7f5fa; text-decoration: none; font-size: 12px; font-weight: 700; min-height: 49px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="#ff3d81" stroke="#ff3d81" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="ForYou.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ada6ba; text-decoration: none; font-size: 12px; font-weight: 500; min-height: 49px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"></rect><path d="M10.5 9v6l4.5-3z"></path></svg>For You</a>
+<a href="My-list.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ada6ba; text-decoration: none; font-size: 12px; font-weight: 500; min-height: 49px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>My List</a>
+<a href="Me.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #ada6ba; text-decoration: none; font-size: 12px; font-weight: 500; min-height: 49px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+# Free-mode build program (started 2026-12-05)
+
+Goal: build every free-mode screen from the DramaClips design canvas into the web app (`app/`) and the native app (`native/`), following `TEAM_AND_PROCESS.md` (spec → design → build → review → QA → critics → fix).
+
+Design source: `docs/app/design/canvas/*.dc.html` (exported from https://claude.ai/artifact/Ke6GQGWqeqAHGTdJNrjZQ7) and `docs/app/design/canvas/NOTES.md`.
+Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). Monetization stays `off`, accounts stay off.
+
+## Owner decisions (locked, 2026-12-05)
+1. Look: "Drama pop" (bg #0d0b12, surface #18151f, surface-2 #221e2b, text #f7f5fa, muted #ada6ba, primary #ff3d81 with text #16000a, border #716a80, gold #ffc94d for money-on only). Already in `app/tokens.css` and `native/src/theme/tokens.ts`.
+2. Minimal text on screens: labels, titles and at most one short line. No helper paragraphs or annotations.
+3. App name DramaClips, logo L3 (`docs/app/brand/`).
+4. Fonts: bundle Outfit (headings) + DM Sans (body), SIL OFL, self-hosted (no Google Fonts calls at runtime). Native may add `expo-font` (free).
+5. Both platforms, kept in step through `shared/contract/*.cases.json`.
+6. Commit per finished, tested phase on `free-launch-mode`. Never push.
+7. Zero cost: no paid service or paid dependency.
+8. (Phase 0 gate, 2026-12-05) All 18 UX defaults in `design/FREE_MODE_SPEC.md` section 6 accepted as written.
+9. Native may install expo-font, expo-notifications, expo-clipboard, expo-sharing (free, MIT) via `npx expo install`.
+10. Copy: the designs' wording wins; web and native end up on one shared copy source that matches the boards.
+
+## Phases and status
+| Phase | Team(s) | Output | Status |
+|---|---|---|---|
+| 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
+| 1 | System design | `adr/010-free-mode-ui.md` + work packages with disjoint files | running |
+| 2 | Frontend web, Frontend native (+ shared contract owner) | code + tests | todo |
+| 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
+| 4 | Fix round, manager integration, commit | | todo |
+
+Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, runs the gates and commits.
+
+## Commands (verified 2026-12-05)
+- Web tests: `cd app && node --test tests/*.mjs` (285 pass)
+- Native: `cd native && npx tsc --noEmit && npx jest` (425 pass)
+- Security gate: `bash scripts/security/run-all.sh` (ALL OK; `--release` is red by design)
+
+## Log
+- 2026-12-05: Phase 0 first launch lost to a network outage (ENOTFOUND); the fonts run had downloaded files of unknown origin before dying. Relaunched all 4; fonts team must verify provenance by sha256.
+- 2026-12-05: checkpoint commits 6d73e79 (brand) and 791d337 (schema 3 + Home selectors). Canvas exported to `docs/app/design/canvas/`.
+
+## Phase 0 findings to carry into Phase 1 (verified by the manager)
+- Web CSP in app/index.html has no font-src (default-src 'none'), so bundled fonts are blocked until `font-src 'self'` is added; fonts must also join the sw.js shell list.
+- Native has 3 tabs (home/library/profile, native/src/core/nav.ts:9); the design has 4 (Home / For You / My List / Me). Header logo is still the ROOM 12 mark (native/src/components/brand/Logo.tsx:14).
+- core/home.{js,ts} have no UI consumer on either platform (only tests).
+- AppState v1 is single-series (myList boolean, likes as episode numbers); load drops unknown fields, so per-series state needs a schema change (affects sync.ts and state tests).
+- Live catalog has one series and no release dates, badges, shelves, featured or synopsis.
+- Copy files disagree with designs (~15 native, 22 web) and app/data/copy.json != docs/app/design/copy.json.
+- Not installed (native): expo-notifications, clipboard, expo-sharing, expo-localization; expo-font comes only via expo.

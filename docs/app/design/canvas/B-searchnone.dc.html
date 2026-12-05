@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search, no results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}a:hover{color:#ff9cc0}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;box-sizing:border-box;padding-top:54px">
+<header style="height:52px;display:flex;align-items:center;gap:8px;padding:0 8px 0 16px">
+<label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search series and episodes</label>
+<div style="flex:1;height:44px;display:flex;align-items:center;gap:8px;padding:0 4px 0 14px;background:#221e2b;border:2px solid #f7f5fa;border-radius:999px;box-sizing:border-box">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ada6ba" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+<input id="q" type="search" value="romance" style="flex:1;min-width:0;background:none;border:0;color:#f7f5fa;font:500 16px DM Sans,system-ui,sans-serif;outline:none">
+<button type="button" aria-label="Clear search" style="width:36px;height:36px;flex:none;border:0;border-radius:999px;background:#716a80;color:#0d0b12;display:flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<a href="Main.dc.html" style="min-height:44px;min-width:60px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;font-weight:600;font-size:16px;text-decoration:none">Cancel</a>
+</header>
+<div role="status" style="padding:80px 32px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ada6ba" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4M8.5 8.5l5 5M13.5 8.5l-5 5"></path></svg>
+<h1 style="font-family:Outfit,sans-serif;margin:0;font-size:20px;font-weight:800">No results for “romance”</h1>
+<a href="Categories.dc.html" style="margin-top:8px;min-height:48px;padding:0 20px;display:flex;align-items:center;background:#221e2b;border:1px solid #716a80;border-radius:10px;color:#f7f5fa;font-weight:700;font-size:15px;text-decoration:none">Browse categories</a>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:83px"><dc-import name="TabBar" active="home" hint-size="393px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

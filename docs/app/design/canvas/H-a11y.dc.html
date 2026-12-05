@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accessibility and motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1440px;height:1000px;box-sizing:border-box;padding:40px 48px;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;display:flex;gap:40px">
+<section style="width:600px;display:flex;flex-direction:column;gap:14px">
+<h1 style="font-family:Outfit,sans-serif;margin:0;font-size:28px;font-weight:800">Focus order</h1>
+<div style="display:flex;gap:28px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:15px;font-weight:700">Home</span>
+<div style="position:relative;width:260px;height:560px;border:1px solid #716a80;border-radius:28px;background:#18151f">
+<div style="position:absolute;left:14px;top:40px;width:70px;height:22px;border:1px dashed #ada6ba;border-radius:4px"></div>
+<div style="position:absolute;left:94px;top:36px;width:150px;height:30px;border-radius:999px;background:#2d2838"></div>
+<div style="position:absolute;left:14px;top:78px;width:232px;height:20px;background:#221e2b;border-radius:4px"></div>
+<div style="position:absolute;left:14px;top:110px;width:232px;height:190px;background:#2d2838;border-radius:10px"></div>
+<div style="position:absolute;left:14px;top:330px;width:70px;height:105px;background:#2d2838;border-radius:6px"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid #716a80;border-radius:0 0 28px 28px"></div>
+<sc-for list="{{home}}" as="m" hint-placeholder-count="9"><span style="{{m.s}}">{{m.n}}</span></sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:15px;font-weight:700">Player</span>
+<div style="position:relative;width:260px;height:560px;border:1px solid #716a80;border-radius:28px;background:#221e2b">
+<div style="position:absolute;right:10px;top:200px;width:30px;height:230px;border-radius:15px;background:#2d2838"></div>
+<div style="position:absolute;left:14px;bottom:40px;width:232px;height:6px;border-radius:3px;background:#716a80"></div>
+<sc-for list="{{player}}" as="m" hint-placeholder-count="10"><span style="{{m.s}}">{{m.n}}</span></sc-for>
+</div>
+</div>
+</div>
+<ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.6;color:#e4dfeb;columns:2;column-gap:28px">
+<li>Home 1 Search (app name label is skipped)</li><li>Home 2 Section tabs (arrow keys move inside)</li><li>Home 3–4 Hero Play, My List</li><li>Home 5 Slide dots</li><li>Home 6 Shelf cards, left to right</li><li>Home 7–9 Tab bar last</li><li>Player 1 Back, 2 Speed</li><li>Player 3 Play/Pause (then −10, +10)</li><li>Player 4–6 Rail, top to bottom</li><li>Player 7 Series title, 8 Seek slider</li>
+</ol>
+</section>
+<section style="flex:1;display:flex;flex-direction:column;gap:14px">
+<h2 style="font-family:Outfit,sans-serif;margin:0;font-size:22px;font-weight:800">Contrast (approx., recheck in build)</h2>
+<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px 18px;font-size:14px">
+<span>Text #f7f5fa on bg #0d0b12</span><span>≈17:1</span><span style="color:#79d68f">AA ✓</span>
+<span>Muted #ada6ba on bg</span><span>≈9:1</span><span style="color:#79d68f">AA ✓</span>
+<span>Muted #ada6ba on surface-2 #221e2b</span><span>≈7.6:1</span><span style="color:#79d68f">AA ✓</span>
+<span>#16000a on primary #ff3d81</span><span>≈5.9:1</span><span style="color:#79d68f">AA ✓</span>
+<span>Accent link #ff6fa3 on bg</span><span>≈6.9:1</span><span style="color:#79d68f">AA ✓</span>
+<span>#1a1300 on gold #ffc94d / soon #8ef0d0</span><span>≈13:1</span><span style="color:#79d68f">AA ✓</span>
+<span>Border #716a80 on bg (UI)</span><span>≈3.6:1</span><span style="color:#79d68f">≥3:1 ✓</span>
+<span>White on scrim chip rgba(0,0,0,.72) over brightest frame</span><span>≥4.5:1</span><span style="color:#8ef0d0">check per video</span>
+</div>
+<h2 style="font-family:Outfit,sans-serif;margin:10px 0 0;font-size:22px;font-weight:800">Labels and targets</h2>
+<ul style="margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:#e4dfeb">
+<li>Every icon button has a label: “Like”, “Add to My List”, “Episodes”, “Share”, “Captions”, “More: report”.</li>
+<li>Tiles say state in words: “Episode 2, playing”, “Episode 4, coming soon”.</li>
+<li>All targets ≥ 44 × 44 pt; dots get 44 × 28 hit areas with 0 gap.</li>
+<li>Dynamic Type: test at AX3. Titles wrap to 2 lines; shelves fall to 2-up; rows grow; no text in fixed-height boxes.</li>
+<li>Captions on by default after first run choice; caption size setting independent of system text size.</li>
+</ul>
+<h2 style="font-family:Outfit,sans-serif;margin:10px 0 0;font-size:22px;font-weight:800">Motion and Reduce Motion</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:14px;line-height:1.45">
+<strong>Default</strong><strong>Reduce Motion on</strong>
+<span>Hero carousel auto-advances every 6 s, pauses on touch/focus</span><span>No auto-advance; dots only</span>
+<span>Sheets slide up 250 ms ease-out</span><span>Cross-fade 150 ms</span>
+<span>Skeleton shimmer</span><span>Static grey blocks</span>
+<span>Up-next 5 s ring countdown then auto-play</span><span>No auto-play; “Play next” button</span>
+<span>Card press scale 0.97</span><span>Darker fill only</span>
+<span>For You swipe transition</span><span>Instant cut</span>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+const m = (n, x, y) => ({ n, s: 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:26px;height:26px;border-radius:999px;background:#8fd0ff;color:#0d0b12;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center' });
+return {
+  home: [m(1, 150, 38), m(2, 30, 76), m(3, 40, 250), m(4, 150, 250), m(5, 117, 300), m(6, 36, 370), m(7, 20, 520), m(8, 80, 520), m(9, 200, 520)],
+  player: [m(1, 14, 30), m(2, 200, 30), m(3, 116, 260), m(4, 220, 200), m(5, 220, 290), m(6, 220, 380), m(7, 30, 440), m(8, 116, 500)]
+};
+}
+}
+</script>
+</body>
+</html>

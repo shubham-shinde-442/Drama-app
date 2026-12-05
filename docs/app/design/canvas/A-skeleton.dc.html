@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home loading skeleton</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}a:hover{color:#ff9cc0}</style>
+</helmet>
+<div aria-busy="true" style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;box-sizing:border-box;padding-top:54px">
+<p role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0">Loading</p>
+<div style="height:52px;display:flex;align-items:center;gap:12px;padding:0 16px">
+<div role="img" aria-label="DramaClips" style="flex:none;display:flex;align-items:center;gap:5px"><img src="/_blob/41e5f0a989a0a991c40a2586d00c7700" alt="" style="width:26px;height:26px"><span aria-hidden="true" style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;letter-spacing:-0.01em;color:#f7f5fa">Drama<span style="color:#ff3d81">Clips</span></span></div>
+<div aria-hidden="true" style="flex:1;height:44px;border-radius:999px;background:#221e2b"></div>
+</div>
+<div aria-hidden="true" style="height:44px;display:flex;gap:22px;align-items:center;padding:0 16px;border-bottom:1px solid #241f2d">
+<span style="width:64px;height:14px;border-radius:4px;background:#2d2838"></span><span style="width:36px;height:14px;border-radius:4px;background:#221e2b"></span><span style="width:60px;height:14px;border-radius:4px;background:#221e2b"></span><span style="width:80px;height:14px;border-radius:4px;background:#221e2b"></span>
+</div>
+<div aria-hidden="true" style="margin:12px 16px 0;height:300px;border-radius:14px;background:#221e2b;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:14px;box-sizing:border-box">
+<span style="width:140px;height:26px;border-radius:6px;background:#2d2838"></span>
+<span style="width:260px;height:12px;border-radius:4px;background:#2d2838"></span>
+<span style="width:100%;height:44px;border-radius:10px;background:#2d2838;margin-top:6px"></span>
+</div>
+<div aria-hidden="true" style="padding:40px 16px 0;display:flex;flex-direction:column;gap:10px">
+<span style="width:110px;height:18px;border-radius:4px;background:#2d2838"></span>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<span style="aspect-ratio:2/3;border-radius:10px;background:#221e2b"></span><span style="aspect-ratio:2/3;border-radius:10px;background:#221e2b"></span><span style="aspect-ratio:2/3;border-radius:10px;background:#221e2b"></span>
+</div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:83px"><dc-import name="TabBar" active="home" hint-size="393px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

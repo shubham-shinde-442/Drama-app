@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Player paused with controls</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#000000;color:#ffffff;font-family:DM Sans,system-ui,sans-serif">
+<img src="/_blob/da626793a0f10060b34f5b62c32b8d95" alt="Episode 2 video frame, paused" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.45)"></div>
+<div style="position:absolute;top:54px;left:8px;right:12px;height:44px;display:flex;align-items:center;gap:4px">
+<a href="Main.dc.html" aria-label="Back" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#ffffff"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg></a>
+<h1 style="font-family:Outfit,sans-serif;flex:1;margin:0;font-size:16px;font-weight:700">EP 2 · Say Your Side</h1>
+<a href="C-speedcc.dc.html" aria-label="Playback speed, 1.0 times" style="min-height:44px;min-width:56px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.72);border:1px solid rgba(255,255,255,0.7);border-radius:999px;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;box-sizing:border-box">1.0x</a>
+</div>
+<span style="position:absolute;top:106px;left:16px;background:rgba(0,0,0,0.72);border:1px solid rgba(255,255,255,0.7);font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px">AI-generated</span>
+<div style="position:absolute;left:0;right:0;top:384px;display:flex;justify-content:center;align-items:center;gap:28px">
+<button type="button" aria-label="Back 10 seconds" style="width:52px;height:52px;border:0;border-radius:999px;background:rgba(0,0,0,0.72);color:#ffffff;display:flex;align-items:center;justify-content:center;padding:0;font:700 12px DM Sans,system-ui,sans-serif">−10</button>
+<button type="button" aria-label="Play" style="width:76px;height:76px;border:0;border-radius:999px;background:#f7f5fa;color:#0d0b12;display:flex;align-items:center;justify-content:center;padding:0"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
+<button type="button" aria-label="Forward 10 seconds" style="width:52px;height:52px;border:0;border-radius:999px;background:rgba(0,0,0,0.72);color:#ffffff;display:flex;align-items:center;justify-content:center;padding:0;font:700 12px DM Sans,system-ui,sans-serif">+10</button>
+</div>
+<div role="group" aria-label="Actions" style="position:absolute;right:8px;bottom:200px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:12px;font-weight:600">
+<button type="button" aria-pressed="false" style="width:56px;min-height:56px;background:none;border:0;color:#ffffff;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;font:inherit"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></span>Like</button>
+<button type="button" aria-pressed="false" style="width:56px;min-height:56px;background:none;border:0;color:#ffffff;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;font:inherit"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></span>My List</button>
+<a href="Episodes-sheet.dc.html" style="width:56px;min-height:56px;color:#ffffff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></span>Episodes</a>
+<a href="C-share.dc.html" style="width:56px;min-height:56px;color:#ffffff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"></path></svg></span>Share</a>
+<a href="C-speedcc.dc.html" style="width:56px;min-height:56px;color:#ffffff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"></path></svg></span>Captions</a>
+<a href="C-report.dc.html" aria-label="More: report" style="width:56px;min-height:56px;color:#ffffff;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:44px;height:44px;border-radius:999px;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></span>More</a>
+</div>
+<div style="position:absolute;left:16px;right:80px;bottom:118px;display:flex;flex-direction:column;gap:6px">
+<a href="Series-detail.dc.html" style="align-self:flex-start;min-height:44px;display:flex;align-items:center;gap:2px;color:#ffffff;text-decoration:none;font-size:18px;font-weight:800">ROOM 12<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+<span style="align-self:flex-start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,0.72);border:1px solid rgba(255,255,255,0.7)">Thriller · Episode 2 of 6</span>
+</div>
+<div style="position:absolute;left:16px;right:16px;bottom:46px;display:flex;align-items:center;gap:10px">
+<div role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="69" aria-valuenow="28" aria-valuetext="0:28 of 1:09" tabindex="0" style="flex:1;height:44px;display:flex;align-items:center;position:relative">
+<div style="height:4px;width:100%;background:#8a8a8a;border-radius:2px"></div>
+<div style="position:absolute;left:0;height:4px;width:40%;background:#ffffff;border-radius:2px"></div>
+<div style="position:absolute;left:40%;width:16px;height:16px;margin-left:-8px;border-radius:999px;background:#ffffff"></div>
+</div>
+<span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">0:28 / 1:09</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

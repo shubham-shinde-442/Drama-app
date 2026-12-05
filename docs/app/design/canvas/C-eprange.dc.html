@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Episodes sheet with range tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#2d2838;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(0,0,0,0.5)"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="er-h" style="position:absolute;left:0;right:0;bottom:0;height:640px;background:#18151f;border-top:1px solid #716a80;border-radius:20px 20px 0 0;box-sizing:border-box;padding:8px 16px 34px;display:flex;flex-direction:column;gap:14px">
+<div aria-hidden="true" style="align-self:center;width:40px;height:5px;border-radius:3px;background:#716a80"></div>
+<div style="display:flex;gap:12px;align-items:center">
+<div style="width:48px;height:72px;flex:none;border-radius:8px;background:#2d2838"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:3px">
+<h2 id="er-h" style="font-family:Outfit,sans-serif;margin:0;font-size:18px;font-weight:800">[future series]</h2>
+<span style="font-size:13px;color:#ada6ba">60 episodes · 52 out</span>
+</div>
+<button type="button" aria-label="Close episodes" style="width:44px;height:44px;border:0;border-radius:999px;background:#221e2b;color:#f7f5fa;display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+</div>
+<div role="tablist" aria-label="Episode ranges" style="display:flex;gap:6px;border-bottom:1px solid #241f2d">
+<button type="button" role="tab" aria-selected="false" style="min-height:44px;padding:0 12px;background:none;border:0;color:#ada6ba;font:600 15px DM Sans,system-ui,sans-serif">1–25</button>
+<button type="button" role="tab" aria-selected="true" style="min-height:44px;padding:0 12px;background:none;border:0;border-bottom:3px solid #ff3d81;color:#f7f5fa;font:800 15px DM Sans,system-ui,sans-serif">26–50</button>
+<button type="button" role="tab" aria-selected="false" style="min-height:44px;padding:0 12px;background:none;border:0;color:#ada6ba;font:600 15px DM Sans,system-ui,sans-serif">51–60</button>
+</div>
+<div role="tabpanel" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="25">
+<button type="button" aria-label="{{t.label}}" style="{{t.style}}">{{t.n}}<span style="display:block;font-size:12px;color:#79d68f;line-height:1">{{t.mark}}</span></button>
+</sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic {
+renderVals() {
+const base = 'height:56px;border-radius:10px;font:700 17px DM Sans,system-ui,sans-serif;padding:0;';
+const tiles = [];
+for (let n = 26; n <= 50; n++) {
+  let style = base + 'background:#221e2b;border:1px solid #716a80;color:#f7f5fa;';
+  let label = 'Episode ' + n;
+  if (n < 33) { style = base + 'background:#221e2b;border:1px solid #716a80;color:#ada6ba;'; label += ', watched'; }
+  if (n === 33) { style = base + 'background:#ff3d81;border:0;color:#16000a;font-weight:800;'; label += ', playing'; }
+  tiles.push({ n, style, label, mark: n < 33 ? '✓' : '' });
+}
+return { tiles };
+}
+}
+</script>
+</body>
+</html>

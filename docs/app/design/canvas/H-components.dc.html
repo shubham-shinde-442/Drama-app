@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components and states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1440px;height:1420px;box-sizing:border-box;padding:40px 48px;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;align-items:baseline;gap:16px">
+<h1 style="font-family:Outfit,sans-serif;margin:0;font-size:30px;font-weight:800">Components and states</h1>
+<span style="font-size:14px;color:#ada6ba">Focus ring: 3 px #8fd0ff, 2 px offset (≥3:1 on every surface). Pressed: one step darker, no scale on Reduce Motion. Disabled: #2d2838 fill, #ada6ba text, never the only cue.</span>
+</div>
+<div style="display:grid;grid-template-columns:220px repeat(4,minmax(0,1fr));gap:12px;align-items:center;font-size:13px;font-weight:700;color:#ada6ba;letter-spacing:0.04em">
+<span>COMPONENT</span><span>DEFAULT</span><span>PRESSED</span><span>FOCUS</span><span>DISABLED</span>
+</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div style="display:grid;grid-template-columns:220px repeat(4,minmax(0,1fr));gap:12px;align-items:center;padding:10px 0;border-top:1px solid #241f2d">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{r.name}}</span><span style="font-size:12px;color:#ada6ba;line-height:1.4">{{r.note}}</span></div>
+<sc-for list="{{r.items}}" as="b" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;min-height:60px"><span style="{{b.s}}">{{b.t}}</span></div>
+</sc-for>
+</div>
+</sc-for>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:12px;border-top:1px solid #241f2d">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:700">Tab bar (shared component)</span>
+<dc-import name="TabBar" active="home" hint-size="393px,83px"></dc-import>
+<dc-import name="TabBar" active="rewards" money="{{ true }}" hint-size="393px,83px"></dc-import>
+<span style="font-size:12px;color:#ada6ba">Free (4 tabs) and money-on (5 tabs, Rewards dashed gold).</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:700">Bottom sheet</span>
+<div style="width:360px;background:#18151f;border:1px solid #716a80;border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box">
+<span style="align-self:center;width:40px;height:5px;border-radius:3px;background:#716a80"></span>
+<div style="display:flex;align-items:center"><span style="flex:1;font-size:18px;font-weight:800">Sheet title</span><span style="width:44px;height:44px;border-radius:999px;background:#221e2b;display:flex;align-items:center;justify-content:center;font-size:18px">✕</span></div>
+<span style="font-size:13px;color:#ada6ba;line-height:1.4">Handle + Close button. Scrim rgba(0,0,0,.66). Focus moves to the title, returns to the opener on close. Esc / swipe down closes.</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:16px;font-weight:700">Toasts</span>
+<span style="align-self:flex-start;background:#f7f5fa;color:#111111;font-size:15px;font-weight:600;padding:10px 16px;border-radius:999px">Link copied</span>
+<div style="width:360px;min-height:56px;padding:0 6px 0 16px;background:#f7f5fa;color:#111111;border-radius:12px;display:flex;align-items:center;gap:8px;box-sizing:border-box"><span style="flex:1;font-size:15px;font-weight:600">Removed from My List</span><span style="min-height:44px;padding:0 12px;display:flex;align-items:center;color:#b0144f;font-weight:800">Undo</span></div>
+<span style="font-size:12px;color:#ada6ba;line-height:1.4">role=status, 4 s (8 s with an action), never covers the tab bar. #111 on #f7f5fa ≈ 17:1; #b0144f on #f7f5fa ≈ 6.5:1.</span>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+renderVals() {
+const F = 'outline:3px solid #8fd0ff;outline-offset:2px;';
+const btn = 'min-height:48px;padding:0 20px;display:inline-flex;align-items:center;border-radius:10px;font-size:16px;font-weight:700;box-sizing:border-box;';
+const chip = 'min-height:44px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;font-size:15px;font-weight:600;box-sizing:border-box;';
+const tag = 'font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;';
+const card = 'width:60px;height:90px;border-radius:10px;display:inline-flex;align-items:flex-end;padding:6px;box-sizing:border-box;font-size:12px;font-weight:700;';
+const rail = 'width:44px;height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;';
+const tile = 'width:56px;height:56px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;box-sizing:border-box;';
+const ctl = 'width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;box-sizing:border-box;';
+const dis = 'background:#2d2838;color:#ada6ba;border:1px solid #2d2838;';
+const rows = [
+ { name: 'Primary button', note: 'Play, Remind me, Try again. #16000a on #ff3d81 ≈ 5.9:1', items: [
+   { s: btn + 'background:#ff3d81;color:#16000a;', t: 'Play Episode 1' }, { s: btn + 'background:#b0144f;color:#fff;', t: 'Play Episode 1' }, { s: btn + 'background:#ff3d81;color:#16000a;' + F, t: 'Play Episode 1' }, { s: btn + dis, t: 'Play Episode 1' } ] },
+ { name: 'Secondary button', note: 'My List, Cancel, Keep', items: [
+   { s: btn + 'background:#221e2b;color:#f7f5fa;border:1px solid #716a80;', t: 'My List' }, { s: btn + 'background:#2d2838;color:#f7f5fa;border:1px solid #716a80;', t: 'My List' }, { s: btn + 'background:#221e2b;color:#f7f5fa;border:1px solid #716a80;' + F, t: 'My List' }, { s: btn + dis, t: 'My List' } ] },
+ { name: 'Filter chip', note: 'Selected = filled + check, not colour alone', items: [
+   { s: chip + 'background:#18151f;color:#f7f5fa;border:1px solid #716a80;', t: 'All' }, { s: chip + 'background:#f7f5fa;color:#0d0b12;', t: '✓ Thriller' }, { s: chip + 'background:#18151f;color:#f7f5fa;border:1px solid #716a80;' + F, t: 'All' }, { s: chip + dis, t: 'All' } ] },
+ { name: 'Tags', note: 'Corner tags, one per card; 12 pt bold', items: [
+   { s: tag + 'background:#ff3d81;color:#16000a;', t: 'Hot (owner flag)' }, { s: tag + 'background:#8ef0d0;color:#1a1300;', t: 'New' }, { s: tag + 'background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.7);', t: 'AI / AI-generated' }, { s: tag + 'background:#ffc94d;color:#1a1300;', t: 'VIP (money-on)' } ] },
+ { name: 'Poster card 2:3', note: 'Whole card is one link; title under it', items: [
+   { s: card + 'background:#2d2838;color:#f7f5fa;', t: 'card' }, { s: card + 'background:#221e2b;color:#ada6ba;', t: 'pressed' }, { s: card + 'background:#2d2838;color:#f7f5fa;' + F, t: 'focus' }, { s: card + 'background:#18151f;color:#ada6ba;border:1.5px dashed #716a80;', t: 'soon' } ] },
+ { name: 'Rail button', note: '44 pt circle + 12 pt label below; no counts', items: [
+   { s: rail + 'background:rgba(0,0,0,.72);color:#fff;border:1px solid #716a80;', t: '♡' }, { s: rail + 'background:#f7f5fa;color:#0d0b12;', t: '♥' }, { s: rail + 'background:rgba(0,0,0,.72);color:#fff;' + F, t: '♡' }, { s: rail + dis, t: '♡' } ] },
+ { name: 'Episode tile', note: 'Watched ✓ · playing pink + bars · soon dashed', items: [
+   { s: tile + 'background:#221e2b;color:#f7f5fa;border:1px solid #716a80;', t: '3' }, { s: tile + 'background:#ff3d81;color:#16000a;', t: '2' }, { s: tile + 'background:#221e2b;color:#f7f5fa;border:1px solid #716a80;' + F, t: '3' }, { s: tile + 'color:#ada6ba;border:1.5px dashed #716a80;', t: '4' } ] },
+ { name: 'Checkbox / switch', note: 'Label is the hit area (≥44 pt row)', items: [
+   { s: ctl + 'border:2px solid #ada6ba;', t: '' }, { s: ctl + 'background:#ff3d81;color:#16000a;', t: '✓' }, { s: ctl + 'border:2px solid #ada6ba;' + F, t: '' }, { s: ctl + 'background:#2d2838;border:2px solid #2d2838;', t: '' } ] },
+ { name: 'Text link', note: '#ff6fa3 on bg ≈ 6.9:1, underline on focus', items: [
+   { s: 'color:#ff6fa3;font-weight:600;font-size:15px;', t: 'Browse categories' }, { s: 'color:#ff9cc0;font-weight:600;font-size:15px;text-decoration:underline;', t: 'Browse categories' }, { s: 'color:#ff6fa3;font-weight:600;font-size:15px;text-decoration:underline;' + F, t: 'Browse categories' }, { s: 'color:#ada6ba;font-size:15px;', t: 'Browse categories' } ] }
+];
+return { rows };
+}
+}
+</script>
+</body>
+</html>

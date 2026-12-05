@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My List, History</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#ff6fa3}</style>
+</helmet>
+<div style="width:393px;height:852px;position:relative;overflow:hidden;background:#0d0b12;color:#f7f5fa;font-family:DM Sans,system-ui,sans-serif;box-sizing:border-box;padding-top:54px">
+<header style="height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px"><h1 style="font-family:Outfit,sans-serif;margin:0;font-size:28px;font-weight:800">My List</h1><button type="button" style="min-height:44px;padding:0 8px;background:none;border:0;color:#ff6fa3;font:600 16px DM Sans,system-ui,sans-serif">Clear history</button></header>
+<div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:12px">
+<div role="tablist" aria-label="My List sections" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#18151f;border:1px solid #716a80;border-radius:12px">
+<a href="My-list.dc.html" role="tab" aria-selected="false" style="min-height:40px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;text-decoration:none;font-size:14px;font-weight:600">Following</a>
+<a href="D-liked.dc.html" role="tab" aria-selected="false" style="min-height:40px;display:flex;align-items:center;justify-content:center;color:#f7f5fa;text-decoration:none;font-size:14px;font-weight:600">Liked</a>
+<button type="button" role="tab" aria-selected="true" style="min-height:40px;background:#f7f5fa;color:#0d0b12;border:0;border-radius:8px;font:700 14px DM Sans,system-ui,sans-serif">History</button>
+</div>
+<h2 style="font-family:Outfit,sans-serif;margin:6px 0 0;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#ada6ba">TODAY</h2>
+<a href="C-paused.dc.html" style="display:flex;gap:12px;align-items:center;padding:8px;background:#18151f;border-radius:12px;text-decoration:none;color:#f7f5fa">
+<img src="/_blob/da626793a0f10060b34f5b62c32b8d95" alt="" style="width:56px;height:84px;object-fit:cover;border-radius:8px">
+<span style="flex:1;display:flex;flex-direction:column;gap:5px"><span style="font-size:16px;font-weight:700">Episode 2 · Say Your Side</span><span style="font-size:13px;color:#ada6ba">ROOM 12 · stopped at 0:19 of 1:09</span><span role="progressbar" aria-label="Watched 27 percent" aria-valuenow="27" aria-valuemin="0" aria-valuemax="100" style="height:4px;background:#716a80;border-radius:2px;display:block"><span style="display:block;width:27%;height:4px;background:#f7f5fa;border-radius:2px"></span></span></span>
+</a>
+<a href="C-paused.dc.html" style="display:flex;gap:12px;align-items:center;padding:8px;background:#18151f;border-radius:12px;text-decoration:none;color:#f7f5fa">
+<img src="/_blob/1319180a2fb1a20f9bda571ff5c918b6" alt="" style="width:56px;height:84px;object-fit:cover;border-radius:8px">
+<span style="flex:1;display:flex;flex-direction:column;gap:5px"><span style="font-size:16px;font-weight:700">Episode 1 · Too Late</span><span style="font-size:13px;color:#ada6ba;display:flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#79d68f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Watched</span></span>
+</a>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:83px"><dc-import name="TabBar" active="list" hint-size="393px,83px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":393,"height":852}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
