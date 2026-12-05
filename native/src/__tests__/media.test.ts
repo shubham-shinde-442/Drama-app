@@ -14,7 +14,7 @@ test("native: every playable catalog episode has video, poster and captions bund
   }
 });
 test("native: copy lookup substitutes variables and falls back to the key", () => {
-  assert.equal(t("home_cta_continue", { n: 3 }), "Continue episode 3");
+  assert.equal(t("home_cta_continue", { n: 3 }), "Continue Episode 3");
   assert.equal(t("no_such_key"), "no_such_key");
   assert.equal((copyJson as Record<string, string>).paywall_close, "Maybe later");
 });

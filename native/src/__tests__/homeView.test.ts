@@ -57,13 +57,13 @@ test("copy: _free used only when off and present; demo keeps the demo string", (
   assert.equal(copyKey("home_reset_demo", "demo"), "home_reset_demo");
   assert.equal(copyKey("home_reset_demo", undefined), "home_reset_demo");
   assert.equal(copyKey("home_empty", "off"), "home_empty"); // no variant: falls back
-  assert.equal(tm("home_reset_demo", "off"), "Reset progress");
+  assert.equal(tm("home_reset_demo", "off"), "Reset data on this device");
   assert.equal(tm("home_reset_demo", "demo"), "Reset demo");
   assert.equal(t("ai_badge_series"), "AI-generated fictional series");
 });
 test("copy: every _free key has a base key; free variants contain no money words", () => {
   const copy = copyJson as Record<string, string>;
-  const free = Object.keys(copy).filter((k) => k.endsWith("_free"));
+  const free = Object.keys(copy).filter((k) => k.endsWith("_free") && k !== "ep_tag_free" && k !== "meta_free"); // "Free" labels, not variants
   assert.ok(free.length >= 8);
   const money = /\b(coins?|pass(es)?|unlock\w*|lock(ed)?|paid|pay\w*|payments?|charg\w+|demo|buy|sell|purchas\w+|price\w*|refunds?|paywall|subscri\w+)\b/i;
   for (const k of free) {

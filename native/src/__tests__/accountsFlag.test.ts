@@ -49,7 +49,18 @@ test("auth-off back from an unreachable auth screen still goes home", () => {
 
 // Copy scan: every key, resolved the way the free launch build resolves it (monetization off, accounts off), must not mention accounts.
 const copy = copyJson as Record<string, string>;
-const AUTH_ONLY = new Set(["profile_demo_banner", "profile_signin", "profile_signup", "profile_signout", "profile_signed_in_as", "profile_demo_banner_free"]); // only rendered with accounts ON
+const AUTH_ONLY = new Set(["profile_demo_banner", "profile_signin", "profile_signup", "profile_signout", "profile_signed_in_as", "profile_demo_banner_free",
+  // W1-01: native texts kept for accounts ON / money on (W1-11 wires them); free + accounts off uses *_free_noacct.
+  "privacy_body_native", "privacy_body_free_native", "home_reset_confirm_native", "home_reset_confirm_free_native"]); // only rendered with accounts ON
+// Board strings (spec 5.1) that say no account is needed, or name email as the report channel: allowed, pinned by value.
+const NO_ACCOUNT_STATEMENTS: Record<string, string> = {
+  firstrun_line: "Free short dramas. No account needed.",
+  privacy_b1: "No account is needed. Everything you do is saved on this device only.",
+  privacy_b4: "Reminders are set by your phone. No email or number is collected.",
+  privacy_b4_web: "Reminders are saved on this device. No email or number is collected.",
+  privacy_b5: "A report you send by email includes only what you write.",
+  report_send: "Send report by email",
+};
 const RE = /account|sign[ -]?(in|out|up)|log[ -]?(in|out)|\bapple\b|\bgoogle\b|e-?mail|password/i;
 test("copy scan: free mode with accounts off shows no account / sign-in wording", () => {
   const bases = new Set(Object.keys(copy).map((k) => k.replace(/_free(_noacct)?$/, "")));
@@ -57,6 +68,7 @@ test("copy scan: free mode with accounts off shows no account / sign-in wording"
   for (const b of bases) {
     if (AUTH_ONLY.has(b)) continue;
     const v = tmA(b, "off", false);
+    if (Object.prototype.hasOwnProperty.call(NO_ACCOUNT_STATEMENTS, b)) { assert.equal(v, NO_ACCOUNT_STATEMENTS[b], b); continue; }
     if (RE.test(v)) hits.push(`${b}: ${copyKey(b, "off", false)}`);
   }
   assert.deepEqual(hits, []);

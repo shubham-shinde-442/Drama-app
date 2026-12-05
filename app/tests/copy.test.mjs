@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 const copy = JSON.parse(read("../data/copy.json"));
 const MONEY = /\b(coins?|pass(es)?|unlock\w*|lock(ed)?|paid|pay\w*|payments?|charg\w+|demo|buy|sell|purchas\w+|price\w*|refunds?|paywall|subscri\w+)\b/i;
-// ep_tag_free is the "Free" tag label, not a variant of a base key `ep_tag` (known suffix collision, review F3; not renamed here).
-const NOT_VARIANTS = new Set(["ep_tag_free"]);
+// ep_tag_free and meta_free (spec 5.1 "Free" meta label) are labels, not variants of `ep_tag` / `meta` (known suffix collision, review F3; not renamed here).
+const NOT_VARIANTS = new Set(["ep_tag_free", "meta_free"]);
 const variants = Object.keys(copy).filter((k) => k.endsWith("_free") && !NOT_VARIANTS.has(k));
 
 test("every _free variant has a base key and contains no money words (tm() serves these when monetization is off)", () => {

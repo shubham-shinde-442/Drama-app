@@ -1,0 +1,1303 @@
+{
+ "_doc": "Board strings (docs/app/design/FREE_MODE_SPEC.md 5.1, Q14 web variants, and the 5.2 'New (board)' values that are copy). Both suites assert copy[key] === text. 'board' = the design board the text comes from ('DEFAULT Qn' = spec 6 default accepted by the owner; '5.2 X' = conflict row). 'pending' = the WP that sets the value; the parity tests skip the case until the manager removes the marker after that WP lands. Edit app/data/copy.json, then run node scripts/sync-copy.mjs.",
+ "cases": [
+  {
+   "key": "app_name",
+   "text": "DramaClips",
+   "board": "A-splash"
+  },
+  {
+   "key": "splash_line",
+   "text": "AI-generated fictional stories",
+   "board": "A-splash"
+  },
+  {
+   "key": "firstrun_title",
+   "text": "Welcome",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "firstrun_line",
+   "text": "Free short dramas. No account needed.",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "firstrun_language",
+   "text": "Language",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "firstrun_captions",
+   "text": "Captions",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "firstrun_start",
+   "text": "Start watching",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "firstrun_skip",
+   "text": "Skip",
+   "board": "A-firstrun"
+  },
+  {
+   "key": "loaderror_title",
+   "text": "We couldn’t load the app",
+   "board": "A-loaderror"
+  },
+  {
+   "key": "loaderror_line",
+   "text": "Check your connection.",
+   "board": "A-loaderror"
+  },
+  {
+   "key": "loading",
+   "text": "Loading",
+   "board": "A-skeleton"
+  },
+  {
+   "key": "nav_home",
+   "text": "Home",
+   "board": "TabBar"
+  },
+  {
+   "key": "nav_foryou",
+   "text": "For You",
+   "board": "TabBar"
+  },
+  {
+   "key": "nav_mylist",
+   "text": "My List",
+   "board": "TabBar"
+  },
+  {
+   "key": "nav_me",
+   "text": "Me",
+   "board": "TabBar"
+  },
+  {
+   "key": "nav_main_aria",
+   "text": "Main",
+   "board": "H-a11y"
+  },
+  {
+   "key": "home_sections_aria",
+   "text": "Home sections",
+   "board": "Main"
+  },
+  {
+   "key": "home_tab_popular",
+   "text": "Popular",
+   "board": "Main"
+  },
+  {
+   "key": "home_tab_new",
+   "text": "New",
+   "board": "Main"
+  },
+  {
+   "key": "home_tab_ranking",
+   "text": "Ranking",
+   "board": "Main"
+  },
+  {
+   "key": "home_tab_categories",
+   "text": "Categories",
+   "board": "Main"
+  },
+  {
+   "key": "search_open_aria",
+   "text": "Search series and episodes",
+   "board": "Main"
+  },
+  {
+   "key": "search_hint",
+   "text": "Search",
+   "board": "B-homefirst"
+  },
+  {
+   "key": "home_tip_swipe",
+   "text": "Swipe up for the next episode.",
+   "board": "B-homefirst"
+  },
+  {
+   "key": "home_tip_dismiss_aria",
+   "text": "Dismiss tip",
+   "board": "B-homefirst"
+  },
+  {
+   "key": "hero_region_aria",
+   "text": "Featured, slide {i} of {total}",
+   "board": "Main"
+  },
+  {
+   "key": "hero_dots_aria",
+   "text": "Featured slides",
+   "board": "Main"
+  },
+  {
+   "key": "hero_dot_aria",
+   "text": "Slide {i}, episode {n}",
+   "board": "Main"
+  },
+  {
+   "key": "hero_dot_current_aria",
+   "text": "Slide {i}, episode {n}, current",
+   "board": "Main"
+  },
+  {
+   "key": "meta_free",
+   "text": "Free",
+   "board": "Main"
+  },
+  {
+   "key": "cta_play_ep",
+   "text": "Play Episode {n}",
+   "board": "B-homefirst"
+  },
+  {
+   "key": "cta_continue_ep",
+   "text": "Continue Episode {n}",
+   "board": "Main"
+  },
+  {
+   "key": "cta_again",
+   "text": "Watch again from Episode 1",
+   "board": "Series-detail"
+  },
+  {
+   "key": "mylist_toggle",
+   "text": "My List",
+   "board": "Main"
+  },
+  {
+   "key": "shelf_continue",
+   "text": "Continue watching",
+   "board": "DEFAULT Q10"
+  },
+  {
+   "key": "shelf_new_releases",
+   "text": "New releases",
+   "board": "Main"
+  },
+  {
+   "key": "shelf_see_all",
+   "text": "See all",
+   "board": "Home-many"
+  },
+  {
+   "key": "tag_hot",
+   "text": "Hot",
+   "board": "Main"
+  },
+  {
+   "key": "tag_new",
+   "text": "New",
+   "board": "New"
+  },
+  {
+   "key": "tag_ai",
+   "text": "AI",
+   "board": "Main"
+  },
+  {
+   "key": "ai_badge",
+   "text": "AI-generated",
+   "board": "Main"
+  },
+  {
+   "key": "ep_short",
+   "text": "EP {n} · {title}",
+   "board": "Main"
+  },
+  {
+   "key": "ep_short_n",
+   "text": "EP {n}",
+   "board": "New"
+  },
+  {
+   "key": "home_empty_series",
+   "text": "No series yet.",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "new_coming_soon",
+   "text": "Coming soon",
+   "board": "New"
+  },
+  {
+   "key": "new_date_tba",
+   "text": "Date to be announced",
+   "board": "New"
+  },
+  {
+   "key": "remind_me",
+   "text": "Remind me",
+   "board": "New"
+  },
+  {
+   "key": "remind_set",
+   "text": "Reminder set",
+   "board": "New"
+  },
+  {
+   "key": "remind_me_aria",
+   "text": "Remind me about episode {n}",
+   "board": "New"
+  },
+  {
+   "key": "remind_set_aria",
+   "text": "Reminder set for episode {n}",
+   "board": "New"
+  },
+  {
+   "key": "ranking_title",
+   "text": "Top chart",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_period_aria",
+   "text": "Chart period, not available yet",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_daily",
+   "text": "Daily",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_weekly",
+   "text": "Weekly",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_monthly",
+   "text": "Monthly",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_rank_aria",
+   "text": "Rank {n}",
+   "board": "Ranking"
+  },
+  {
+   "key": "ranking_episodes_in_order",
+   "text": "{series} episodes, in order",
+   "board": "Ranking"
+  },
+  {
+   "key": "cat_genre_aria",
+   "text": "Genre",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_sort",
+   "text": "Sort",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_sort_newest",
+   "text": "Newest",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_sort_az",
+   "text": "A–Z",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_all",
+   "text": "All",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_count",
+   "text": "{n} series",
+   "board": "Categories"
+  },
+  {
+   "key": "cat_browse_by_genre",
+   "text": "Browse by genre",
+   "board": "Categories"
+  },
+  {
+   "key": "meta_eps_short",
+   "text": "{genre} · {n} eps",
+   "board": "Categories"
+  },
+  {
+   "key": "genre_back_aria",
+   "text": "Back to categories",
+   "board": "B-genre"
+  },
+  {
+   "key": "genre_sort_aria",
+   "text": "Sort: {sort}. Change sort",
+   "board": "B-genre"
+  },
+  {
+   "key": "meta_episodes",
+   "text": "{n} episodes",
+   "board": "B-genre"
+  },
+  {
+   "key": "tag_new_episode",
+   "text": "New episode",
+   "board": "B-genre"
+  },
+  {
+   "key": "browse_all_categories",
+   "text": "Browse all categories",
+   "board": "B-genre"
+  },
+  {
+   "key": "search_label",
+   "text": "Search series and episodes",
+   "board": "Search"
+  },
+  {
+   "key": "search_placeholder",
+   "text": "Series, episodes or genres",
+   "board": "Search"
+  },
+  {
+   "key": "search_clear_aria",
+   "text": "Clear search",
+   "board": "Search"
+  },
+  {
+   "key": "search_cancel",
+   "text": "Cancel",
+   "board": "Search"
+  },
+  {
+   "key": "search_recent",
+   "text": "Recent",
+   "board": "B-searchrecent"
+  },
+  {
+   "key": "search_recent_clear",
+   "text": "Clear",
+   "board": "B-searchrecent"
+  },
+  {
+   "key": "search_recent_remove_aria",
+   "text": "Remove {q} from recent",
+   "board": "B-searchrecent"
+  },
+  {
+   "key": "search_browse_genres",
+   "text": "Browse genres",
+   "board": "B-searchrecent"
+  },
+  {
+   "key": "search_count_one",
+   "text": "1 result for “{q}”",
+   "board": "Search"
+  },
+  {
+   "key": "search_count_many",
+   "text": "{n} results for “{q}”",
+   "board": "Search"
+  },
+  {
+   "key": "search_episodes",
+   "text": "Episodes",
+   "board": "Search"
+  },
+  {
+   "key": "search_series",
+   "text": "Series",
+   "board": "Search"
+  },
+  {
+   "key": "search_none",
+   "text": "No results for “{q}”",
+   "board": "B-searchnone"
+  },
+  {
+   "key": "browse_categories",
+   "text": "Browse categories",
+   "board": "B-searchnone"
+  },
+  {
+   "key": "foryou_title",
+   "text": "For You",
+   "board": "ForYou"
+  },
+  {
+   "key": "foryou_watch_from",
+   "text": "Watch from Episode {n}",
+   "board": "ForYou"
+  },
+  {
+   "key": "foryou_next_aria",
+   "text": "Next video",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "foryou_prev_aria",
+   "text": "Previous video",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "rail_actions_aria",
+   "text": "Actions",
+   "board": "Player"
+  },
+  {
+   "key": "rail_like",
+   "text": "Like",
+   "board": "Player"
+  },
+  {
+   "key": "rail_mylist",
+   "text": "My List",
+   "board": "Player"
+  },
+  {
+   "key": "rail_episodes",
+   "text": "Episodes",
+   "board": "Player"
+  },
+  {
+   "key": "rail_share",
+   "text": "Share",
+   "board": "Player"
+  },
+  {
+   "key": "rail_captions",
+   "text": "Captions",
+   "board": "Player"
+  },
+  {
+   "key": "rail_more",
+   "text": "More",
+   "board": "Player"
+  },
+  {
+   "key": "rail_more_aria",
+   "text": "More: report",
+   "board": "Player"
+  },
+  {
+   "key": "share_series_aria",
+   "text": "Share series",
+   "board": "Series-detail"
+  },
+  {
+   "key": "detail_meta",
+   "text": "{genre} · {n} episodes · Free",
+   "board": "Series-detail"
+  },
+  {
+   "key": "detail_meta_soon",
+   "text": "{genre} · Coming soon",
+   "board": "B-detailsoon"
+  },
+  {
+   "key": "detail_episodes",
+   "text": "Episodes",
+   "board": "Series-detail"
+  },
+  {
+   "key": "detail_out",
+   "text": "{released} of {total} out",
+   "board": "Series-detail"
+  },
+  {
+   "key": "detail_next_arrives",
+   "text": "Episode {n} arrives",
+   "board": "B-detailsoon"
+  },
+  {
+   "key": "report_a_problem",
+   "text": "Report a problem",
+   "board": "Series-detail"
+  },
+  {
+   "key": "tile_watched_aria",
+   "text": "Episode {n}, watched",
+   "board": "Series-detail"
+  },
+  {
+   "key": "tile_inprogress_aria",
+   "text": "Episode {n}, in progress",
+   "board": "Series-detail"
+  },
+  {
+   "key": "tile_aria",
+   "text": "Episode {n}",
+   "board": "Series-detail"
+  },
+  {
+   "key": "tile_soon_aria",
+   "text": "Episode {n}, coming soon",
+   "board": "Series-detail"
+  },
+  {
+   "key": "tile_playing_aria",
+   "text": "Episode {n}, {title}, playing now",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "tile_soon",
+   "text": "Soon",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "player_title",
+   "text": "EP {n} · {title}",
+   "board": "Player"
+  },
+  {
+   "key": "player_speed_aria",
+   "text": "Playback speed, {speed} times",
+   "board": "Player"
+  },
+  {
+   "key": "player_back10_aria",
+   "text": "Back 10 seconds",
+   "board": "C-paused"
+  },
+  {
+   "key": "player_fwd10_aria",
+   "text": "Forward 10 seconds",
+   "board": "C-paused"
+  },
+  {
+   "key": "player_show_controls_aria",
+   "text": "Show controls",
+   "board": "C-playing"
+  },
+  {
+   "key": "player_progress_aria",
+   "text": "Episode {n} progress",
+   "board": "C-playing"
+  },
+  {
+   "key": "player_loading_video",
+   "text": "Loading video",
+   "board": "C-buffering"
+  },
+  {
+   "key": "player_loaded_aria",
+   "text": "Loaded",
+   "board": "C-buffering"
+  },
+  {
+   "key": "player_ep_of",
+   "text": "Episode {n} of {total}",
+   "board": "Player"
+  },
+  {
+   "key": "error_report",
+   "text": "Report this problem",
+   "board": "C-error"
+  },
+  {
+   "key": "upnext_label",
+   "text": "Up next",
+   "board": "C-upnext"
+  },
+  {
+   "key": "upnext_starts",
+   "text": "Starts in {s} s",
+   "board": "C-upnext"
+  },
+  {
+   "key": "upnext_play_now",
+   "text": "Play now",
+   "board": "C-upnext"
+  },
+  {
+   "key": "upnext_play_next",
+   "text": "Play next",
+   "board": "C-upnext"
+  },
+  {
+   "key": "upnext_cancel",
+   "text": "Cancel",
+   "board": "C-upnext"
+  },
+  {
+   "key": "end_eyebrow",
+   "text": "{series} · Episode {n} of {total}",
+   "board": "C-endcard"
+  },
+  {
+   "key": "end_caught_up",
+   "text": "You’re all caught up",
+   "board": "C-endcard"
+  },
+  {
+   "key": "end_next_line",
+   "text": "Episode {n} · {date}",
+   "board": "C-endcard"
+  },
+  {
+   "key": "end_back_home_aria",
+   "text": "Back to Home",
+   "board": "C-endcard"
+  },
+  {
+   "key": "sheet_episodes_meta",
+   "text": "{genre} · {released} of {total} episodes out",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "sheet_episodes_close_aria",
+   "text": "Close episodes",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "sheet_episodes_range",
+   "text": "Episodes {from}–{to}",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "sheet_ranges_aria",
+   "text": "Episode ranges",
+   "board": "C-eprange"
+  },
+  {
+   "key": "sheet_meta_long",
+   "text": "{total} episodes · {released} out",
+   "board": "C-eprange"
+  },
+  {
+   "key": "legend_watched",
+   "text": "Watched",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "legend_playing",
+   "text": "Playing",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "legend_soon",
+   "text": "Coming soon",
+   "board": "Episodes-sheet"
+  },
+  {
+   "key": "close",
+   "text": "Close",
+   "board": "C-report"
+  },
+  {
+   "key": "report_title_ep",
+   "text": "Report episode {n}",
+   "board": "C-report"
+  },
+  {
+   "key": "report_question",
+   "text": "What’s wrong?",
+   "board": "C-report"
+  },
+  {
+   "key": "report_reason_offensive",
+   "text": "Offensive or harmful content",
+   "board": "C-report",
+   "pending": "W1-07"
+  },
+  {
+   "key": "report_reason_technical",
+   "text": "Video, sound or captions problem",
+   "board": "C-report",
+   "pending": "W1-07"
+  },
+  {
+   "key": "report_reason_other",
+   "text": "Something else",
+   "board": "C-report",
+   "pending": "W1-07"
+  },
+  {
+   "key": "report_details",
+   "text": "Details (optional)",
+   "board": "C-report"
+  },
+  {
+   "key": "report_send",
+   "text": "Send report by email",
+   "board": "C-report"
+  },
+  {
+   "key": "report_fallback_line",
+   "text": "No mail app? Write to {address}",
+   "board": "C-report"
+  },
+  {
+   "key": "copy",
+   "text": "Copy",
+   "board": "C-report"
+  },
+  {
+   "key": "toast_address_copied",
+   "text": "Address copied",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "share_title",
+   "text": "Share this episode",
+   "board": "C-share"
+  },
+  {
+   "key": "share_preview",
+   "text": "{series} · Episode {n}",
+   "board": "C-share"
+  },
+  {
+   "key": "share_system",
+   "text": "Share…",
+   "board": "C-share"
+  },
+  {
+   "key": "share_copy",
+   "text": "Copy link",
+   "board": "C-share"
+  },
+  {
+   "key": "toast_link_copied",
+   "text": "Link copied",
+   "board": "C-share"
+  },
+  {
+   "key": "playback_title",
+   "text": "Playback",
+   "board": "C-speedcc"
+  },
+  {
+   "key": "playback_speed",
+   "text": "Speed",
+   "board": "C-speedcc"
+  },
+  {
+   "key": "playback_captions",
+   "text": "Captions",
+   "board": "C-speedcc"
+  },
+  {
+   "key": "captions_off",
+   "text": "Off",
+   "board": "C-speedcc"
+  },
+  {
+   "key": "mylist_title",
+   "text": "My List",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_sections_aria",
+   "text": "My List sections",
+   "board": "D-listempty"
+  },
+  {
+   "key": "mylist_following",
+   "text": "Following",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_liked",
+   "text": "Liked",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_history",
+   "text": "History",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_edit",
+   "text": "Edit",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_done",
+   "text": "Done",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "mylist_row_progress",
+   "text": "EP {n} of {total} · {time} watched",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_remove_aria",
+   "text": "Remove {series} from My List",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "toast_removed_mylist",
+   "text": "Removed from My List",
+   "board": "My-list"
+  },
+  {
+   "key": "toast_undo",
+   "text": "Undo",
+   "board": "My-list"
+  },
+  {
+   "key": "mylist_empty_title",
+   "text": "Nothing saved yet",
+   "board": "D-listempty"
+  },
+  {
+   "key": "mylist_empty_line",
+   "text": "Tap My List on a series to keep it here.",
+   "board": "D-listempty"
+  },
+  {
+   "key": "browse_series",
+   "text": "Browse series",
+   "board": "D-listempty"
+  },
+  {
+   "key": "liked_unlike_aria",
+   "text": "Unlike episode {n}",
+   "board": "D-liked"
+  },
+  {
+   "key": "liked_empty_title",
+   "text": "No likes yet",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "toast_like_removed",
+   "text": "Like removed",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "history_clear",
+   "text": "Clear history",
+   "board": "D-history"
+  },
+  {
+   "key": "history_today",
+   "text": "Today",
+   "board": "D-history"
+  },
+  {
+   "key": "history_yesterday",
+   "text": "Yesterday",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "history_stopped",
+   "text": "{series} · stopped at {pos} of {dur}",
+   "board": "D-history"
+  },
+  {
+   "key": "history_watched",
+   "text": "Watched",
+   "board": "D-history"
+  },
+  {
+   "key": "history_percent_aria",
+   "text": "Watched {p} percent",
+   "board": "D-history"
+  },
+  {
+   "key": "history_empty_title",
+   "text": "Nothing watched yet",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "toast_history_cleared",
+   "text": "History cleared",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "me_title",
+   "text": "Me",
+   "board": "Me"
+  },
+  {
+   "key": "me_guest",
+   "text": "Guest on this device",
+   "board": "Me"
+  },
+  {
+   "key": "me_prefs_aria",
+   "text": "Preferences",
+   "board": "Me"
+  },
+  {
+   "key": "me_about_aria",
+   "text": "About",
+   "board": "Me"
+  },
+  {
+   "key": "me_captions",
+   "text": "Captions",
+   "board": "Me"
+  },
+  {
+   "key": "me_speed",
+   "text": "Playback speed",
+   "board": "Me"
+  },
+  {
+   "key": "me_language",
+   "text": "Language",
+   "board": "Me"
+  },
+  {
+   "key": "me_reminders",
+   "text": "New-episode reminders",
+   "board": "Me"
+  },
+  {
+   "key": "value_on",
+   "text": "On",
+   "board": "Me"
+  },
+  {
+   "key": "value_off",
+   "text": "Off",
+   "board": "Me"
+  },
+  {
+   "key": "me_reminders_count",
+   "text": "{n} set",
+   "board": "Me"
+  },
+  {
+   "key": "me_reminders_none",
+   "text": "None",
+   "board": "DEFAULT"
+  },
+  {
+   "key": "me_about_ai",
+   "text": "About AI-generated content",
+   "board": "Me"
+  },
+  {
+   "key": "me_terms",
+   "text": "Terms",
+   "board": "Me"
+  },
+  {
+   "key": "me_privacy",
+   "text": "Privacy",
+   "board": "Me"
+  },
+  {
+   "key": "me_report",
+   "text": "Report a problem",
+   "board": "Me"
+  },
+  {
+   "key": "me_reset",
+   "text": "Reset data on this device",
+   "board": "Me"
+  },
+  {
+   "key": "me_footer",
+   "text": "Version {v} · Suggested for ages 16+",
+   "board": "Me"
+  },
+  {
+   "key": "back_to_me_aria",
+   "text": "Back to Me",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_title",
+   "text": "Playback and captions",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_captions_h",
+   "text": "Captions",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_show_captions",
+   "text": "Show captions",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_caption_size",
+   "text": "Caption size",
+   "board": "D-settings"
+  },
+  {
+   "key": "size_small",
+   "text": "Small",
+   "board": "D-settings"
+  },
+  {
+   "key": "size_medium",
+   "text": "Medium",
+   "board": "D-settings"
+  },
+  {
+   "key": "size_large",
+   "text": "Large",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_caption_lang",
+   "text": "Caption language",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_lang_h",
+   "text": "Language and playback",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_app_lang",
+   "text": "App language",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_autoplay",
+   "text": "Play next episode automatically",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_default_speed",
+   "text": "Default speed",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_rm_title",
+   "text": "Reduce motion",
+   "board": "D-settings"
+  },
+  {
+   "key": "settings_rm_line",
+   "text": "Follows your phone’s setting.",
+   "board": "D-settings"
+  },
+  {
+   "key": "about_title",
+   "text": "About AI content",
+   "board": "D-about"
+  },
+  {
+   "key": "about_line",
+   "text": "A fictional story. Images, video and voices are AI-generated.",
+   "board": "D-about"
+  },
+  {
+   "key": "about_rules_h",
+   "text": "Our rules",
+   "board": "D-about"
+  },
+  {
+   "key": "about_rule_people",
+   "text": "No real people’s faces or voices.",
+   "board": "D-about"
+  },
+  {
+   "key": "about_rule_chars",
+   "text": "No copyrighted characters.",
+   "board": "D-about"
+  },
+  {
+   "key": "about_rule_watermarks",
+   "text": "Watermarks from tools are never removed.",
+   "board": "D-about"
+  },
+  {
+   "key": "about_report_link",
+   "text": "Something looks like a real person? Report it",
+   "board": "D-about"
+  },
+  {
+   "key": "privacy_page_title",
+   "text": "Privacy",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_short_h",
+   "text": "The short version",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_controls_h",
+   "text": "Your controls",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_b1",
+   "text": "No account is needed. Everything you do is saved on this device only.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_b2",
+   "text": "Saved on the device: watch progress, likes, My List, reminders and settings.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_b3",
+   "text": "We don’t show ads and don’t track you across other apps or sites.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_b4",
+   "text": "Reminders are set by your phone. No email or number is collected.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_b5",
+   "text": "A report you send by email includes only what you write.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_controls",
+   "text": "Delete everything with Me › Reset data on this device. Uninstalling the app also removes it.",
+   "board": "D-privacy"
+  },
+  {
+   "key": "privacy_full_link",
+   "text": "Read the full privacy policy",
+   "board": "D-privacy"
+  },
+  {
+   "key": "terms_full_link",
+   "text": "Read the full terms",
+   "board": "D-terms"
+  },
+  {
+   "key": "last_updated",
+   "text": "Last updated {date}",
+   "board": "D-privacy"
+  },
+  {
+   "key": "terms_page_title",
+   "text": "Terms of use",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_plain_h",
+   "text": "In plain words",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_b1",
+   "text": "Watching is free. There is nothing to buy in this version.",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_b2",
+   "text": "All stories are fiction. Images, video and voices are AI-generated. Any likeness to real people is not intended.",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_b3",
+   "text": "Suggested for ages 16 and up. No age rating has been reviewed yet.",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_b4",
+   "text": "Please don’t re-upload episodes as your own. Sharing the app’s links is welcome.",
+   "board": "D-terms"
+  },
+  {
+   "key": "terms_b5",
+   "text": "See something wrong? Use Report on any episode.",
+   "board": "D-terms"
+  },
+  {
+   "key": "reset_title",
+   "text": "Reset data on this device?",
+   "board": "D-reset"
+  },
+  {
+   "key": "reset_line",
+   "text": "This clears your watch progress, history, reminders and settings on this device. It can’t be undone.",
+   "board": "D-reset"
+  },
+  {
+   "key": "reset_also_clear",
+   "text": "Also clear my likes and My List",
+   "board": "D-reset"
+  },
+  {
+   "key": "reset_confirm",
+   "text": "Reset this device",
+   "board": "D-reset"
+  },
+  {
+   "key": "reset_cancel",
+   "text": "Cancel",
+   "board": "D-reset"
+  },
+  {
+   "key": "toast_episode_out",
+   "text": "Episode {n} is out",
+   "board": "DEFAULT Q2"
+  },
+  {
+   "key": "privacy_b4_web",
+   "text": "Reminders are saved on this device. No email or number is collected.",
+   "board": "DEFAULT Q14"
+  },
+  {
+   "key": "privacy_b6_web",
+   "text": "Once hosted, the server sees your IP address, like any website.",
+   "board": "DEFAULT Q14"
+  },
+  {
+   "key": "home_cta_watch_n",
+   "text": "Play Episode {n}",
+   "board": "5.2 Main"
+  },
+  {
+   "key": "home_cta_continue",
+   "text": "Continue Episode {n}",
+   "board": "5.2 Main"
+  },
+  {
+   "key": "home_cta_again",
+   "text": "Watch again from Episode 1",
+   "board": "5.2 Series-detail"
+  },
+  {
+   "key": "end_watch_again",
+   "text": "Watch again from Episode 1",
+   "board": "5.2 C-endcard"
+  },
+  {
+   "key": "player_back_aria",
+   "text": "Back",
+   "board": "5.2 Player"
+  },
+  {
+   "key": "library_title",
+   "text": "My List",
+   "board": "5.2 My-list"
+  },
+  {
+   "key": "library_open",
+   "text": "My List",
+   "board": "5.2 G-webhome"
+  },
+  {
+   "key": "home_reset_demo_free",
+   "text": "Reset data on this device",
+   "board": "5.2 Me"
+  },
+  {
+   "key": "home_reset_title_free",
+   "text": "Reset data on this device?",
+   "board": "5.2 D-reset"
+  },
+  {
+   "key": "home_reset_confirm_yes",
+   "text": "Reset this device",
+   "board": "5.2 D-reset"
+  },
+  {
+   "key": "home_reset_confirm_no",
+   "text": "Cancel",
+   "board": "5.2 D-reset"
+  }
+ ]
+}

@@ -42,7 +42,9 @@ test("RT-15 PoC: t() never throws and always returns a string (null copy, number
 });
 test("RT-15: built-in fallback strings match copy.json where the key exists there", () => {
   const { FALLBACK_COPY } = load();
-  for (const k of ["app_name", "error_retry", "ai_badge_series"]) assert.equal(FALLBACK_COPY[k], copy[k], k);
+  for (const k of ["error_retry", "ai_badge_series"]) assert.equal(FALLBACK_COPY[k], copy[k], k);
+  // app_name moved to "DramaClips" in copy.json (W1-01); app.js FALLBACK_COPY keeps "ROOM 12" until W2-03 rewrites the shell.
+  assert.ok(typeof FALLBACK_COPY.app_name === "string" && FALLBACK_COPY.app_name.length > 0, "app_name fallback");
   for (const k of ["error_copy_title", "error_copy_body"]) assert.ok(typeof FALLBACK_COPY[k] === "string" && FALLBACK_COPY[k].length > 0, k);
 });
 test("RT-15: boot validates copy and shows a visible error screen with Retry instead of a blank app", () => {
