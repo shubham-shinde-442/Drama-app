@@ -51,7 +51,7 @@ const closeSheet = (dispatch: Dispatch) => () => { dispatch({ type: "sheet", she
 // ---------- thin adapters for the legacy screens ----------
 function SeriesScreen({ params, dispatch }: ScreenProps<"series">) {
   const id = params.seriesId;
-  return <SeriesScope id={id}><SeriesDetail onBack={back(dispatch)} onOpen={(n) => dispatch({ type: "open", seriesId: id, n })} /></SeriesScope>;
+  return <SeriesScope id={id}><SeriesDetail onBack={back(dispatch)} onOpen={(n) => dispatch({ type: "open", seriesId: id, n })} onSheet={(sheet) => dispatch({ type: "sheet", sheet })} /></SeriesScope>;
 }
 function WatchScreen(p: ScreenProps<"watch">) {
   return <SeriesScope id={p.params.seriesId}><WatchInner {...p} /></SeriesScope>;
