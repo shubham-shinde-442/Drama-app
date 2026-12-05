@@ -1,140 +1,376 @@
 {
- "_doc": "Shared by app/tests/home.test.mjs and native/src/__tests__/home.test.ts. Each case: catalog is raw input (run through validateCatalog), then homeSections(catalog, state, now, opts) must deepEqual expect. search: search(catalog, query).map(c => c.seriesId) must equal expect. now is epoch ms.",
+ "_doc": "Shared by app/tests/home.test.mjs and native/src/__tests__/home.test.ts. Expectations are hand-written. catalogs: named raw catalogs; a case's catalog is a name or a raw catalog, run through validateCatalog. cases: homeSections(catalog, state, now, opts) must deepEqual expect. selectors: home[fn](catalog, ...args) must deepEqual expect. States are v2 DeviceStates (core/device), unchanged by sanitizeDevice. search: search(catalog, query).map(c => c.seriesId) must equal expect. now is epoch ms.",
+ "catalogs": {
+  "multi": {
+   "schema": 3,
+   "app": {
+    "name": "APP NAME"
+   },
+   "series": [
+    {
+     "id": "a",
+     "title": "Night Call",
+     "aiLabel": "AI",
+     "freeEpisodes": 2,
+     "poster": "media/a.jpg",
+     "genres": [
+      "Thriller",
+      "Mystery"
+     ],
+     "tags": [
+      "Revenge"
+     ],
+     "badges": [
+      "new"
+     ],
+     "releaseDate": "2026-11-20",
+     "monetization": "off",
+     "episodes": [
+      {
+       "n": 1,
+       "title": "Ep 1",
+       "video": "media/x1.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 2,
+       "title": "Ep 2",
+       "video": "media/x2.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 3,
+       "title": "Coming soon",
+       "releaseDate": "2026-12-05"
+      },
+      {
+       "n": 4,
+       "title": "Coming soon",
+       "releaseDate": "2026-12-03T12:30:00Z"
+      },
+      {
+       "n": 5,
+       "title": "Coming soon"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "title": "Boss Bride",
+     "tagline": "She signed the wrong contract.",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "poster": "media/b.jpg",
+     "heroArt": "media/b-hero.jpg",
+     "genres": [
+      "thriller ",
+      "Romance"
+     ],
+     "tags": [
+      "CEO"
+     ],
+     "releaseDate": "2026-09-01",
+     "episodes": [
+      {
+       "n": 1,
+       "title": "Ep 1",
+       "video": "media/x1.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 2,
+       "title": "Ep 2",
+       "video": "media/x2.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 3,
+       "releaseDate": "2026-12-01T00:00:00+05:30"
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Cold Open",
+     "aiLabel": "AI",
+     "freeEpisodes": 0,
+     "poster": "media/c.jpg",
+     "badges": [
+      "hot",
+      "exclusive"
+     ],
+     "releaseDate": "2026-11-29",
+     "episodes": []
+    }
+   ],
+   "shelves": [
+    {
+     "id": "picks",
+     "title": "Owner picks",
+     "seriesIds": [
+      "c",
+      "a"
+     ]
+    },
+    {
+     "id": "empty",
+     "title": "Empty",
+     "seriesIds": []
+    }
+   ],
+   "featured": [
+    "b",
+    "a"
+   ],
+   "ranking": [
+    "c",
+    "a"
+   ]
+  },
+  "one": {
+   "schema": 3,
+   "app": {
+    "name": "APP NAME"
+   },
+   "shelves": [],
+   "featured": [],
+   "ranking": [],
+   "series": [
+    {
+     "id": "room-12",
+     "title": "ROOM 12",
+     "tagline": "t",
+     "genres": [
+      "Thriller"
+     ],
+     "tags": [],
+     "poster": "media/ep1.jpg",
+     "monetization": "off",
+     "aiLabel": "AI",
+     "freeEpisodes": 2,
+     "episodes": [
+      {
+       "n": 1,
+       "title": "Too Late",
+       "video": "media/ep1.mp4",
+       "poster": "media/ep1.jpg",
+       "captions": "media/ep1.vtt"
+      },
+      {
+       "n": 2,
+       "title": "Say Your Side",
+       "video": "media/ep2.mp4",
+       "poster": "media/ep2.jpg",
+       "captions": "media/ep2.vtt"
+      },
+      {
+       "n": 3,
+       "title": "The Key",
+       "video": "media/ep3.mp4",
+       "poster": "media/ep3.jpg",
+       "captions": "media/ep3.vtt"
+      },
+      {
+       "n": 4,
+       "title": "Coming soon"
+      },
+      {
+       "n": 5,
+       "title": "Coming soon"
+      },
+      {
+       "n": 6,
+       "title": "Coming soon"
+      }
+     ]
+    }
+   ]
+  },
+  "dated": {
+   "schema": 3,
+   "app": {
+    "name": "APP NAME"
+   },
+   "shelves": [],
+   "featured": [],
+   "ranking": [
+    "y"
+   ],
+   "series": [
+    {
+     "id": "x",
+     "title": "Ward Nine",
+     "poster": "media/x.jpg",
+     "genres": [
+      "Drama"
+     ],
+     "releaseDate": "2026-10-01",
+     "monetization": "off",
+     "aiLabel": "AI",
+     "freeEpisodes": 3,
+     "episodes": [
+      {
+       "n": 1,
+       "title": "One",
+       "video": "media/x1.mp4",
+       "poster": "media/x1.jpg",
+       "captions": "burned",
+       "releaseDate": "2026-11-01"
+      },
+      {
+       "n": 2,
+       "title": "Two",
+       "video": "media/x2.mp4",
+       "captions": "burned",
+       "releaseDate": "2026-11-01T01:00:00Z"
+      },
+      {
+       "n": 3,
+       "title": "Three",
+       "video": "media/x3.mp4",
+       "captions": "burned",
+       "releaseDate": "2026-11-30T00:00:00Z"
+      },
+      {
+       "n": 4,
+       "releaseDate": "2026-12-10"
+      }
+     ]
+    },
+    {
+     "id": "y",
+     "title": "Yellow Line",
+     "tagline": "Last stop.",
+     "poster": "media/y.jpg",
+     "genres": [
+      "drama",
+      "Comedy"
+     ],
+     "monetization": "off",
+     "aiLabel": "AI",
+     "freeEpisodes": 2,
+     "episodes": [
+      {
+       "n": 1,
+       "title": "Uno",
+       "video": "media/y1.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 2,
+       "title": "Dos",
+       "video": "media/y2.mp4",
+       "captions": "burned",
+       "releaseDate": "2027-01-05"
+      }
+     ]
+    }
+   ]
+  },
+  "six": {
+   "schema": 3,
+   "app": {
+    "name": "APP NAME"
+   },
+   "series": [
+    {
+     "id": "s",
+     "title": "Six",
+     "poster": "media/s.jpg",
+     "heroArt": "media/h.jpg",
+     "monetization": "off",
+     "aiLabel": "AI",
+     "freeEpisodes": 6,
+     "episodes": [
+      {
+       "n": 1,
+       "title": "E1",
+       "video": "media/s1.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 2,
+       "title": "E2",
+       "video": "media/s2.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 3,
+       "title": "E3",
+       "video": "media/s3.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 4,
+       "title": "E4",
+       "video": "media/s4.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 5,
+       "title": "E5",
+       "video": "media/s5.mp4",
+       "captions": "burned"
+      },
+      {
+       "n": 6,
+       "title": "E6",
+       "video": "media/s6.mp4",
+       "captions": "burned"
+      }
+     ]
+    }
+   ]
+  },
+  "soon": {
+   "schema": 3,
+   "app": {
+    "name": "APP NAME"
+   },
+   "series": [
+    {
+     "id": "q",
+     "title": "Quiet",
+     "tagline": "Soon.",
+     "poster": "media/q.jpg",
+     "monetization": "off",
+     "aiLabel": "AI",
+     "freeEpisodes": 1,
+     "episodes": [
+      {
+       "n": 1,
+       "title": "Coming soon"
+      }
+     ]
+    }
+   ]
+  }
+ },
  "cases": [
   {
-   "name": "fresh viewer, three series, owner shelves/featured/ranking",
-   "catalog": {
-    "schema": 3,
-    "app": {
-     "name": "APP NAME"
-    },
-    "series": [
-     {
-      "id": "a",
-      "title": "Night Call",
-      "aiLabel": "AI",
-      "freeEpisodes": 2,
-      "poster": "media/a.jpg",
-      "genres": [
-       "Thriller",
-       "Mystery"
-      ],
-      "tags": [
-       "Revenge"
-      ],
-      "badges": [
-       "new"
-      ],
-      "releaseDate": "2026-11-20",
-      "monetization": "off",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-05"
-       },
-       {
-        "n": 4,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z"
-       },
-       {
-        "n": 5,
-        "title": "Coming soon"
-       }
-      ]
-     },
-     {
-      "id": "b",
-      "title": "Boss Bride",
-      "tagline": "She signed the wrong contract.",
-      "aiLabel": "AI",
-      "freeEpisodes": 1,
-      "poster": "media/b.jpg",
-      "heroArt": "media/b-hero.jpg",
-      "genres": [
-       "thriller ",
-       "Romance"
-      ],
-      "tags": [
-       "CEO"
-      ],
-      "releaseDate": "2026-09-01",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "releaseDate": "2026-12-01T00:00:00+05:30"
-       }
-      ]
-     },
-     {
-      "id": "c",
-      "title": "Cold Open",
-      "aiLabel": "AI",
-      "freeEpisodes": 0,
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ],
-      "releaseDate": "2026-11-29",
-      "episodes": []
-     }
-    ],
-    "shelves": [
-     {
-      "id": "picks",
-      "title": "Owner picks",
-      "seriesIds": [
-       "c",
-       "a"
-      ]
-     },
-     {
-      "id": "empty",
-      "title": "Empty",
-      "seriesIds": []
-     }
-    ],
-    "featured": [
-     "b",
-     "a"
-    ],
-    "ranking": [
-     "c",
-     "a"
-    ]
-   },
+   "name": "fresh v2 device, three series, owner shelves/featured/ranking",
+   "catalog": "multi",
    "state": {
-    "last": null,
-    "progress": {},
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
+    "v": 2,
+    "series": {},
+    "weeklyUntil": 0,
+    "likes": [],
+    "myList": [],
+    "history": [],
+    "reminders": [],
+    "recentSearches": [],
+    "settings": {
+     "captions": true,
+     "captionSize": "medium",
+     "captionLang": "en",
+     "speed": 1,
+     "autoplayNext": true,
+     "muted": false
+    },
+    "firstRunDone": false,
+    "tipsDismissed": [],
+    "noticeShown": {
+     "storage": false
     }
    },
    "now": 1795996800000,
@@ -142,14 +378,19 @@
     "app": {
      "name": "APP NAME"
     },
+    "tabs": [
+     "popular",
+     "new",
+     "ranking",
+     "categories"
+    ],
     "hero": [
      {
       "seriesId": "b",
-      "title": "Boss Bride",
-      "poster": "media/b.jpg",
-      "badges": [],
-      "tagline": "She signed the wrong contract.",
+      "n": null,
       "art": "media/b-hero.jpg",
+      "title": "Boss Bride",
+      "tagline": "She signed the wrong contract.",
       "cta": {
        "n": 1,
        "kind": "watch"
@@ -157,13 +398,10 @@
      },
      {
       "seriesId": "a",
-      "title": "Night Call",
-      "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ],
-      "tagline": null,
+      "n": null,
       "art": "media/a.jpg",
+      "title": "Night Call",
+      "tagline": null,
       "cta": {
        "n": 1,
        "kind": "watch"
@@ -195,285 +433,239 @@
         ]
        }
       ]
+     }
+    ],
+    "newReleases": [
+     {
+      "seriesId": "a",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Night Call",
+      "poster": "media/a.jpg",
+      "releaseDate": null,
+      "isNew": false
      },
      {
-      "id": "new",
-      "kind": "new",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "c",
-        "title": "Cold Open",
-        "poster": "media/c.jpg",
-        "badges": [
-         "hot",
-         "exclusive"
-        ],
-        "releaseDate": "2026-11-29"
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "releaseDate": "2026-11-20"
-       }
-      ]
+      "seriesId": "a",
+      "n": 1,
+      "title": "Ep 1",
+      "seriesTitle": "Night Call",
+      "poster": "media/a.jpg",
+      "releaseDate": null,
+      "isNew": false
      },
      {
-      "id": "coming-soon",
-      "kind": "comingSoon",
+      "seriesId": "b",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Boss Bride",
+      "poster": "media/b.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "b",
+      "n": 1,
+      "title": "Ep 1",
+      "seriesTitle": "Boss Bride",
+      "poster": "media/b.jpg",
+      "releaseDate": null,
+      "isNew": false
+     }
+    ],
+    "comingSoon": [
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 3,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-05",
+      "at": 1796428800000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 4,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-03T12:30:00Z",
+      "at": 1796301000000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 5,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     },
+     {
+      "seriesId": "b",
+      "seriesTitle": "Boss Bride",
+      "n": 3,
       "title": null,
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": [],
-        "n": 3,
-        "episodeTitle": null,
-        "releaseDate": "2026-12-01T00:00:00+05:30",
-        "releaseAt": 1796063400000,
-        "remind": {
-         "id": "b:3",
-         "seriesId": "b",
-         "n": 3,
-         "at": 1796063400000
-        }
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "n": 4,
-        "episodeTitle": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z",
-        "releaseAt": 1796301000000,
-        "remind": {
-         "id": "a:4",
-         "seriesId": "a",
-         "n": 4,
-         "at": 1796301000000
-        }
-       }
-      ]
+      "releaseDate": "2026-12-01T00:00:00+05:30",
+      "at": 1796063400000
      }
     ],
     "ranking": [
      {
-      "rank": 1,
       "seriesId": "c",
       "title": "Cold Open",
       "poster": "media/c.jpg",
       "badges": [
        "hot",
        "exclusive"
-      ]
+      ],
+      "rank": 1,
+      "genre": null,
+      "tagline": null
      },
      {
-      "rank": 2,
       "seriesId": "a",
       "title": "Night Call",
       "poster": "media/a.jpg",
       "badges": [
        "new"
-      ]
+      ],
+      "rank": 2,
+      "genre": "Thriller",
+      "tagline": null
      }
     ],
-    "categories": [
-     {
-      "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       },
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     },
-     {
-      "genre": "Mystery",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "genre": "Romance",
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     }
-    ]
+    "categories": {
+     "genres": [
+      "Thriller",
+      "Mystery",
+      "Romance"
+     ],
+     "genre": null,
+     "sort": "newest",
+     "items": [
+      {
+       "seriesId": "c",
+       "title": "Cold Open",
+       "poster": "media/c.jpg",
+       "badges": [
+        "hot",
+        "exclusive"
+       ],
+       "genre": null,
+       "episodeCount": 0
+      },
+      {
+       "seriesId": "a",
+       "title": "Night Call",
+       "poster": "media/a.jpg",
+       "badges": [
+        "new"
+       ],
+       "genre": "Thriller",
+       "episodeCount": 5
+      },
+      {
+       "seriesId": "b",
+       "title": "Boss Bride",
+       "poster": "media/b.jpg",
+       "badges": [],
+       "genre": "thriller",
+       "episodeCount": 3
+      }
+     ],
+     "count": 3,
+     "tiles": [
+      {
+       "genre": "Thriller",
+       "count": 2
+      },
+      {
+       "genre": "Mystery",
+       "count": 1
+      },
+      {
+       "genre": "Romance",
+       "count": 1
+      }
+     ]
+    }
    }
   },
   {
-   "name": "progress on the first series (AppState v1) + read-only state.series for b; b ep2 stays locked (demo, no entitlements)",
-   "catalog": {
-    "schema": 3,
-    "app": {
-     "name": "APP NAME"
-    },
-    "series": [
-     {
-      "id": "a",
-      "title": "Night Call",
-      "aiLabel": "AI",
-      "freeEpisodes": 2,
-      "poster": "media/a.jpg",
-      "genres": [
-       "Thriller",
-       "Mystery"
-      ],
-      "tags": [
-       "Revenge"
-      ],
-      "badges": [
-       "new"
-      ],
-      "releaseDate": "2026-11-20",
-      "monetization": "off",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-05"
-       },
-       {
-        "n": 4,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z"
-       },
-       {
-        "n": 5,
-        "title": "Coming soon"
-       }
-      ]
-     },
-     {
-      "id": "b",
-      "title": "Boss Bride",
-      "tagline": "She signed the wrong contract.",
-      "aiLabel": "AI",
-      "freeEpisodes": 1,
-      "poster": "media/b.jpg",
-      "heroArt": "media/b-hero.jpg",
-      "genres": [
-       "thriller ",
-       "Romance"
-      ],
-      "tags": [
-       "CEO"
-      ],
-      "releaseDate": "2026-09-01",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "releaseDate": "2026-12-01T00:00:00+05:30"
-       }
-      ]
-     },
-     {
-      "id": "c",
-      "title": "Cold Open",
-      "aiLabel": "AI",
-      "freeEpisodes": 0,
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ],
-      "releaseDate": "2026-11-29",
-      "episodes": []
-     }
-    ],
-    "shelves": [
-     {
-      "id": "picks",
-      "title": "Owner picks",
-      "seriesIds": [
-       "c",
-       "a"
-      ]
-     },
-     {
-      "id": "empty",
-      "title": "Empty",
-      "seriesIds": []
-     }
-    ],
-    "featured": [
-     "b",
-     "a"
-    ],
-    "ranking": [
-     "c",
-     "a"
-    ]
-   },
+   "name": "returning: continue on a and b (b unlocked ep 2), ordered by latest history at (b first)",
+   "catalog": "multi",
    "state": {
-    "last": 2,
-    "progress": {
-     "2": 41.5
-    },
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
-    },
+    "v": 2,
     "series": {
+     "a": {
+      "last": 2,
+      "progress": {
+       "2": 41.5
+      },
+      "finished": [
+       1
+      ],
+      "unlocked": []
+     },
      "b": {
       "last": 1,
-      "progress": {}
+      "progress": {
+       "1": 3
+      },
+      "finished": [],
+      "unlocked": [
+       2
+      ]
      }
+    },
+    "weeklyUntil": 0,
+    "likes": [
+     {
+      "seriesId": "a",
+      "n": 1
+     }
+    ],
+    "myList": [
+     "a"
+    ],
+    "history": [
+     {
+      "seriesId": "b",
+      "n": 1,
+      "at": 1795990000000,
+      "position": 3,
+      "duration": 60,
+      "finished": false
+     },
+     {
+      "seriesId": "a",
+      "n": 2,
+      "at": 1795980000000,
+      "position": 41.5,
+      "duration": null,
+      "finished": false
+     },
+     {
+      "seriesId": "a",
+      "n": 1,
+      "at": 1795970000000,
+      "position": 58,
+      "duration": 60,
+      "finished": true
+     }
+    ],
+    "reminders": [],
+    "recentSearches": [],
+    "settings": {
+     "captions": true,
+     "captionSize": "medium",
+     "captionLang": "en",
+     "speed": 1,
+     "autoplayNext": true,
+     "muted": false
+    },
+    "firstRunDone": true,
+    "tipsDismissed": [],
+    "noticeShown": {
+     "storage": false
     }
    },
    "now": 1795996800000,
@@ -481,28 +673,30 @@
     "app": {
      "name": "APP NAME"
     },
+    "tabs": [
+     "popular",
+     "new",
+     "ranking",
+     "categories"
+    ],
     "hero": [
      {
       "seriesId": "b",
-      "title": "Boss Bride",
-      "poster": "media/b.jpg",
-      "badges": [],
-      "tagline": "She signed the wrong contract.",
+      "n": null,
       "art": "media/b-hero.jpg",
+      "title": "Boss Bride",
+      "tagline": "She signed the wrong contract.",
       "cta": {
        "n": 1,
-       "kind": "again"
+       "kind": "continue"
       }
      },
      {
       "seriesId": "a",
-      "title": "Night Call",
-      "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ],
-      "tagline": null,
+      "n": null,
       "art": "media/a.jpg",
+      "title": "Night Call",
+      "tagline": null,
       "cta": {
        "n": 2,
        "kind": "continue"
@@ -510,6 +704,14 @@
      }
     ],
     "continueWatching": [
+     {
+      "seriesId": "b",
+      "title": "Boss Bride",
+      "poster": "media/b.jpg",
+      "badges": [],
+      "n": 1,
+      "positionSec": 3
+     },
      {
       "seriesId": "a",
       "title": "Night Call",
@@ -545,648 +747,81 @@
         ]
        }
       ]
-     },
-     {
-      "id": "new",
-      "kind": "new",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "c",
-        "title": "Cold Open",
-        "poster": "media/c.jpg",
-        "badges": [
-         "hot",
-         "exclusive"
-        ],
-        "releaseDate": "2026-11-29"
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "releaseDate": "2026-11-20"
-       }
-      ]
-     },
-     {
-      "id": "coming-soon",
-      "kind": "comingSoon",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": [],
-        "n": 3,
-        "episodeTitle": null,
-        "releaseDate": "2026-12-01T00:00:00+05:30",
-        "releaseAt": 1796063400000,
-        "remind": {
-         "id": "b:3",
-         "seriesId": "b",
-         "n": 3,
-         "at": 1796063400000
-        }
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "n": 4,
-        "episodeTitle": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z",
-        "releaseAt": 1796301000000,
-        "remind": {
-         "id": "a:4",
-         "seriesId": "a",
-         "n": 4,
-         "at": 1796301000000
-        }
-       }
-      ]
      }
     ],
-    "ranking": [
+    "newReleases": [
      {
-      "rank": 1,
-      "seriesId": "c",
-      "title": "Cold Open",
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ]
-     },
-     {
-      "rank": 2,
       "seriesId": "a",
-      "title": "Night Call",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Night Call",
       "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ]
-     }
-    ],
-    "categories": [
-     {
-      "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       },
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     },
-     {
-      "genre": "Mystery",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "genre": "Romance",
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "b unlocked by its own entitlements continues to ep 2",
-   "catalog": {
-    "schema": 3,
-    "app": {
-     "name": "APP NAME"
-    },
-    "series": [
-     {
-      "id": "a",
-      "title": "Night Call",
-      "aiLabel": "AI",
-      "freeEpisodes": 2,
-      "poster": "media/a.jpg",
-      "genres": [
-       "Thriller",
-       "Mystery"
-      ],
-      "tags": [
-       "Revenge"
-      ],
-      "badges": [
-       "new"
-      ],
-      "releaseDate": "2026-11-20",
-      "monetization": "off",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-05"
-       },
-       {
-        "n": 4,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z"
-       },
-       {
-        "n": 5,
-        "title": "Coming soon"
-       }
-      ]
-     },
-     {
-      "id": "b",
-      "title": "Boss Bride",
-      "tagline": "She signed the wrong contract.",
-      "aiLabel": "AI",
-      "freeEpisodes": 1,
-      "poster": "media/b.jpg",
-      "heroArt": "media/b-hero.jpg",
-      "genres": [
-       "thriller ",
-       "Romance"
-      ],
-      "tags": [
-       "CEO"
-      ],
-      "releaseDate": "2026-09-01",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "releaseDate": "2026-12-01T00:00:00+05:30"
-       }
-      ]
-     },
-     {
-      "id": "c",
-      "title": "Cold Open",
-      "aiLabel": "AI",
-      "freeEpisodes": 0,
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ],
-      "releaseDate": "2026-11-29",
-      "episodes": []
-     }
-    ],
-    "shelves": [
-     {
-      "id": "picks",
-      "title": "Owner picks",
-      "seriesIds": [
-       "c",
-       "a"
-      ]
-     },
-     {
-      "id": "empty",
-      "title": "Empty",
-      "seriesIds": []
-     }
-    ],
-    "featured": [
-     "b",
-     "a"
-    ],
-    "ranking": [
-     "c",
-     "a"
-    ]
-   },
-   "state": {
-    "last": null,
-    "progress": {},
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
-    },
-    "series": {
-     "b": {
-      "last": 1,
-      "progress": {
-       "1": 3
-      },
-      "entitlements": {
-       "weeklyUntil": 0,
-       "episodes": [
-        2
-       ]
-      }
-     }
-    }
-   },
-   "now": 1795996800000,
-   "expect": {
-    "app": {
-     "name": "APP NAME"
-    },
-    "hero": [
-     {
-      "seriesId": "b",
-      "title": "Boss Bride",
-      "poster": "media/b.jpg",
-      "badges": [],
-      "tagline": "She signed the wrong contract.",
-      "art": "media/b-hero.jpg",
-      "cta": {
-       "n": 1,
-       "kind": "continue"
-      }
+      "releaseDate": null,
+      "isNew": false
      },
      {
       "seriesId": "a",
-      "title": "Night Call",
-      "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ],
-      "tagline": null,
-      "art": "media/a.jpg",
-      "cta": {
-       "n": 1,
-       "kind": "watch"
-      }
-     }
-    ],
-    "continueWatching": [
-     {
-      "seriesId": "b",
-      "title": "Boss Bride",
-      "poster": "media/b.jpg",
-      "badges": [],
       "n": 1,
-      "positionSec": 3
-     }
-    ],
-    "shelves": [
-     {
-      "id": "picks",
-      "kind": "owner",
-      "title": "Owner picks",
-      "items": [
-       {
-        "seriesId": "c",
-        "title": "Cold Open",
-        "poster": "media/c.jpg",
-        "badges": [
-         "hot",
-         "exclusive"
-        ]
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "id": "new",
-      "kind": "new",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "c",
-        "title": "Cold Open",
-        "poster": "media/c.jpg",
-        "badges": [
-         "hot",
-         "exclusive"
-        ],
-        "releaseDate": "2026-11-29"
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "releaseDate": "2026-11-20"
-       }
-      ]
-     },
-     {
-      "id": "coming-soon",
-      "kind": "comingSoon",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": [],
-        "n": 3,
-        "episodeTitle": null,
-        "releaseDate": "2026-12-01T00:00:00+05:30",
-        "releaseAt": 1796063400000,
-        "remind": {
-         "id": "b:3",
-         "seriesId": "b",
-         "n": 3,
-         "at": 1796063400000
-        }
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "n": 4,
-        "episodeTitle": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z",
-        "releaseAt": 1796301000000,
-        "remind": {
-         "id": "a:4",
-         "seriesId": "a",
-         "n": 4,
-         "at": 1796301000000
-        }
-       }
-      ]
-     }
-    ],
-    "ranking": [
-     {
-      "rank": 1,
-      "seriesId": "c",
-      "title": "Cold Open",
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ]
-     },
-     {
-      "rank": 2,
-      "seriesId": "a",
-      "title": "Night Call",
+      "title": "Ep 1",
+      "seriesTitle": "Night Call",
       "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ]
-     }
-    ],
-    "categories": [
-     {
-      "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       },
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     },
-     {
-      "genre": "Mystery",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "genre": "Romance",
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "no featured/ranking/shelves: hero = all series, newWithinDays 2",
-   "catalog": {
-    "schema": 3,
-    "app": {
-     "name": "APP NAME"
-    },
-    "series": [
-     {
-      "id": "a",
-      "title": "Night Call",
-      "aiLabel": "AI",
-      "freeEpisodes": 2,
-      "poster": "media/a.jpg",
-      "genres": [
-       "Thriller",
-       "Mystery"
-      ],
-      "tags": [
-       "Revenge"
-      ],
-      "badges": [
-       "new"
-      ],
-      "releaseDate": "2026-11-20",
-      "monetization": "off",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-05"
-       },
-       {
-        "n": 4,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z"
-       },
-       {
-        "n": 5,
-        "title": "Coming soon"
-       }
-      ]
-     },
-     {
-      "id": "b",
-      "title": "Boss Bride",
-      "tagline": "She signed the wrong contract.",
-      "aiLabel": "AI",
-      "freeEpisodes": 1,
-      "poster": "media/b.jpg",
-      "heroArt": "media/b-hero.jpg",
-      "genres": [
-       "thriller ",
-       "Romance"
-      ],
-      "tags": [
-       "CEO"
-      ],
-      "releaseDate": "2026-09-01",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "releaseDate": "2026-12-01T00:00:00+05:30"
-       }
-      ]
-     },
-     {
-      "id": "c",
-      "title": "Cold Open",
-      "aiLabel": "AI",
-      "freeEpisodes": 0,
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ],
-      "releaseDate": "2026-11-29",
-      "episodes": []
-     }
-    ],
-    "shelves": [],
-    "featured": [],
-    "ranking": []
-   },
-   "state": {
-    "last": null,
-    "progress": {},
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
-    }
-   },
-   "now": 1795996800000,
-   "opts": {
-    "newWithinDays": 2
-   },
-   "expect": {
-    "app": {
-     "name": "APP NAME"
-    },
-    "hero": [
-     {
-      "seriesId": "a",
-      "title": "Night Call",
-      "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ],
-      "tagline": null,
-      "art": "media/a.jpg",
-      "cta": {
-       "n": 1,
-       "kind": "watch"
-      }
+      "releaseDate": null,
+      "isNew": false
      },
      {
       "seriesId": "b",
-      "title": "Boss Bride",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Boss Bride",
       "poster": "media/b.jpg",
-      "badges": [],
-      "tagline": "She signed the wrong contract.",
-      "art": "media/b-hero.jpg",
-      "cta": {
-       "n": 1,
-       "kind": "watch"
-      }
+      "releaseDate": null,
+      "isNew": false
      },
+     {
+      "seriesId": "b",
+      "n": 1,
+      "title": "Ep 1",
+      "seriesTitle": "Boss Bride",
+      "poster": "media/b.jpg",
+      "releaseDate": null,
+      "isNew": false
+     }
+    ],
+    "comingSoon": [
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 3,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-05",
+      "at": 1796428800000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 4,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-03T12:30:00Z",
+      "at": 1796301000000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 5,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     },
+     {
+      "seriesId": "b",
+      "seriesTitle": "Boss Bride",
+      "n": 3,
+      "title": null,
+      "releaseDate": "2026-12-01T00:00:00+05:30",
+      "at": 1796063400000
+     }
+    ],
+    "ranking": [
      {
       "seriesId": "c",
       "title": "Cold Open",
@@ -1195,269 +830,127 @@
        "hot",
        "exclusive"
       ],
-      "tagline": null,
-      "art": "media/c.jpg",
-      "cta": null
-     }
-    ],
-    "continueWatching": [],
-    "shelves": [
-     {
-      "id": "new",
-      "kind": "new",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "c",
-        "title": "Cold Open",
-        "poster": "media/c.jpg",
-        "badges": [
-         "hot",
-         "exclusive"
-        ],
-        "releaseDate": "2026-11-29"
-       }
-      ]
+      "rank": 1,
+      "genre": null,
+      "tagline": null
      },
      {
-      "id": "coming-soon",
-      "kind": "comingSoon",
-      "title": null,
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": [],
-        "n": 3,
-        "episodeTitle": null,
-        "releaseDate": "2026-12-01T00:00:00+05:30",
-        "releaseAt": 1796063400000,
-        "remind": {
-         "id": "b:3",
-         "seriesId": "b",
-         "n": 3,
-         "at": 1796063400000
-        }
-       },
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ],
-        "n": 4,
-        "episodeTitle": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z",
-        "releaseAt": 1796301000000,
-        "remind": {
-         "id": "a:4",
-         "seriesId": "a",
-         "n": 4,
-         "at": 1796301000000
-        }
-       }
-      ]
-     }
-    ],
-    "ranking": [],
-    "categories": [
-     {
-      "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       },
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     },
-     {
-      "genre": "Mystery",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "genre": "Romance",
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "after every release date: no new, no coming soon",
-   "catalog": {
-    "schema": 3,
-    "app": {
-     "name": "APP NAME"
-    },
-    "series": [
-     {
-      "id": "a",
+      "seriesId": "a",
       "title": "Night Call",
-      "aiLabel": "AI",
-      "freeEpisodes": 2,
       "poster": "media/a.jpg",
-      "genres": [
-       "Thriller",
-       "Mystery"
-      ],
-      "tags": [
-       "Revenge"
-      ],
       "badges": [
        "new"
       ],
-      "releaseDate": "2026-11-20",
-      "monetization": "off",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-05"
-       },
-       {
-        "n": 4,
-        "title": "Coming soon",
-        "releaseDate": "2026-12-03T12:30:00Z"
-       },
-       {
-        "n": 5,
-        "title": "Coming soon"
-       }
-      ]
-     },
-     {
-      "id": "b",
-      "title": "Boss Bride",
-      "tagline": "She signed the wrong contract.",
-      "aiLabel": "AI",
-      "freeEpisodes": 1,
-      "poster": "media/b.jpg",
-      "heroArt": "media/b-hero.jpg",
-      "genres": [
-       "thriller ",
-       "Romance"
-      ],
-      "tags": [
-       "CEO"
-      ],
-      "releaseDate": "2026-09-01",
-      "episodes": [
-       {
-        "n": 1,
-        "title": "Ep 1",
-        "video": "media/x1.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 2,
-        "title": "Ep 2",
-        "video": "media/x2.mp4",
-        "captions": "burned"
-       },
-       {
-        "n": 3,
-        "releaseDate": "2026-12-01T00:00:00+05:30"
-       }
-      ]
-     },
-     {
-      "id": "c",
-      "title": "Cold Open",
-      "aiLabel": "AI",
-      "freeEpisodes": 0,
-      "poster": "media/c.jpg",
-      "badges": [
-       "hot",
-       "exclusive"
-      ],
-      "releaseDate": "2026-11-29",
-      "episodes": []
+      "rank": 2,
+      "genre": "Thriller",
+      "tagline": null
      }
     ],
-    "shelves": [
-     {
-      "id": "picks",
-      "title": "Owner picks",
-      "seriesIds": [
-       "c",
-       "a"
-      ]
-     },
-     {
-      "id": "empty",
-      "title": "Empty",
-      "seriesIds": []
-     }
-    ],
-    "featured": [
-     "b",
-     "a"
-    ],
-    "ranking": [
-     "c",
-     "a"
-    ]
-   },
+    "categories": {
+     "genres": [
+      "Thriller",
+      "Mystery",
+      "Romance"
+     ],
+     "genre": null,
+     "sort": "newest",
+     "items": [
+      {
+       "seriesId": "c",
+       "title": "Cold Open",
+       "poster": "media/c.jpg",
+       "badges": [
+        "hot",
+        "exclusive"
+       ],
+       "genre": null,
+       "episodeCount": 0
+      },
+      {
+       "seriesId": "a",
+       "title": "Night Call",
+       "poster": "media/a.jpg",
+       "badges": [
+        "new"
+       ],
+       "genre": "Thriller",
+       "episodeCount": 5
+      },
+      {
+       "seriesId": "b",
+       "title": "Boss Bride",
+       "poster": "media/b.jpg",
+       "badges": [],
+       "genre": "thriller",
+       "episodeCount": 3
+      }
+     ],
+     "count": 3,
+     "tiles": [
+      {
+       "genre": "Thriller",
+       "count": 2
+      },
+      {
+       "genre": "Mystery",
+       "count": 1
+      },
+      {
+       "genre": "Romance",
+       "count": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "after every release date, categories Thriller (any case) A-Z: undated stay coming soon (no video)",
+   "catalog": "multi",
    "state": {
-    "last": null,
-    "progress": {},
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
+    "v": 2,
+    "series": {},
+    "weeklyUntil": 0,
+    "likes": [],
+    "myList": [],
+    "history": [],
+    "reminders": [],
+    "recentSearches": [],
+    "settings": {
+     "captions": true,
+     "captionSize": "medium",
+     "captionLang": "en",
+     "speed": 1,
+     "autoplayNext": true,
+     "muted": false
+    },
+    "firstRunDone": true,
+    "tipsDismissed": [],
+    "noticeShown": {
+     "storage": false
     }
    },
    "now": 1798761600000,
+   "opts": {
+    "genre": "THRILLER",
+    "sort": "az"
+   },
    "expect": {
     "app": {
      "name": "APP NAME"
     },
+    "tabs": [
+     "popular",
+     "new",
+     "ranking",
+     "categories"
+    ],
     "hero": [
      {
       "seriesId": "b",
-      "title": "Boss Bride",
-      "poster": "media/b.jpg",
-      "badges": [],
-      "tagline": "She signed the wrong contract.",
+      "n": null,
       "art": "media/b-hero.jpg",
+      "title": "Boss Bride",
+      "tagline": "She signed the wrong contract.",
       "cta": {
        "n": 1,
        "kind": "watch"
@@ -1465,13 +958,10 @@
      },
      {
       "seriesId": "a",
-      "title": "Night Call",
-      "poster": "media/a.jpg",
-      "badges": [
-       "new"
-      ],
-      "tagline": null,
+      "n": null,
       "art": "media/a.jpg",
+      "title": "Night Call",
+      "tagline": null,
       "cta": {
        "n": 1,
        "kind": "watch"
@@ -1505,112 +995,201 @@
       ]
      }
     ],
+    "newReleases": [
+     {
+      "seriesId": "a",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Night Call",
+      "poster": "media/a.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "a",
+      "n": 1,
+      "title": "Ep 1",
+      "seriesTitle": "Night Call",
+      "poster": "media/a.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "b",
+      "n": 2,
+      "title": "Ep 2",
+      "seriesTitle": "Boss Bride",
+      "poster": "media/b.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "b",
+      "n": 1,
+      "title": "Ep 1",
+      "seriesTitle": "Boss Bride",
+      "poster": "media/b.jpg",
+      "releaseDate": null,
+      "isNew": false
+     }
+    ],
+    "comingSoon": [
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 3,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-05",
+      "at": 1796428800000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 4,
+      "title": "Coming soon",
+      "releaseDate": "2026-12-03T12:30:00Z",
+      "at": 1796301000000
+     },
+     {
+      "seriesId": "a",
+      "seriesTitle": "Night Call",
+      "n": 5,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     },
+     {
+      "seriesId": "b",
+      "seriesTitle": "Boss Bride",
+      "n": 3,
+      "title": null,
+      "releaseDate": "2026-12-01T00:00:00+05:30",
+      "at": 1796063400000
+     }
+    ],
     "ranking": [
      {
-      "rank": 1,
       "seriesId": "c",
       "title": "Cold Open",
       "poster": "media/c.jpg",
       "badges": [
        "hot",
        "exclusive"
-      ]
+      ],
+      "rank": 1,
+      "genre": null,
+      "tagline": null
      },
      {
-      "rank": 2,
       "seriesId": "a",
       "title": "Night Call",
       "poster": "media/a.jpg",
       "badges": [
        "new"
-      ]
+      ],
+      "rank": 2,
+      "genre": "Thriller",
+      "tagline": null
      }
     ],
-    "categories": [
-     {
-      "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       },
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     },
-     {
-      "genre": "Mystery",
-      "items": [
-       {
-        "seriesId": "a",
-        "title": "Night Call",
-        "poster": "media/a.jpg",
-        "badges": [
-         "new"
-        ]
-       }
-      ]
-     },
-     {
-      "genre": "Romance",
-      "items": [
-       {
-        "seriesId": "b",
-        "title": "Boss Bride",
-        "poster": "media/b.jpg",
-        "badges": []
-       }
-      ]
-     }
-    ]
+    "categories": {
+     "genres": [
+      "Thriller",
+      "Mystery",
+      "Romance"
+     ],
+     "genre": "Thriller",
+     "sort": "az",
+     "items": [
+      {
+       "seriesId": "b",
+       "title": "Boss Bride",
+       "poster": "media/b.jpg",
+       "badges": [],
+       "genre": "thriller",
+       "episodeCount": 3
+      },
+      {
+       "seriesId": "a",
+       "title": "Night Call",
+       "poster": "media/a.jpg",
+       "badges": [
+        "new"
+       ],
+       "genre": "Thriller",
+       "episodeCount": 5
+      }
+     ],
+     "count": 2,
+     "tiles": [
+      {
+       "genre": "Thriller",
+       "count": 2
+      },
+      {
+       "genre": "Mystery",
+       "count": 1
+      },
+      {
+       "genre": "Romance",
+       "count": 1
+      }
+     ]
+    }
    }
   },
   {
-   "name": "migrated v2 single series (shipped shape)",
-   "catalog": {
-    "schema": 2,
+   "name": "shipped shape, one series: 3 hero slides (released episodes), no ranking tab, undated coming soon",
+   "catalog": "one",
+   "state": {
+    "v": 2,
     "series": {
-     "id": "room-12",
-     "title": "ROOM 12",
-     "tagline": "t",
-     "genres": [
-      "Thriller"
-     ],
-     "shelves": [],
-     "monetization": "off",
-     "aiLabel": "AI",
-     "freeEpisodes": 2
+     "room-12": {
+      "last": 2,
+      "progress": {
+       "2": 30
+      },
+      "finished": [
+       1
+      ],
+      "unlocked": []
+     }
     },
-    "episodes": [
+    "weeklyUntil": 0,
+    "likes": [],
+    "myList": [],
+    "history": [
      {
-      "n": 1,
-      "title": "One",
-      "video": "media/ep1.mp4",
-      "poster": "media/ep1.jpg",
-      "captions": "burned"
+      "seriesId": "room-12",
+      "n": 2,
+      "at": 1795990000000,
+      "position": 30,
+      "duration": 90,
+      "finished": false
      },
      {
-      "n": 2,
-      "title": "Coming soon"
+      "seriesId": "room-12",
+      "n": 1,
+      "at": 1795980000000,
+      "position": 88,
+      "duration": 90,
+      "finished": true
      }
-    ]
-   },
-   "state": {
-    "last": 1,
-    "progress": {
-     "1": 12
+    ],
+    "reminders": [],
+    "recentSearches": [],
+    "settings": {
+     "captions": true,
+     "captionSize": "medium",
+     "captionLang": "en",
+     "speed": 1,
+     "autoplayNext": true,
+     "muted": false
     },
-    "entitlements": {
-     "weeklyUntil": 0,
-     "episodes": []
+    "firstRunDone": true,
+    "tipsDismissed": [],
+    "noticeShown": {
+     "storage": false
     }
    },
    "now": 1795996800000,
@@ -1618,16 +1197,42 @@
     "app": {
      "name": "APP NAME"
     },
+    "tabs": [
+     "popular",
+     "new",
+     "categories"
+    ],
     "hero": [
      {
       "seriesId": "room-12",
-      "title": "ROOM 12",
-      "poster": "media/ep1.jpg",
-      "badges": [],
-      "tagline": "t",
+      "n": 1,
       "art": "media/ep1.jpg",
+      "title": "ROOM 12",
+      "tagline": "t",
       "cta": {
-       "n": 1,
+       "n": 2,
+       "kind": "continue"
+      }
+     },
+     {
+      "seriesId": "room-12",
+      "n": 2,
+      "art": "media/ep2.jpg",
+      "title": "ROOM 12",
+      "tagline": "t",
+      "cta": {
+       "n": 2,
+       "kind": "continue"
+      }
+     },
+     {
+      "seriesId": "room-12",
+      "n": 3,
+      "art": "media/ep3.jpg",
+      "title": "ROOM 12",
+      "tagline": "t",
+      "cta": {
+       "n": 2,
        "kind": "continue"
       }
      }
@@ -1638,26 +1243,991 @@
       "title": "ROOM 12",
       "poster": "media/ep1.jpg",
       "badges": [],
-      "n": 1,
-      "positionSec": 12
+      "n": 2,
+      "positionSec": 30
      }
     ],
     "shelves": [],
+    "newReleases": [
+     {
+      "seriesId": "room-12",
+      "n": 3,
+      "title": "The Key",
+      "seriesTitle": "ROOM 12",
+      "poster": "media/ep3.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "room-12",
+      "n": 2,
+      "title": "Say Your Side",
+      "seriesTitle": "ROOM 12",
+      "poster": "media/ep2.jpg",
+      "releaseDate": null,
+      "isNew": false
+     },
+     {
+      "seriesId": "room-12",
+      "n": 1,
+      "title": "Too Late",
+      "seriesTitle": "ROOM 12",
+      "poster": "media/ep1.jpg",
+      "releaseDate": null,
+      "isNew": false
+     }
+    ],
+    "comingSoon": [
+     {
+      "seriesId": "room-12",
+      "seriesTitle": "ROOM 12",
+      "n": 4,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     },
+     {
+      "seriesId": "room-12",
+      "seriesTitle": "ROOM 12",
+      "n": 5,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     },
+     {
+      "seriesId": "room-12",
+      "seriesTitle": "ROOM 12",
+      "n": 6,
+      "title": "Coming soon",
+      "releaseDate": null,
+      "at": null
+     }
+    ],
     "ranking": [],
-    "categories": [
+    "categories": {
+     "genres": [
+      "Thriller"
+     ],
+     "genre": null,
+     "sort": "newest",
+     "items": [
+      {
+       "seriesId": "room-12",
+       "title": "ROOM 12",
+       "poster": "media/ep1.jpg",
+       "badges": [],
+       "genre": "Thriller",
+       "episodeCount": 6
+      }
+     ],
+     "count": 1,
+     "tiles": [
+      {
+       "genre": "Thriller",
+       "count": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "dated episodes, max 3: New window 29d23h in, 30d out, future out; ranking tab from ranking:[y]",
+   "catalog": "dated",
+   "state": {
+    "v": 2,
+    "series": {},
+    "weeklyUntil": 0,
+    "likes": [],
+    "myList": [],
+    "history": [],
+    "reminders": [],
+    "recentSearches": [],
+    "settings": {
+     "captions": true,
+     "captionSize": "medium",
+     "captionLang": "en",
+     "speed": 1,
+     "autoplayNext": true,
+     "muted": false
+    },
+    "firstRunDone": true,
+    "tipsDismissed": [],
+    "noticeShown": {
+     "storage": false
+    }
+   },
+   "now": 1796083200000,
+   "opts": {
+    "max": 3
+   },
+   "expect": {
+    "app": {
+     "name": "APP NAME"
+    },
+    "tabs": [
+     "popular",
+     "new",
+     "ranking",
+     "categories"
+    ],
+    "hero": [
+     {
+      "seriesId": "x",
+      "n": null,
+      "art": "media/x.jpg",
+      "title": "Ward Nine",
+      "tagline": null,
+      "cta": {
+       "n": 1,
+       "kind": "watch"
+      }
+     },
+     {
+      "seriesId": "y",
+      "n": null,
+      "art": "media/y.jpg",
+      "title": "Yellow Line",
+      "tagline": "Last stop.",
+      "cta": {
+       "n": 1,
+       "kind": "watch"
+      }
+     }
+    ],
+    "continueWatching": [],
+    "shelves": [],
+    "newReleases": [
+     {
+      "seriesId": "y",
+      "n": 2,
+      "title": "Dos",
+      "seriesTitle": "Yellow Line",
+      "poster": "media/y.jpg",
+      "releaseDate": "2027-01-05",
+      "isNew": false
+     },
+     {
+      "seriesId": "x",
+      "n": 3,
+      "title": "Three",
+      "seriesTitle": "Ward Nine",
+      "poster": "media/x.jpg",
+      "releaseDate": "2026-11-30T00:00:00Z",
+      "isNew": true
+     },
+     {
+      "seriesId": "x",
+      "n": 2,
+      "title": "Two",
+      "seriesTitle": "Ward Nine",
+      "poster": "media/x.jpg",
+      "releaseDate": "2026-11-01T01:00:00Z",
+      "isNew": true
+     }
+    ],
+    "comingSoon": [
+     {
+      "seriesId": "x",
+      "seriesTitle": "Ward Nine",
+      "n": 4,
+      "title": null,
+      "releaseDate": "2026-12-10",
+      "at": 1796860800000
+     }
+    ],
+    "ranking": [
+     {
+      "seriesId": "y",
+      "title": "Yellow Line",
+      "poster": "media/y.jpg",
+      "badges": [],
+      "rank": 1,
+      "genre": "drama",
+      "tagline": "Last stop."
+     }
+    ],
+    "categories": {
+     "genres": [
+      "Drama",
+      "Comedy"
+     ],
+     "genre": null,
+     "sort": "newest",
+     "items": [
+      {
+       "seriesId": "x",
+       "title": "Ward Nine",
+       "poster": "media/x.jpg",
+       "badges": [],
+       "genre": "Drama",
+       "episodeCount": 4
+      },
+      {
+       "seriesId": "y",
+       "title": "Yellow Line",
+       "poster": "media/y.jpg",
+       "badges": [],
+       "genre": "drama",
+       "episodeCount": 2
+      }
+     ],
+     "count": 2,
+     "tiles": [
+      {
+       "genre": "Drama",
+       "count": 2
+      },
+      {
+       "genre": "Comedy",
+       "count": 1
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "selectors": [
+  {
+   "name": "newReleases: undated last, exact 30d boundary is not new",
+   "fn": "newReleases",
+   "catalog": "dated",
+   "args": [
+    1796083200000
+   ],
+   "expect": [
+    {
+     "seriesId": "y",
+     "n": 2,
+     "title": "Dos",
+     "seriesTitle": "Yellow Line",
+     "poster": "media/y.jpg",
+     "releaseDate": "2027-01-05",
+     "isNew": false
+    },
+    {
+     "seriesId": "x",
+     "n": 3,
+     "title": "Three",
+     "seriesTitle": "Ward Nine",
+     "poster": "media/x.jpg",
+     "releaseDate": "2026-11-30T00:00:00Z",
+     "isNew": true
+    },
+    {
+     "seriesId": "x",
+     "n": 2,
+     "title": "Two",
+     "seriesTitle": "Ward Nine",
+     "poster": "media/x.jpg",
+     "releaseDate": "2026-11-01T01:00:00Z",
+     "isNew": true
+    },
+    {
+     "seriesId": "x",
+     "n": 1,
+     "title": "One",
+     "seriesTitle": "Ward Nine",
+     "poster": "media/x1.jpg",
+     "releaseDate": "2026-11-01",
+     "isNew": false
+    },
+    {
+     "seriesId": "y",
+     "n": 1,
+     "title": "Uno",
+     "seriesTitle": "Yellow Line",
+     "poster": "media/y.jpg",
+     "releaseDate": null,
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "name": "newReleases windowDays 1: exactly one day old is out",
+   "fn": "newReleases",
+   "catalog": "dated",
+   "args": [
+    1796083200000,
+    {
+     "windowDays": 1,
+     "max": 2
+    }
+   ],
+   "expect": [
+    {
+     "seriesId": "y",
+     "n": 2,
+     "title": "Dos",
+     "seriesTitle": "Yellow Line",
+     "poster": "media/y.jpg",
+     "releaseDate": "2027-01-05",
+     "isNew": false
+    },
+    {
+     "seriesId": "x",
+     "n": 3,
+     "title": "Three",
+     "seriesTitle": "Ward Nine",
+     "poster": "media/x.jpg",
+     "releaseDate": "2026-11-30T00:00:00Z",
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "name": "newReleases max 0",
+   "fn": "newReleases",
+   "catalog": "dated",
+   "args": [
+    1796083200000,
+    {
+     "max": 0
+    }
+   ],
+   "expect": []
+  },
+  {
+   "name": "heroSlides: one series, six released -> five slides, heroArt when no episode poster",
+   "fn": "heroSlides",
+   "catalog": "six",
+   "args": [
+    {
+     "v": 2,
+     "series": {},
+     "weeklyUntil": 0,
+     "likes": [],
+     "myList": [],
+     "history": [],
+     "reminders": [],
+     "recentSearches": [],
+     "settings": {
+      "captions": true,
+      "captionSize": "medium",
+      "captionLang": "en",
+      "speed": 1,
+      "autoplayNext": true,
+      "muted": false
+     },
+     "firstRunDone": true,
+     "tipsDismissed": [],
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    1795996800000
+   ],
+   "expect": [
+    {
+     "seriesId": "s",
+     "n": 1,
+     "art": "media/h.jpg",
+     "title": "Six",
+     "tagline": null,
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "s",
+     "n": 2,
+     "art": "media/h.jpg",
+     "title": "Six",
+     "tagline": null,
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "s",
+     "n": 3,
+     "art": "media/h.jpg",
+     "title": "Six",
+     "tagline": null,
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "s",
+     "n": 4,
+     "art": "media/h.jpg",
+     "title": "Six",
+     "tagline": null,
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "s",
+     "n": 5,
+     "art": "media/h.jpg",
+     "title": "Six",
+     "tagline": null,
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    }
+   ]
+  },
+  {
+   "name": "heroSlides: one series with nothing released -> one series slide, cta null",
+   "fn": "heroSlides",
+   "catalog": "soon",
+   "args": [
+    {
+     "v": 2,
+     "series": {},
+     "weeklyUntil": 0,
+     "likes": [],
+     "myList": [],
+     "history": [],
+     "reminders": [],
+     "recentSearches": [],
+     "settings": {
+      "captions": true,
+      "captionSize": "medium",
+      "captionLang": "en",
+      "speed": 1,
+      "autoplayNext": true,
+      "muted": false
+     },
+     "firstRunDone": true,
+     "tipsDismissed": [],
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    1795996800000
+   ],
+   "expect": [
+    {
+     "seriesId": "q",
+     "n": null,
+     "art": "media/q.jpg",
+     "title": "Quiet",
+     "tagline": "Soon.",
+     "cta": null
+    }
+   ]
+  },
+  {
+   "name": "heroItems is an alias of heroSlides",
+   "fn": "heroItems",
+   "catalog": "one",
+   "args": [
+    {
+     "v": 2,
+     "series": {},
+     "weeklyUntil": 0,
+     "likes": [],
+     "myList": [],
+     "history": [],
+     "reminders": [],
+     "recentSearches": [],
+     "settings": {
+      "captions": true,
+      "captionSize": "medium",
+      "captionLang": "en",
+      "speed": 1,
+      "autoplayNext": true,
+      "muted": false
+     },
+     "firstRunDone": true,
+     "tipsDismissed": [],
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    1795996800000
+   ],
+   "expect": [
+    {
+     "seriesId": "room-12",
+     "n": 1,
+     "art": "media/ep1.jpg",
+     "title": "ROOM 12",
+     "tagline": "t",
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "room-12",
+     "n": 2,
+     "art": "media/ep2.jpg",
+     "title": "ROOM 12",
+     "tagline": "t",
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    },
+    {
+     "seriesId": "room-12",
+     "n": 3,
+     "art": "media/ep3.jpg",
+     "title": "ROOM 12",
+     "tagline": "t",
+     "cta": {
+      "n": 1,
+      "kind": "watch"
+     }
+    }
+   ]
+  },
+  {
+   "name": "homeTabs: ranking [] hides the ranking tab",
+   "fn": "homeTabs",
+   "catalog": "one",
+   "args": [],
+   "expect": [
+    "popular",
+    "new",
+    "categories"
+   ]
+  },
+  {
+   "name": "homeTabs: owner ranking shows it",
+   "fn": "homeTabs",
+   "catalog": "multi",
+   "args": [],
+   "expect": [
+    "popular",
+    "new",
+    "ranking",
+    "categories"
+   ]
+  },
+  {
+   "name": "ownerShelves: empty shelf dropped",
+   "fn": "ownerShelves",
+   "catalog": "multi",
+   "args": [],
+   "expect": [
+    {
+     "id": "picks",
+     "kind": "owner",
+     "title": "Owner picks",
+     "items": [
+      {
+       "seriesId": "c",
+       "title": "Cold Open",
+       "poster": "media/c.jpg",
+       "badges": [
+        "hot",
+        "exclusive"
+       ]
+      },
+      {
+       "seriesId": "a",
+       "title": "Night Call",
+       "poster": "media/a.jpg",
+       "badges": [
+        "new"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "comingSoon: shipped shape, undated rows kept",
+   "fn": "comingSoon",
+   "catalog": "one",
+   "args": [
+    1795996800000
+   ],
+   "expect": [
+    {
+     "seriesId": "room-12",
+     "seriesTitle": "ROOM 12",
+     "n": 4,
+     "title": "Coming soon",
+     "releaseDate": null,
+     "at": null
+    },
+    {
+     "seriesId": "room-12",
+     "seriesTitle": "ROOM 12",
+     "n": 5,
+     "title": "Coming soon",
+     "releaseDate": null,
+     "at": null
+    },
+    {
+     "seriesId": "room-12",
+     "seriesTitle": "ROOM 12",
+     "n": 6,
+     "title": "Coming soon",
+     "releaseDate": null,
+     "at": null
+    }
+   ]
+  },
+  {
+   "name": "rankingRows: owner order, first genre trimmed",
+   "fn": "rankingRows",
+   "catalog": "multi",
+   "args": [],
+   "expect": [
+    {
+     "seriesId": "c",
+     "title": "Cold Open",
+     "poster": "media/c.jpg",
+     "badges": [
+      "hot",
+      "exclusive"
+     ],
+     "rank": 1,
+     "genre": null,
+     "tagline": null
+    },
+    {
+     "seriesId": "a",
+     "title": "Night Call",
+     "poster": "media/a.jpg",
+     "badges": [
+      "new"
+     ],
+     "rank": 2,
+     "genre": "Thriller",
+     "tagline": null
+    }
+   ]
+  },
+  {
+   "name": "categoriesView: A-Z",
+   "fn": "categoriesView",
+   "catalog": "multi",
+   "args": [
+    {
+     "sort": "az"
+    }
+   ],
+   "expect": {
+    "genres": [
+     "Thriller",
+     "Mystery",
+     "Romance"
+    ],
+    "genre": null,
+    "sort": "az",
+    "items": [
+     {
+      "seriesId": "b",
+      "title": "Boss Bride",
+      "poster": "media/b.jpg",
+      "badges": [],
+      "genre": "thriller",
+      "episodeCount": 3
+     },
+     {
+      "seriesId": "c",
+      "title": "Cold Open",
+      "poster": "media/c.jpg",
+      "badges": [
+       "hot",
+       "exclusive"
+      ],
+      "genre": null,
+      "episodeCount": 0
+     },
+     {
+      "seriesId": "a",
+      "title": "Night Call",
+      "poster": "media/a.jpg",
+      "badges": [
+       "new"
+      ],
+      "genre": "Thriller",
+      "episodeCount": 5
+     }
+    ],
+    "count": 3,
+    "tiles": [
      {
       "genre": "Thriller",
-      "items": [
-       {
-        "seriesId": "room-12",
-        "title": "ROOM 12",
-        "poster": "media/ep1.jpg",
-        "badges": []
-       }
-      ]
+      "count": 2
+     },
+     {
+      "genre": "Mystery",
+      "count": 1
+     },
+     {
+      "genre": "Romance",
+      "count": 1
      }
     ]
    }
+  },
+  {
+   "name": "categoriesView: genre romance (case) newest",
+   "fn": "categoriesView",
+   "catalog": "multi",
+   "args": [
+    {
+     "genre": "romance"
+    }
+   ],
+   "expect": {
+    "genres": [
+     "Thriller",
+     "Mystery",
+     "Romance"
+    ],
+    "genre": "Romance",
+    "sort": "newest",
+    "items": [
+     {
+      "seriesId": "b",
+      "title": "Boss Bride",
+      "poster": "media/b.jpg",
+      "badges": [],
+      "genre": "thriller",
+      "episodeCount": 3
+     }
+    ],
+    "count": 1,
+    "tiles": [
+     {
+      "genre": "Thriller",
+      "count": 2
+     },
+     {
+      "genre": "Mystery",
+      "count": 1
+     },
+     {
+      "genre": "Romance",
+      "count": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "categoriesView: unknown genre and sort fall back to All / newest",
+   "fn": "categoriesView",
+   "catalog": "multi",
+   "args": [
+    {
+     "genre": "Horror",
+     "sort": "views"
+    }
+   ],
+   "expect": {
+    "genres": [
+     "Thriller",
+     "Mystery",
+     "Romance"
+    ],
+    "genre": null,
+    "sort": "newest",
+    "items": [
+     {
+      "seriesId": "c",
+      "title": "Cold Open",
+      "poster": "media/c.jpg",
+      "badges": [
+       "hot",
+       "exclusive"
+      ],
+      "genre": null,
+      "episodeCount": 0
+     },
+     {
+      "seriesId": "a",
+      "title": "Night Call",
+      "poster": "media/a.jpg",
+      "badges": [
+       "new"
+      ],
+      "genre": "Thriller",
+      "episodeCount": 5
+     },
+     {
+      "seriesId": "b",
+      "title": "Boss Bride",
+      "poster": "media/b.jpg",
+      "badges": [],
+      "genre": "thriller",
+      "episodeCount": 3
+     }
+    ],
+    "count": 3,
+    "tiles": [
+     {
+      "genre": "Thriller",
+      "count": 2
+     },
+     {
+      "genre": "Mystery",
+      "count": 1
+     },
+     {
+      "genre": "Romance",
+      "count": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "genreList: drama newest (dated before undated), New episode only for a release in the window",
+   "fn": "genreList",
+   "catalog": "dated",
+   "args": [
+    " DRAMA ",
+    1796083200000
+   ],
+   "expect": {
+    "genre": "Drama",
+    "sort": "newest",
+    "items": [
+     {
+      "seriesId": "x",
+      "title": "Ward Nine",
+      "poster": "media/x.jpg",
+      "badges": [],
+      "tagline": null,
+      "episodeCount": 4,
+      "newEpisode": true
+     },
+     {
+      "seriesId": "y",
+      "title": "Yellow Line",
+      "poster": "media/y.jpg",
+      "badges": [],
+      "tagline": "Last stop.",
+      "episodeCount": 2,
+      "newEpisode": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "genreList: thriller A-Z, no dates -> no New episode",
+   "fn": "genreList",
+   "catalog": "multi",
+   "args": [
+    "thriller",
+    1795996800000,
+    {
+     "sort": "az"
+    }
+   ],
+   "expect": {
+    "genre": "Thriller",
+    "sort": "az",
+    "items": [
+     {
+      "seriesId": "b",
+      "title": "Boss Bride",
+      "poster": "media/b.jpg",
+      "badges": [],
+      "tagline": "She signed the wrong contract.",
+      "episodeCount": 3,
+      "newEpisode": false
+     },
+     {
+      "seriesId": "a",
+      "title": "Night Call",
+      "poster": "media/a.jpg",
+      "badges": [
+       "new"
+      ],
+      "tagline": null,
+      "episodeCount": 5,
+      "newEpisode": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "genreList: unknown genre",
+   "fn": "genreList",
+   "catalog": "multi",
+   "args": [
+    "Horror",
+    1795996800000
+   ],
+   "expect": {
+    "genre": null,
+    "sort": "newest",
+    "items": []
+   }
+  },
+  {
+   "name": "continueWatching: no history -> catalog order",
+   "fn": "continueWatching",
+   "catalog": "multi",
+   "args": [
+    {
+     "v": 2,
+     "series": {
+      "a": {
+       "last": 1,
+       "progress": {
+        "1": 5
+       },
+       "finished": [],
+       "unlocked": []
+      },
+      "b": {
+       "last": 1,
+       "progress": {
+        "1": 7
+       },
+       "finished": [],
+       "unlocked": []
+      }
+     },
+     "weeklyUntil": 0,
+     "likes": [],
+     "myList": [],
+     "history": [],
+     "reminders": [],
+     "recentSearches": [],
+     "settings": {
+      "captions": true,
+      "captionSize": "medium",
+      "captionLang": "en",
+      "speed": 1,
+      "autoplayNext": true,
+      "muted": false
+     },
+     "firstRunDone": true,
+     "tipsDismissed": [],
+     "noticeShown": {
+      "storage": false
+     }
+    },
+    1795996800000
+   ],
+   "expect": [
+    {
+     "seriesId": "a",
+     "title": "Night Call",
+     "poster": "media/a.jpg",
+     "badges": [
+      "new"
+     ],
+     "n": 1,
+     "positionSec": 5
+    },
+    {
+     "seriesId": "b",
+     "title": "Boss Bride",
+     "poster": "media/b.jpg",
+     "badges": [],
+     "n": 1,
+     "positionSec": 7
+    }
+   ]
   }
  ],
  "search": {

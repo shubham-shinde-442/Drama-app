@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validateCatalog } from "../core/catalog.js";
 import { homeSections, search } from "../core/home.js";
+import { defaultDevice } from "../core/device.js";
 
 const load = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
 const web = load("../data/catalog.json"), native = load("../../native/src/data/catalog.json");
@@ -26,11 +27,14 @@ test("web and native shipped catalogs agree (only episodes[].durationSec may dif
 });
 
 test("shipped catalogs give the same Home sections and search results on web and native data", () => {
-  const state = { last: null, progress: {}, entitlements: { weeklyUntil: 0, episodes: [] } };
+  const state = defaultDevice();
   const now = Date.UTC(2026, 10, 29);
   const strip = (h) => JSON.parse(JSON.stringify(h, (k, v) => (k === "durationSec" ? undefined : v)));
   const [w, n] = [web, native].map((c) => validateCatalog(c).catalog);
   assert.deepEqual(strip(homeSections(w, state, now)), strip(homeSections(n, state, now)));
   assert.deepEqual(search(w, "room"), search(n, "room"));
-  assert.equal(homeSections(w, state, now).hero.length, 1, "one real series, one hero item");
+  const h = homeSections(w, state, now);
+  assert.deepEqual(h.hero.map((x) => [x.seriesId, x.n]), [["room-12", 1], ["room-12", 2], ["room-12", 3]], "one real series: one hero slide per released episode");
+  assert.deepEqual(h.tabs, ["popular", "new", "categories"], "no owner ranking: no ranking tab");
+  assert.deepEqual(h.comingSoon.map((x) => [x.n, x.releaseDate]), [[4, null], [5, null], [6, null]], "undated coming-soon rows are listed");
 });
