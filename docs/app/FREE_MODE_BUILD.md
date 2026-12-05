@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c; PAUSED by owner 2026-12-05 |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3 (resumed 2026-12-05 after the owner's pause); 1c running |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -48,10 +48,19 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - Not installed (native): expo-notifications, clipboard, expo-sharing, expo-localization; expo-font comes only via expo.
 
 ## Manager to-do (between waves)
+- Privacy copy (`privacy_body*`, web and `_native`) names the key `r12:v1`; after W1-10/11 it must say `r12:v2` (copy.json + sync-copy).
+- Maybe a copy key for the bare range tab label "1–25" (W1-06; only `sheet_episodes_range` exists) — decide in W2-38 / web sheet WP.
 - DONE: pending W1-07 markers removed (9e6ec07).
 - W1-11: add `r12:v2` to native persist.ts KEYS (W1-02 report).
 - Add copy keys later WPs need (from W1-01 report): about_rule_authorship (Q17), reminders section heading + remove-reminder aria label (Q9), language/caption option "English", speed labels if not formatted in code, D-settings caption preview line, native share text if different, player "Captions" accessible name once native shows "Captions" instead of "CC".
 - W1-11 must wire the 10 `*_native` keys (until then native shows web wording for privacy/reset/settings title/library title).
+
+## Conventions fixed by Wave 1b (later WPs follow these)
+- `historyGroups(..., tzOffsetMin)`: minutes EAST of UTC; callers pass `-new Date().getTimezoneOffset()`.
+- `dueReminders` rows carry `{seriesId, n, id}` and go straight into `takeDueReminders(s, rows)`.
+- `upNextPlan` takes the flow `nextActionFor` result `{type, n}`; only `type:"play"` can count down (5 s, `UP_NEXT_MS` in detail.*). Native `playerUi.ts` still has 3000 until W2-36.
+- `homeSections` opts are `{windowDays, max, genre, sort}`; `heroItems` is an alias of `heroSlides`.
+- `resetDevice` keeps `firstRunDone` and clears `tipsDismissed` (spec 2.23 + ADR); spec 3.2's "clears firstRun/tips" line is stale (doc fix in W3-03).
 
 ## RESUME POINT (paused by the owner, 2026-12-05)
 - Last commit: c39066c (W1-02). Tree clean; a partial app/core/search.js from the stopped W1-05 run was deleted.
