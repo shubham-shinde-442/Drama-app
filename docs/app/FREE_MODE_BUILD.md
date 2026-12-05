@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | W1-01 done (161dba5); running: W1-02, W1-07, W1-08, W1-09 |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c; PAUSED by owner 2026-12-05 |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -48,6 +48,12 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - Not installed (native): expo-notifications, clipboard, expo-sharing, expo-localization; expo-font comes only via expo.
 
 ## Manager to-do (between waves)
-- After W1-07: remove the 3 `"pending": "W1-07"` markers in shared/contract/copy.board.cases.json.
+- DONE: pending W1-07 markers removed (9e6ec07).
+- W1-11: add `r12:v2` to native persist.ts KEYS (W1-02 report).
 - Add copy keys later WPs need (from W1-01 report): about_rule_authorship (Q17), reminders section heading + remove-reminder aria label (Q9), language/caption option "English", speed labels if not formatted in code, D-settings caption preview line, native share text if different, player "Captions" accessible name once native shows "Captions" instead of "CC".
 - W1-11 must wire the 10 `*_native` keys (until then native shows web wording for privacy/reset/settings title/library title).
+
+## RESUME POINT (paused by the owner, 2026-12-05)
+- Last commit: c39066c (W1-02). Tree clean; a partial app/core/search.js from the stopped W1-05 run was deleted.
+- Next: relaunch W1-03, W1-04, W1-05, W1-06 in parallel (disjoint files; briefs = the WP sections in FREE_MODE_WORK_PACKAGES.md + "How to read and run"), then W1-10 ∥ W1-11, then Wave 2a.
+- Per WP: rerun web + native suites and the security gate yourself, commit only that WP's files, push with the gh credential command in decision 6.
