@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { releasedMedia } from "./release-media.mjs";
 
 const ALLOWED_TOP = new Set(["index.html", "app.js", "player.js", "dialog.js", "style.css", "tokens.css", "sw.js", "icon.svg", "manifest.webmanifest"]);
-const ALLOWED_DIRS = { core: /\.js$/, data: /^(catalog|copy)\.json$/, icons: /\.png$/, media: /\.(mp4|jpg|vtt)$/, tests: /\.(mjs|js)$/ };
+const ALLOWED_DIRS = { core: /\.js$/, data: /^(catalog|copy)\.json$/, icons: /\.png$/, media: /\.(mp4|jpg|vtt)$/, fonts: /^((Outfit|DMSans)-Variable\.woff2|OFL-(Outfit|DMSans)\.txt)$/, tests: /\.(mjs|js)$/ };
 const SECRET_NAME = /(^\.env)|(\.(pem|key|p8|p12|pfx|keystore|jks)$)|(^id_(rsa|ed25519|ecdsa))|((^|[-_.])(token|secret|credential)s?[-_.]?\w*\.(json|txt|env|ya?ml|ini)$)/i;
 
 function walk(dir, base = "") {

@@ -103,3 +103,13 @@ Rain, room tone, low drone, phone buzz/ring/beep, click and static are synthesiz
 | MuseTalk | modified 2026-09-22 | MIT (tag) | Yes per tag |
 | LatentSync-1.6 | 2025-06-11 | OpenRAIL++ (tag) | Not read |
 | InfiniteTalk | 2025-08-18 | Apache-2.0 (tag) | Yes per tag |
+
+## App fonts (added 2026-12-05; details and hashes in `docs/app/research/FONTS.md`)
+Read = sha256 of each bundled file matched the file downloaded from the official repo at the pinned commit; the same commits are named in `google/fonts` METADATA.pb. Not legal advice.
+
+| Font | Files | Licence | Source (repo @ commit) | Evidence |
+|---|---|---|---|---|
+| Outfit (headings 600/700/800) | `app/fonts/Outfit-Variable.woff2`; `native/assets/fonts/Outfit-SemiBold/Bold/ExtraBold.ttf` | SIL OFL 1.1, no Reserved Font Name | github.com/Outfitio/Outfit-Fonts @ 902773808eb3 | Read: OFL.txt identical to upstream and google/fonts; sha256 match |
+| DM Sans (body 400/500/600/700) | `app/fonts/DMSans-Variable.woff2`; `native/assets/fonts/DMSans-Regular/Medium/SemiBold/Bold.ttf` | SIL OFL 1.1, no Reserved Font Name | github.com/googlefonts/dm-fonts @ d0520ba03bd7 | Read: OFL.txt identical to upstream and google/fonts; sha256 match |
+
+The licence texts ship next to the fonts (`OFL-Outfit.txt`, `OFL-DMSans.txt` in both folders). OFL allows bundling in an app; the fonts may not be sold by themselves. Self-hosted: no Google Fonts requests at runtime.
