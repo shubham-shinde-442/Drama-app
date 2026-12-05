@@ -1,0 +1,110 @@
+{
+  "_doc": "Library selectors (ADR-010 decisions 2 and 6; spec 2.17-2.19, Q2, Q9). Shared by app/tests/librarySelectors.test.mjs and native/src/__tests__/librarySelectors.test.ts. Expectations are hand-written. Every case uses catalogs.lib (through validateCatalog). state: a name in `states` or an inline object; the runner builds sanitizeDevice({v: 2, ...state}, 0), so omitted keys take their defaults. fn: followingRows(catalog, s, now) | likedRows(catalog, s) | historyGroups(catalog, s, now, tz) | reminderRows(catalog, s) | dueReminders(catalog, s) | meValues(catalog, s). tz = minutes east of UTC (IST +330, New York -300).",
+  "catalogs": {
+    "lib": {"schema": 3, "app": {"name": "APP NAME"}, "shelves": [], "featured": [], "ranking": [], "series": [
+      {"id": "night-shift", "title": "Night Shift", "genres": ["Romance"], "tags": [], "badges": ["hot"], "poster": "media/ns.jpg", "aiLabel": "AI-generated fictional series", "monetization": "off", "freeEpisodes": 2, "episodes": [
+        {"n": 1, "title": "Keys to the Ward", "video": "media/ns1.mp4", "captions": "burned", "poster": "media/ns1.jpg", "durationSec": 80},
+        {"n": 2, "title": "Second Shift", "video": "media/ns2.mp4", "captions": "burned"},
+        {"n": 3, "title": "Night Three", "releaseDate": "2026-12-20"},
+        {"n": 4}]},
+      {"id": "after-hours", "title": "After Hours", "genres": ["Thriller"], "tags": [], "poster": "media/ah.jpg", "aiLabel": "AI-generated fictional series", "monetization": "off", "freeEpisodes": 2, "episodes": [
+        {"n": 1, "title": "Monkey Business", "video": "media/ah1.mp4", "captions": "burned", "poster": "media/ah1.jpg"},
+        {"n": 2, "title": "Night Call", "video": "media/ah2.mp4", "captions": "burned"}]}
+    ]}
+  },
+  "states": {
+    "empty": {},
+    "history": {"history": [
+      {"seriesId": "night-shift", "n": 2, "at": 1796461200000, "position": 30, "duration": 120, "finished": false},
+      {"seriesId": "after-hours", "n": 1, "at": 1796427000000, "position": 10, "duration": null, "finished": false},
+      {"seriesId": "gone", "n": 1, "at": 1796420000000, "position": 5, "duration": 60, "finished": false},
+      {"seriesId": "night-shift", "n": 1, "at": 1796414400000, "position": 80, "duration": 80, "finished": true},
+      {"seriesId": "after-hours", "n": 2, "at": 1796126400000, "position": 0, "duration": 0, "finished": false}]},
+    "reminders": {"reminders": [
+      {"seriesId": "night-shift", "n": 3, "at": null, "createdAt": 5},
+      {"seriesId": "after-hours", "n": 1, "at": 1795132800000, "createdAt": 4},
+      {"seriesId": "gone", "n": 1, "at": null, "createdAt": 3},
+      {"seriesId": "night-shift", "n": 4, "at": 1799539200000, "createdAt": 2}]}
+  },
+  "cases": [
+    {"fn": "followingRows", "name": "empty My List -> no rows", "state": "empty", "now": 1796464800000, "expect": []},
+    {"fn": "followingRows", "name": "My List order; unknown series skipped; continue with history duration; fresh series -> watch with no bar", "now": 1796464800000,
+      "state": {"myList": ["after-hours", "gone", "night-shift"], "series": {"night-shift": {"last": 2, "progress": {"2": 30}, "finished": [1], "unlocked": []}},
+        "history": [{"seriesId": "night-shift", "n": 2, "at": 1796461200000, "position": 30, "duration": 120, "finished": false}]},
+      "expect": [
+        {"seriesId": "after-hours", "title": "After Hours", "poster": "media/ah.jpg", "badges": [], "genre": "Thriller", "total": 2, "released": 2, "cta": {"n": 1, "kind": "watch"}, "positionSec": null, "durationSec": null, "percent": null},
+        {"seriesId": "night-shift", "title": "Night Shift", "poster": "media/ns.jpg", "badges": ["hot"], "genre": "Romance", "total": 4, "released": 2, "cta": {"n": 2, "kind": "continue"}, "positionSec": 30, "durationSec": 120, "percent": 25}]},
+    {"fn": "followingRows", "name": "catalog durationSec wins over the history duration", "now": 1796464800000,
+      "state": {"myList": ["night-shift"], "series": {"night-shift": {"last": 1, "progress": {"1": 20}, "finished": [], "unlocked": []}},
+        "history": [{"seriesId": "night-shift", "n": 1, "at": 1796461200000, "position": 20, "duration": 999, "finished": false}]},
+      "expect": [{"seriesId": "night-shift", "title": "Night Shift", "poster": "media/ns.jpg", "badges": ["hot"], "genre": "Romance", "total": 4, "released": 2, "cta": {"n": 1, "kind": "continue"}, "positionSec": 20, "durationSec": 80, "percent": 25}]},
+    {"fn": "followingRows", "name": "last released episode finished -> again from episode 1", "now": 1796464800000,
+      "state": {"myList": ["night-shift"], "series": {"night-shift": {"last": 2, "progress": {}, "finished": [1, 2], "unlocked": []}}},
+      "expect": [{"seriesId": "night-shift", "title": "Night Shift", "poster": "media/ns.jpg", "badges": ["hot"], "genre": "Romance", "total": 4, "released": 2, "cta": {"n": 1, "kind": "again"}, "positionSec": null, "durationSec": 80, "percent": null}]},
+
+    {"fn": "likedRows", "name": "empty -> no rows", "state": "empty", "expect": []},
+    {"fn": "likedRows", "name": "newest like first; unreleased, unknown series and unknown episodes skipped; poster falls back to the series card",
+      "state": {"likes": [{"seriesId": "night-shift", "n": 2}, {"seriesId": "after-hours", "n": 1}, {"seriesId": "night-shift", "n": 3}, {"seriesId": "gone", "n": 1}, {"seriesId": "night-shift", "n": 9}]},
+      "expect": [
+        {"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg"},
+        {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "poster": "media/ah1.jpg"}]},
+
+    {"fn": "historyGroups", "name": "empty -> no groups", "state": "empty", "now": 1796464800000, "tz": 0, "expect": []},
+    {"fn": "historyGroups", "name": "UTC: today / yesterday / date; unknown series skipped; percent null without duration or with duration 0", "state": "history", "now": 1796464800000, "tz": 0, "expect": [
+      {"key": "today", "date": "2026-12-05", "rows": [
+        {"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796461200000, "position": 30, "duration": 120, "finished": false, "percent": 25}]},
+      {"key": "yesterday", "date": "2026-12-04", "rows": [
+        {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "poster": "media/ah1.jpg", "at": 1796427000000, "position": 10, "duration": null, "finished": false, "percent": null},
+        {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "poster": "media/ns1.jpg", "at": 1796414400000, "position": 80, "duration": 80, "finished": true, "percent": 100}]},
+      {"key": "2026-12-01", "date": "2026-12-01", "rows": [
+        {"seriesId": "after-hours", "n": 2, "title": "Night Call", "seriesTitle": "After Hours", "poster": "media/ah.jpg", "at": 1796126400000, "position": 0, "duration": 0, "finished": false, "percent": null}]}]},
+    {"fn": "historyGroups", "name": "IST (+330): last night's UTC entries are today locally", "state": "history", "now": 1796464800000, "tz": 330, "expect": [
+      {"key": "today", "date": "2026-12-05", "rows": [
+        {"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796461200000, "position": 30, "duration": 120, "finished": false, "percent": 25},
+        {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "poster": "media/ah1.jpg", "at": 1796427000000, "position": 10, "duration": null, "finished": false, "percent": null},
+        {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "poster": "media/ns1.jpg", "at": 1796414400000, "position": 80, "duration": 80, "finished": true, "percent": 100}]},
+      {"key": "2026-12-01", "date": "2026-12-01", "rows": [
+        {"seriesId": "after-hours", "n": 2, "title": "Night Call", "seriesTitle": "After Hours", "poster": "media/ah.jpg", "at": 1796126400000, "position": 0, "duration": 0, "finished": false, "percent": null}]}]},
+    {"fn": "historyGroups", "name": "New York (-300): same entries split today / yesterday / date", "state": "history", "now": 1796464800000, "tz": -300, "expect": [
+      {"key": "today", "date": "2026-12-05", "rows": [
+        {"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796461200000, "position": 30, "duration": 120, "finished": false, "percent": 25}]},
+      {"key": "yesterday", "date": "2026-12-04", "rows": [
+        {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "poster": "media/ah1.jpg", "at": 1796427000000, "position": 10, "duration": null, "finished": false, "percent": null},
+        {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "poster": "media/ns1.jpg", "at": 1796414400000, "position": 80, "duration": 80, "finished": true, "percent": 100}]},
+      {"key": "2026-12-01", "date": "2026-12-01", "rows": [
+        {"seriesId": "after-hours", "n": 2, "title": "Night Call", "seriesTitle": "After Hours", "poster": "media/ah.jpg", "at": 1796126400000, "position": 0, "duration": 0, "finished": false, "percent": null}]}]},
+    {"fn": "historyGroups", "name": "local midnight (IST): one second before is yesterday, exactly midnight is today", "now": 1796409000000, "tz": 330,
+      "state": {"history": [
+        {"seriesId": "night-shift", "n": 2, "at": 1796409000000, "position": 6, "duration": 60, "finished": false},
+        {"seriesId": "night-shift", "n": 1, "at": 1796408999000, "position": 8, "duration": 80, "finished": false}]},
+      "expect": [
+        {"key": "today", "date": "2026-12-05", "rows": [{"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796409000000, "position": 6, "duration": 60, "finished": false, "percent": 10}]},
+        {"key": "yesterday", "date": "2026-12-04", "rows": [{"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "poster": "media/ns1.jpg", "at": 1796408999000, "position": 8, "duration": 80, "finished": false, "percent": 10}]}]},
+    {"fn": "historyGroups", "name": "out-of-order input is sorted newest first; invalid tz -> UTC", "now": 1796464800000, "tz": null,
+      "state": {"history": [
+        {"seriesId": "night-shift", "n": 1, "at": 1796414400000, "position": 40, "duration": 80, "finished": false},
+        {"seriesId": "night-shift", "n": 2, "at": 1796461200000, "position": 30, "duration": 120, "finished": false}]},
+      "expect": [
+        {"key": "today", "date": "2026-12-05", "rows": [{"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796461200000, "position": 30, "duration": 120, "finished": false, "percent": 25}]},
+        {"key": "yesterday", "date": "2026-12-04", "rows": [{"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "poster": "media/ns1.jpg", "at": 1796414400000, "position": 40, "duration": 80, "finished": false, "percent": 50}]}]},
+    {"fn": "historyGroups", "name": "position past the duration is capped at 100 percent", "now": 1796464800000, "tz": 0,
+      "state": {"history": [{"seriesId": "night-shift", "n": 2, "at": 1796461200000, "position": 130, "duration": 120, "finished": false}]},
+      "expect": [{"key": "today", "date": "2026-12-05", "rows": [{"seriesId": "night-shift", "n": 2, "title": "Second Shift", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "at": 1796461200000, "position": 130, "duration": 120, "finished": false, "percent": 100}]}]},
+
+    {"fn": "reminderRows", "name": "empty -> no rows", "state": "empty", "expect": []},
+    {"fn": "reminderRows", "name": "stored order; catalog date wins; stored at kept without a catalog date; untitled episode -> title null; unknown series skipped", "state": "reminders", "expect": [
+      {"seriesId": "night-shift", "n": 3, "title": "Night Three", "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "releaseDate": "2026-12-20", "at": 1797724800000, "released": false},
+      {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "poster": "media/ah1.jpg", "releaseDate": null, "at": 1795132800000, "released": true},
+      {"seriesId": "night-shift", "n": 4, "title": null, "seriesTitle": "Night Shift", "poster": "media/ns.jpg", "releaseDate": null, "at": 1799539200000, "released": false}]},
+
+    {"fn": "dueReminders", "name": "only released episodes are due (a dated episode without a video is not)", "state": "reminders", "expect": [
+      {"id": "after-hours:1", "seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours"}]},
+    {"fn": "dueReminders", "name": "nothing released -> none due", "state": {"reminders": [{"seriesId": "night-shift", "n": 3, "at": 1797724800000, "createdAt": 1}, {"seriesId": "night-shift", "n": 4, "at": null, "createdAt": 1}]}, "expect": []},
+    {"fn": "dueReminders", "name": "no reminders -> none due", "state": "empty", "expect": []},
+
+    {"fn": "meValues", "name": "defaults: captions on, 1x, language row hidden, no reminders", "state": "empty", "expect": {"captions": "on", "speed": 1, "language": null, "remindersCount": 0}},
+    {"fn": "meValues", "name": "saved settings; language hidden while English is the only app language; count skips unknown series", "state": {"settings": {"captions": false, "speed": 1.5, "captionLang": "es"}, "reminders": [
+      {"seriesId": "night-shift", "n": 3, "at": null, "createdAt": 5},
+      {"seriesId": "gone", "n": 1, "at": null, "createdAt": 3}]}, "expect": {"captions": "off", "speed": 1.5, "language": null, "remindersCount": 1}}
+  ]
+}

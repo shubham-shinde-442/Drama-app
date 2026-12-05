@@ -1,0 +1,52 @@
+{
+  "_doc": "Search selectors (ADR-010 decision 2, spec 2.9). Shared by app/tests/search.test.mjs and native/src/__tests__/search.test.ts. Expectations are hand-written. fn: normQuery(input) | searchAll(catalog, q, now?). catalog: \"shipped\" = the platform's own shipped catalog (app/data/catalog.json or native/src/data/catalog.json, both schema 3 with series room-12) passed through validateCatalog; any other name = catalogs[name] through validateCatalog. now omitted = searchAll called without it. match = [start, end) in the original title.",
+  "catalogs": {
+    "multi": {"schema": 3, "app": {"name": "APP NAME"}, "shelves": [], "featured": [], "ranking": [], "series": [
+      {"id": "night-shift", "title": "Night Shift", "tagline": "t", "genres": ["Romance", "Drama"], "tags": ["hospital"], "badges": ["hot"], "poster": "media/ns.jpg", "aiLabel": "AI-generated fictional series", "monetization": "off", "freeEpisodes": 3, "episodes": [
+        {"n": 1, "title": "Keys to the Ward", "video": "media/ns1.mp4", "captions": "burned", "poster": "media/ns1.jpg", "releaseDate": "2026-11-20"},
+        {"n": 2, "title": "The  Lost KEY", "video": "media/ns2.mp4", "captions": "burned"},
+        {"n": 3, "title": "Key Witness", "releaseDate": "2027-01-10"}]},
+      {"id": "after-hours", "title": "After Hours", "genres": ["Thriller"], "tags": ["night"], "poster": "media/ah.jpg", "aiLabel": "AI-generated fictional series", "monetization": "off", "freeEpisodes": 2, "episodes": [
+        {"n": 1, "title": "Monkey Business", "video": "media/ah1.mp4", "captions": "burned", "poster": "media/ah1.jpg"},
+        {"n": 2, "title": "Night Call", "video": "media/ah2.mp4", "captions": "burned", "durationSec": 60}]}
+    ]}
+  },
+  "cases": [
+    {"fn": "normQuery", "name": "null -> empty", "input": null, "expect": ""},
+    {"fn": "normQuery", "name": "number -> empty", "input": 12, "expect": ""},
+    {"fn": "normQuery", "name": "blank -> empty", "input": "  \t \n ", "expect": ""},
+    {"fn": "normQuery", "name": "trim, collapse whitespace, lowercase", "input": "  The\t\tKEY  room ", "expect": "the key room"},
+    {"fn": "normQuery", "name": "capped at 100 chars", "input": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijXYZ", "expect": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"},
+
+    {"fn": "searchAll", "name": "shipped: key -> Episode 3 The Key (spec acceptance)", "catalog": "shipped", "q": "key", "now": 1796428800000, "expect": {"q": "key", "episodes": [{"seriesId": "room-12", "n": 3, "title": "The Key", "seriesTitle": "ROOM 12", "genre": "Thriller", "poster": "media/ep3.jpg", "match": [4, 7], "isNew": false}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "shipped: mixed case and spaces, title prefix", "catalog": "shipped", "q": "  tHE   kEy ", "now": 1796428800000, "expect": {"q": "the key", "episodes": [{"seriesId": "room-12", "n": 3, "title": "The Key", "seriesTitle": "ROOM 12", "genre": "Thriller", "poster": "media/ep3.jpg", "match": [0, 7], "isNew": false}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "shipped: romance -> no results (spec acceptance)", "catalog": "shipped", "q": "romance", "now": 1796428800000, "expect": {"q": "romance", "episodes": [], "series": [], "total": 0}},
+    {"fn": "searchAll", "name": "shipped: unreleased 'Coming soon' titles never match", "catalog": "shipped", "q": "coming soon", "now": 1796428800000, "expect": {"q": "coming soon", "episodes": [], "series": [], "total": 0}},
+    {"fn": "searchAll", "name": "shipped: blank query -> empty", "catalog": "shipped", "q": "   ", "now": 1796428800000, "expect": {"q": "", "episodes": [], "series": [], "total": 0}},
+    {"fn": "searchAll", "name": "shipped: non-string query -> empty", "catalog": "shipped", "q": null, "expect": {"q": "", "episodes": [], "series": [], "total": 0}},
+    {"fn": "searchAll", "name": "shipped: series title", "catalog": "shipped", "q": "ROOM", "now": 1796428800000, "expect": {"q": "room", "episodes": [], "series": [{"seriesId": "room-12", "title": "ROOM 12", "poster": "media/ep1.jpg", "badges": []}], "total": 1}},
+    {"fn": "searchAll", "name": "shipped: genre matches the series", "catalog": "shipped", "q": "thrill", "now": 1796428800000, "expect": {"q": "thrill", "episodes": [], "series": [{"seriesId": "room-12", "title": "ROOM 12", "poster": "media/ep1.jpg", "badges": []}], "total": 1}},
+    {"fn": "searchAll", "name": "shipped: word inside a released title", "catalog": "shipped", "q": "late", "now": 1796428800000, "expect": {"q": "late", "episodes": [{"seriesId": "room-12", "n": 1, "title": "Too Late", "seriesTitle": "ROOM 12", "genre": "Thriller", "poster": "media/ep1.jpg", "match": [4, 8], "isNew": false}], "series": [], "total": 1}},
+
+    {"fn": "searchAll", "name": "multi: prefix first, then contains in catalog order; unreleased 'Key Witness' excluded; isNew within 30 days", "catalog": "multi", "q": "key", "now": 1796428800000, "expect": {"q": "key", "episodes": [
+      {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns1.jpg", "match": [0, 3], "isNew": true},
+      {"seriesId": "night-shift", "n": 2, "title": "The  Lost KEY", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns.jpg", "match": [10, 13], "isNew": false},
+      {"seriesId": "after-hours", "n": 1, "title": "Monkey Business", "seriesTitle": "After Hours", "genre": "Thriller", "poster": "media/ah1.jpg", "match": [3, 6], "isNew": false}], "series": [], "total": 3}},
+    {"fn": "searchAll", "name": "multi: collapsed query matches a title with a double space; range covers the original text", "catalog": "multi", "q": "LOST key", "now": 1796428800000, "expect": {"q": "lost key", "episodes": [
+      {"seriesId": "night-shift", "n": 2, "title": "The  Lost KEY", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns.jpg", "match": [5, 13], "isNew": false}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "multi: episodes and series together; series title prefix before tag match", "catalog": "multi", "q": "night", "now": 1796428800000, "expect": {"q": "night", "episodes": [
+      {"seriesId": "after-hours", "n": 2, "title": "Night Call", "seriesTitle": "After Hours", "genre": "Thriller", "poster": "media/ah.jpg", "match": [0, 5], "isNew": false}], "series": [
+      {"seriesId": "night-shift", "title": "Night Shift", "poster": "media/ns.jpg", "badges": ["hot"]},
+      {"seriesId": "after-hours", "title": "After Hours", "poster": "media/ah.jpg", "badges": []}], "total": 3}},
+    {"fn": "searchAll", "name": "multi: second genre matches", "catalog": "multi", "q": "drama", "now": 1796428800000, "expect": {"q": "drama", "episodes": [], "series": [{"seriesId": "night-shift", "title": "Night Shift", "poster": "media/ns.jpg", "badges": ["hot"]}], "total": 1}},
+    {"fn": "searchAll", "name": "multi: unreleased title only -> no episode", "catalog": "multi", "q": "witness", "now": 1796428800000, "expect": {"q": "witness", "episodes": [], "series": [], "total": 0}},
+    {"fn": "searchAll", "name": "multi: isNew false before the release date", "catalog": "multi", "q": "ward", "now": 1794268800000, "expect": {"q": "ward", "episodes": [
+      {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns1.jpg", "match": [12, 16], "isNew": false}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "multi: isNew true on the last second of the 30-day window", "catalog": "multi", "q": "ward", "now": 1797724799000, "expect": {"q": "ward", "episodes": [
+      {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns1.jpg", "match": [12, 16], "isNew": true}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "multi: isNew false once 30 days have passed", "catalog": "multi", "q": "ward", "now": 1797724800000, "expect": {"q": "ward", "episodes": [
+      {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns1.jpg", "match": [12, 16], "isNew": false}], "series": [], "total": 1}},
+    {"fn": "searchAll", "name": "multi: isNew false without now", "catalog": "multi", "q": "ward", "expect": {"q": "ward", "episodes": [
+      {"seriesId": "night-shift", "n": 1, "title": "Keys to the Ward", "seriesTitle": "Night Shift", "genre": "Romance", "poster": "media/ns1.jpg", "match": [12, 16], "isNew": false}], "series": [], "total": 1}}
+  ]
+}
