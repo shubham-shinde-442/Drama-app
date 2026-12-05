@@ -1,13 +1,17 @@
 {
- "_doc": "Shared by app/tests/report.test.mjs and native/src/__tests__/report.test.ts. buildReportMailto(input[, maxLength]) must return url exactly (null = refused). reasons: ids in on-screen order with the English label used in the mail and in copy.json (report_reason_<id>).",
+ "_doc": "Shared by app/tests/report.test.mjs and native/src/__tests__/report.test.ts. buildReportMailto(input[, maxLength]) must return url exactly (null = refused). input: email, seriesId (or legacy series), n (or legacy episode; missing/null = no episode -> 'Report a problem' subject), reason, details (optional typed text). reasons: ids in on-screen order with the English label used in the mail and in copy.json (report_reason_<id>); W1-07 / spec Q12: the board's 4 reasons plus Copyright.",
  "reasons": [
   {
    "id": "offensive",
-   "label": "Offensive or harmful"
+   "label": "Offensive or harmful content"
   },
   {
    "id": "realperson",
    "label": "Looks like a real person"
+  },
+  {
+   "id": "technical",
+   "label": "Video, sound or captions problem"
   },
   {
    "id": "copyright",
@@ -15,7 +19,7 @@
   },
   {
    "id": "other",
-   "label": "Other"
+   "label": "Something else"
   }
  ],
  "cases": [
@@ -37,7 +41,7 @@
     "episode": 1,
     "reason": "offensive"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Offensive%20or%20harmful&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Offensive%20or%20harmful%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Offensive%20or%20harmful%20content&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Offensive%20or%20harmful%20content%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "each reason realperson",
@@ -57,7 +61,7 @@
     "episode": 2,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "unknown reason falls back to other",
@@ -67,7 +71,7 @@
     "episode": 2,
     "reason": "x&y"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "hostile series id",
@@ -77,7 +81,7 @@
     "episode": 1,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Something%20else&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "hostile series with percent and unicode",
@@ -87,7 +91,7 @@
     "episode": 1,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Something%20else&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "episode not a positive integer",
@@ -97,7 +101,7 @@
     "episode": "1; DROP",
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "episode zero",
@@ -107,7 +111,7 @@
     "episode": 0,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "episode fraction",
@@ -117,7 +121,7 @@
     "episode": 1.5,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Other&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%20unknown%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%20unknown%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "overlong series id",
@@ -127,7 +131,7 @@
     "episode": 1,
     "reason": "other"
    },
-   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Other&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Other%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+   "url": "mailto:report@example.invalid?subject=Report%3A%20unknown%20episode%201%20-%20Something%20else&body=Series%3A%20unknown%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
   },
   {
    "name": "hostile email query injection",
@@ -175,6 +179,196 @@
     "series": "room-12",
     "episode": 1,
     "reason": "other"
+   },
+   "maxLength": 50,
+   "url": null
+  },
+  {
+   "name": "each reason technical",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 4,
+    "reason": "technical"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%204%20-%20Video%2C%20sound%20or%20captions%20problem&body=Series%3A%20room-12%0D%0AEpisode%3A%204%0D%0AReason%3A%20Video%2C%20sound%20or%20captions%20problem%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "each reason copyright (kept as a takedown route, Q12)",
+   "input": {
+    "email": "report@example.invalid",
+    "series": "room-12",
+    "episode": 5,
+    "reason": "copyright"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%205%20-%20Copyright&body=Series%3A%20room-12%0D%0AEpisode%3A%205%0D%0AReason%3A%20Copyright%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "new names seriesId and n",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 3,
+    "reason": "technical"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%203%20-%20Video%2C%20sound%20or%20captions%20problem&body=Series%3A%20room-12%0D%0AEpisode%3A%203%0D%0AReason%3A%20Video%2C%20sound%20or%20captions%20problem%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "seriesId wins over series",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "series": "other-show",
+    "n": 1,
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "no episode: Report a problem subject",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "reason": "offensive"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%20a%20problem%3A%20room-12%20-%20Offensive%20or%20harmful%20content&body=Series%3A%20room-12%0D%0AReason%3A%20Offensive%20or%20harmful%20content%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "no episode: n null",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": null,
+    "reason": "realperson"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%20a%20problem%3A%20room-12%20-%20Looks%20like%20a%20real%20person&body=Series%3A%20room-12%0D%0AReason%3A%20Looks%20like%20a%20real%20person%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "no episode, bad series",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "a b",
+    "reason": "other"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%20a%20problem%3A%20unknown%20-%20Something%20else&body=Series%3A%20unknown%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "details typed",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "technical",
+    "details": "Sound cuts out at 0:40."
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Video%2C%20sound%20or%20captions%20problem&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Video%2C%20sound%20or%20captions%20problem%0D%0A%0D%0ADetails%20(optional)%3A%0D%0ASound%20cuts%20out%20at%200%3A40."
+  },
+  {
+   "name": "details whitespace only = no details",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": "  \r\n\t "
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "details not a string = no details",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": 42
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A"
+  },
+  {
+   "name": "details multiline: CR, LF and CRLF all become CRLF",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": "line 1\rline 2\nline 3\r\nline 4"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0Aline%201%0D%0Aline%202%0D%0Aline%203%0D%0Aline%204"
+  },
+  {
+   "name": "details hostile: header injection and query characters are encoded",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": "x&body=evil\r\nBcc: e@x.co?cc=a#b %0d%0a <script>"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0Ax%26body%3Devil%0D%0ABcc%3A%20e%40x.co%3Fcc%3Da%23b%20%250d%250a%20%3Cscript%3E"
+  },
+  {
+   "name": "details: control and bidi characters removed",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": "a\u0000b\u0007c\u001bd‮e⁦f‏g﻿h"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0Aabcdefgh"
+  },
+  {
+   "name": "details: lone surrogates removed, pairs and accents kept",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 2,
+    "reason": "other",
+    "details": "café 🎬 x\ud800y\udc00z"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%202%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%202%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0Acaf%C3%A9%20%F0%9F%8E%AC%20xyz"
+  },
+  {
+   "name": "details no episode",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "reason": "technical",
+    "details": "App froze on Home."
+   },
+   "url": "mailto:report@example.invalid?subject=Report%20a%20problem%3A%20room-12%20-%20Video%2C%20sound%20or%20captions%20problem&body=Series%3A%20room-12%0D%0AReason%3A%20Video%2C%20sound%20or%20captions%20problem%0D%0A%0D%0ADetails%20(optional)%3A%0D%0AApp%20froze%20on%20Home."
+  },
+  {
+   "name": "details capped at 500 code points",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 1,
+    "reason": "other",
+    "details": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "name": "details shortened to fit the length limit",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 1,
+    "reason": "other",
+    "details": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬"
+   },
+   "url": "mailto:report@example.invalid?subject=Report%3A%20room-12%20episode%201%20-%20Something%20else&body=Series%3A%20room-12%0D%0AEpisode%3A%201%0D%0AReason%3A%20Something%20else%0D%0A%0D%0ADetails%20(optional)%3A%0D%0A%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC%F0%9F%8E%AC"
+  },
+  {
+   "name": "details cannot rescue a mail that is too long without them",
+   "input": {
+    "email": "report@example.invalid",
+    "seriesId": "room-12",
+    "n": 1,
+    "reason": "other",
+    "details": "hi"
    },
    "maxLength": 50,
    "url": null

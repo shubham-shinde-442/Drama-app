@@ -16,6 +16,32 @@ test("reasons and labels match the shared list and the copy", () => {
   assert.deepEqual(REPORT_REASONS, f.reasons.map((r) => r.id));
   for (const r of f.reasons) { assert.equal(REPORT_REASON_LABELS[r.id], r.label); assert.equal(copy["report_reason_" + r.id], r.label); }
 });
+test("W1-07: five reasons in board order plus Copyright (Q12), labels equal the copy on web and native", () => {
+  assert.deepEqual(REPORT_REASONS, ["offensive", "realperson", "technical", "copyright", "other"]);
+  for (const r of REPORT_REASONS) {
+    assert.equal(copy["report_reason_" + r], REPORT_REASON_LABELS[r], r);
+    assert.equal(native["report_reason_" + r], REPORT_REASON_LABELS[r], r);
+  }
+});
+test("W1-07: no episode -> 'Report a problem' subject and no Episode line", () => {
+  const u = decodeURIComponent(buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", reason: "technical" }));
+  assert.match(u, /\?subject=Report a problem: room-12 - Video, sound or captions problem&body=Series: room-12\r\nReason: /);
+  assert.ok(!/Episode/.test(u));
+  assert.equal(buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", n: null, reason: "other" }), buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", reason: "other" }));
+});
+test("W1-07: details appear only when typed and are always encoded", () => {
+  const base = { email: REPORT_EMAIL, seriesId: "room-12", n: 2, reason: "other" };
+  for (const d of [undefined, "", "   \r\n ", null, 7]) assert.equal(buildReportMailto({ ...base, details: d }), buildReportMailto(base));
+  const hostile = "x&body=y\r\nBcc: e@x.co?cc=z#q <b>";
+  const u = buildReportMailto({ ...base, details: hostile });
+  assert.ok(!/[\r\n <>"#]/.test(u));
+  assert.equal(u.split("&").length, 2);
+  assert.equal(u.split("?").length, 2);
+  assert.ok(decodeURIComponent(u).endsWith("Details (optional):\r\nx&body=y\r\nBcc: e@x.co?cc=z#q <b>"));
+  assert.doesNotThrow(() => buildReportMailto({ ...base, details: "\ud800 lone" }));
+  const long = buildReportMailto({ ...base, details: "\u00e9".repeat(5000) });
+  assert.ok(long.length <= MAX_MAILTO_LENGTH);
+});
 test("hostile input never reaches the URL unencoded", () => {
   const url = buildReportMailto({ email: REPORT_EMAIL, series: "x", episode: 1, reason: "other" });
   assert.ok(url.startsWith("mailto:" + REPORT_EMAIL + "?subject="));

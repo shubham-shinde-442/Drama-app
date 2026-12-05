@@ -21,6 +21,33 @@ test("reasons and labels match the shared list and the copy", () => {
   }
 });
 
+test("W1-07: five reasons in board order plus Copyright (Q12), labels equal the copy on web and native", () => {
+  expect([...REPORT_REASONS]).toEqual(["offensive", "realperson", "technical", "copyright", "other"]);
+  for (const r of REPORT_REASONS) {
+    expect(copy["report_reason_" + r]).toBe(REPORT_REASON_LABELS[r]);
+    expect(web["report_reason_" + r]).toBe(REPORT_REASON_LABELS[r]);
+  }
+});
+
+test("W1-07: no episode -> 'Report a problem' subject and no Episode line", () => {
+  const u = decodeURIComponent(buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", reason: "technical" })!);
+  expect(u).toMatch(/\?subject=Report a problem: room-12 - Video, sound or captions problem&body=Series: room-12\r\nReason: /);
+  expect(u).not.toMatch(/Episode/);
+  expect(buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", n: null, reason: "other" })).toBe(buildReportMailto({ email: REPORT_EMAIL, seriesId: "room-12", reason: "other" }));
+});
+
+test("W1-07: details appear only when typed and are always encoded", () => {
+  const base = { email: REPORT_EMAIL, seriesId: "room-12", n: 2, reason: "other" };
+  for (const d of [undefined, "", "   \r\n ", null, 7]) expect(buildReportMailto({ ...base, details: d })).toBe(buildReportMailto(base));
+  const u = buildReportMailto({ ...base, details: "x&body=y\r\nBcc: e@x.co?cc=z#q <b>" })!;
+  expect(u).not.toMatch(/[\r\n <>"#]/);
+  expect(u.split("&").length).toBe(2);
+  expect(u.split("?").length).toBe(2);
+  expect(decodeURIComponent(u).endsWith("Details (optional):\r\nx&body=y\r\nBcc: e@x.co?cc=z#q <b>")).toBe(true);
+  expect(() => buildReportMailto({ ...base, details: "\ud800 lone" })).not.toThrow();
+  expect(buildReportMailto({ ...base, details: "\u00e9".repeat(5000) })!.length).toBeLessThanOrEqual(MAX_MAILTO_LENGTH);
+});
+
 test("hostile input never reaches the URL unencoded", () => {
   const url = buildReportMailto({ email: REPORT_EMAIL, series: "x", episode: 1, reason: "other" })!;
   expect(url.startsWith("mailto:" + REPORT_EMAIL + "?subject=")).toBe(true);

@@ -699,20 +699,17 @@
   {
    "key": "report_reason_offensive",
    "text": "Offensive or harmful content",
-   "board": "C-report",
-   "pending": "W1-07"
+   "board": "C-report"
   },
   {
    "key": "report_reason_technical",
    "text": "Video, sound or captions problem",
-   "board": "C-report",
-   "pending": "W1-07"
+   "board": "C-report"
   },
   {
    "key": "report_reason_other",
    "text": "Something else",
-   "board": "C-report",
-   "pending": "W1-07"
+   "board": "C-report"
   },
   {
    "key": "report_details",
