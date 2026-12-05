@@ -11,7 +11,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 3. App name DramaClips, logo L3 (`docs/app/brand/`).
 4. Fonts: bundle Outfit (headings) + DM Sans (body), SIL OFL, self-hosted (no Google Fonts calls at runtime). Native may add `expo-font` (free).
 5. Both platforms, kept in step through `shared/contract/*.cases.json`.
-6. Commit per finished, tested phase on `free-launch-mode`. Never push.
+6. Commit per finished, tested work package on `free-launch-mode` and push it to GitHub right after (owner, 2026-12-05). Push with `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin free-launch-mode` (plain `git push` picks the wrong stored account and gets "Repository not found").
 7. Zero cost: no paid service or paid dependency.
 8. (Phase 0 gate, 2026-12-05) All 18 UX defaults in `design/FREE_MODE_SPEC.md` section 6 accepted as written.
 9. Native may install expo-font, expo-notifications, expo-clipboard, expo-sharing (free, MIT) via `npx expo install`.
@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | running: pilot W1-01 |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | W1-01 done (161dba5); running: W1-02, W1-07, W1-08, W1-09 |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -46,3 +46,8 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - Live catalog has one series and no release dates, badges, shelves, featured or synopsis.
 - Copy files disagree with designs (~15 native, 22 web) and app/data/copy.json != docs/app/design/copy.json.
 - Not installed (native): expo-notifications, clipboard, expo-sharing, expo-localization; expo-font comes only via expo.
+
+## Manager to-do (between waves)
+- After W1-07: remove the 3 `"pending": "W1-07"` markers in shared/contract/copy.board.cases.json.
+- Add copy keys later WPs need (from W1-01 report): about_rule_authorship (Q17), reminders section heading + remove-reminder aria label (Q9), language/caption option "English", speed labels if not formatted in code, D-settings caption preview line, native share text if different, player "Captions" accessible name once native shows "Captions" instead of "CC".
+- W1-11 must wire the 10 `*_native` keys (until then native shows web wording for privacy/reset/settings title/library title).
