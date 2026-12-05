@@ -23,7 +23,7 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
 | 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
-| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3, W1-10 0fe0a80, W1-11 44515bb (resumed 2026-12-05 after the owner's pause). Wave 1 complete. Wave 2a: packages 5c65498, W2-02 05ec36b, CSP/allow-list 9f9a30e, W2-01 7a41a0d. Wave 2b running (W2-03..W2-07) |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | Wave 1a/1b done: W1-01 161dba5, W1-07 9e6ec07, W1-08 b9ea4be, W1-09 949dea1, W1-02 c39066c, W1-03 4eac14f, W1-06 c115032, W1-04 06ba0a7, W1-05 5a29dd3, W1-10 0fe0a80, W1-11 44515bb (resumed 2026-12-05 after the owner's pause). Wave 1 complete. Wave 2a: packages 5c65498, W2-02 05ec36b, CSP/allow-list 9f9a30e, W2-01 7a41a0d. Wave 2b: W2-04 605ed50, W2-07 79b25c3, W2-05 e903fa9, W2-06 6a1f570, W2-03 5794782. Wave 2c PAUSED by owner before any screen landed |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
@@ -68,7 +68,9 @@ Manager: the lead session (orchestrator) plans, writes briefs, reviews diffs, ru
 - `homeSections` opts are `{windowDays, max, genre, sort}`; `heroItems` is an alias of `heroSlides`.
 - `resetDevice` keeps `firstRunDone` and clears `tipsDismissed` (spec 2.23 + ADR); spec 3.2's "clears firstRun/tips" line is stale (doc fix in W3-03).
 
-## RESUME POINT (paused by the owner, 2026-12-05)
-- Last WP commit: 44515bb (W1-11).
-- Wave 1 + 2a complete (web smoke passed: v1->v2 migration, progress saved and resumed after reload, no console errors). Wave 2b launched; next Wave 2c.
-- Per WP: rerun web + native suites and the security gate yourself, commit only that WP's files, push with the gh credential command in decision 6.
+## RESUME POINT (paused by the owner again, 2026-12-05)
+- Last WP commit: 5794782 (W2-03). Waves 1, 2a, 2b done. Tree clean; the 12 stopped Wave 2c agents wrote nothing.
+- Next: Wave 2c in two batches (8 GB machine; native agents run `npx jest --maxWorkers=2`). Batch A: W2-10, 11, 12, 13, 15, 18 (web) + W2-30, 31, 32, 33, 35, 38 (native). Batch B: W2-14, 16, 17, 19, 20, 21 (web) + W2-34, 36, 37, 39, 40, 41, 42 (native).
+- Common briefs were written to the session scratchpad and are lost; rebuild them from: ctx = {t, tm, store, catalog (v3), now, go, back, toast(msg,{action,replace}), openSheet, layout}; sheets render(#sheets, ctx, {...params, name, inertEls}) -> {close}; overlay render(#playerOverlay, ctx, {name, seriesId, n}) -> true; no new ui/ files (SHELL); native props {params, dispatch, nav, scrollTop}, useApp().fullCatalog is v3, old screens keep Root adapter props; copy keys only, missing -> Needs-manager.
+- Open owner question: regenerate PNG app icons to match mark.svg (even ring)?
+- Per WP: rerun web + native suites and the gate on a snapshot, commit only that WP's files, push with the gh credential command in decision 6.
