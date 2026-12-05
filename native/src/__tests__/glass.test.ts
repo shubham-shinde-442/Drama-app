@@ -4,6 +4,7 @@ import {
   elevation, blur, clampBlur, ensureMinTouch, MIN_TOUCH, labelContainsVisible, a11yLabel,
   tagSpec, tagKinds, motionDuration, fallbackColor, CONTENT_FILL, MAX_FONT_MULTIPLIER, type as typeScale, type GlassTint,
 } from "../theme/glass";
+import { FONT_FAMILIES, c, tagColors } from "../theme/tokens";
 
 const tints = Object.keys(glassTints) as GlassTint[];
 
@@ -208,5 +209,42 @@ describe("Dynamic Type contract", () => {
   });
   test("every type style has lineHeight >= fontSize (no clipped ascenders when scaled)", () => {
     for (const [k, s] of Object.entries(typeScale)) expect({ k, ok: s.lineHeight >= s.fontSize }).toEqual({ k, ok: true });
+  });
+});
+
+describe("type scale on bundled fonts (W2-02)", () => {
+  test("every type style names one of the 7 loaded families and no fontWeight (Android does not synthesize weights)", () => {
+    for (const [k, s] of Object.entries(typeScale)) {
+      expect({ k, family: FONT_FAMILIES.includes(s.fontFamily) }).toEqual({ k, family: true });
+      expect({ k, weight: "fontWeight" in s }).toEqual({ k, weight: false });
+    }
+  });
+  test("spec 2.24 sizes and families: headings Outfit, body DM Sans, tag 12 pt minimum", () => {
+    expect(typeScale.display).toMatchObject({ fontSize: 34, lineHeight: 36, fontFamily: "Outfit-ExtraBold" });
+    expect(typeScale.title).toMatchObject({ fontSize: 28, fontFamily: "Outfit-ExtraBold" });
+    expect(typeScale.section).toMatchObject({ fontSize: 19, fontFamily: "Outfit-ExtraBold" });
+    expect(typeScale.tab.fontFamily).toBe("Outfit-SemiBold");
+    expect(typeScale.tabActive.fontFamily).toBe("Outfit-ExtraBold");
+    expect(typeScale.text).toMatchObject({ fontSize: 15, fontFamily: "DMSans-Medium" });
+    expect(typeScale.meta).toMatchObject({ fontSize: 13, fontFamily: "DMSans-Regular" });
+    expect(typeScale.tag).toMatchObject({ fontSize: 12, fontFamily: "DMSans-Bold" });
+    for (const s of Object.values(typeScale)) expect(s.fontSize).toBeGreaterThanOrEqual(12);
+  });
+});
+
+describe("Drama pop tokens (H-components)", () => {
+  test("focus ring colour is #8fd0ff and reaches 3:1 on the app background", () => {
+    expect(c.focus).toBe("#8fd0ff");
+    expect(contrastRatio(c.focus, c.bg)).toBeGreaterThanOrEqual(3);
+  });
+  test("corner tags: text reaches 4.5:1 on its fill (AI chip over a white frame, the worst case)", () => {
+    expect(tagColors.new.bg).toBe("#8ef0d0");
+    for (const [k, t] of Object.entries(tagColors)) {
+      const bg = compositeOver(t.bg, "#ffffff");
+      expect({ k, ok: contrastRatio(t.text, bg) >= MIN_TEXT_CONTRAST }).toEqual({ k, ok: true });
+    }
+  });
+  test("disabled state colours reach 4.5:1", () => {
+    expect(contrastRatio(c.disabledText, c.disabledBg)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
   });
 });

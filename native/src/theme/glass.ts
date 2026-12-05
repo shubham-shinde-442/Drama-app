@@ -2,6 +2,7 @@
 // Rules and rationale: docs/app/native/design/GLASS.md. Tests: src/__tests__/glass.test.ts.
 // Accessibility contract: every glass surface that carries text stacks [scrim, tint] above the blur. Contrast is
 // computed with the blur counted as ZERO help over the worst-case backgrounds (pure white and pure black frames).
+import { font } from "./tokens";
 
 // ---------- colour maths ----------
 export type RGBA = { r: number; g: number; b: number; a: number };
@@ -60,17 +61,32 @@ export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40 } a
 export const MIN_TOUCH = 44;
 export function ensureMinTouch(n: number): number { return Number.isFinite(n) ? Math.max(MIN_TOUCH, n) : MIN_TOUCH; }
 
-/** Type scale: iOS text styles. No fontFamily => San Francisco on iOS. Sizes are base sizes; Dynamic Type scales them. */
+/**
+ * Type scale on the bundled fonts (theme/tokens.ts `font`): Outfit for headings, DM Sans for body. Each weight is a
+ * family name, never a fontWeight (Android does not synthesize weights for custom families, ADR-010 decision 5).
+ * Sizes are base sizes; Dynamic Type / font scale still scales them (allowFontScaling stays on).
+ * iOS-style keys keep existing screens working; the Drama pop keys (display..tag) are spec 2.24.
+ */
 export const type = {
-  caption: { fontSize: 13, lineHeight: 18, fontWeight: "400" },
-  footnote: { fontSize: 14, lineHeight: 19, fontWeight: "400" },
-  subhead: { fontSize: 15, lineHeight: 20, fontWeight: "400" },
-  body: { fontSize: 17, lineHeight: 23, fontWeight: "400" },
-  headline: { fontSize: 17, lineHeight: 23, fontWeight: "600" },
-  title3: { fontSize: 20, lineHeight: 26, fontWeight: "600" },
-  title2: { fontSize: 22, lineHeight: 28, fontWeight: "700" },
-  title1: { fontSize: 28, lineHeight: 34, fontWeight: "700" },
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: "700" },
+  caption: { fontSize: 13, lineHeight: 18, fontFamily: font.body },
+  footnote: { fontSize: 14, lineHeight: 19, fontFamily: font.body },
+  subhead: { fontSize: 15, lineHeight: 20, fontFamily: font.body },
+  body: { fontSize: 17, lineHeight: 23, fontFamily: font.body },
+  headline: { fontSize: 17, lineHeight: 23, fontFamily: font.bodySemi },
+  title3: { fontSize: 20, lineHeight: 26, fontFamily: font.displaySemi },
+  title2: { fontSize: 22, lineHeight: 28, fontFamily: font.displayBold },
+  title1: { fontSize: 28, lineHeight: 34, fontFamily: font.display },
+  largeTitle: { fontSize: 34, lineHeight: 41, fontFamily: font.display },
+  // spec 2.24: Display 34/36 800, Title 28 800, Section 19 800, Tab 16 600/800, Body 15-16 500, Meta 13 400, Tag 12 700
+  display: { fontSize: 34, lineHeight: 36, fontFamily: font.display },
+  title: { fontSize: 28, lineHeight: 34, fontFamily: font.display },
+  section: { fontSize: 19, lineHeight: 24, fontFamily: font.display },
+  tab: { fontSize: 16, lineHeight: 20, fontFamily: font.displaySemi },
+  tabActive: { fontSize: 16, lineHeight: 20, fontFamily: font.display },
+  text: { fontSize: 15, lineHeight: 21, fontFamily: font.bodyMedium },
+  textLg: { fontSize: 16, lineHeight: 22, fontFamily: font.bodyMedium },
+  meta: { fontSize: 13, lineHeight: 18, fontFamily: font.body },
+  tag: { fontSize: 12, lineHeight: 16, fontFamily: font.bodyBold },
 } as const;
 export type TypeStyle = keyof typeof type;
 /** Cap for Dynamic Type growth (layouts must wrap, never clip). */

@@ -168,6 +168,9 @@ describe("late-bound a11y fixes", () => {
   test("RingGlow stays static until the OS Reduce Motion value is known", () => {
     const logo = read(path.join(SRC, "components/brand/Logo.tsx"));
     expect(logo).toMatch(/const run = animated && motionKnown && !reduce/);
+    // W2-02: the DramaClips L3 logo replaced the ROOM 12 door; its name comes from catalog app.name, not a literal.
+    expect(logo).not.toMatch(/ROOM 12/i);
+    expect(logo).toMatch(/accessibilityLabel = LABEL/);
     const a11y = read(path.join(SRC, "components/glass/a11y.ts"));
     expect(a11y).toMatch(/const off: GlassA11y = \{[^}]*motionKnown: false/);
   });
