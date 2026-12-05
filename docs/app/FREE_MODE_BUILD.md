@@ -15,14 +15,15 @@ Out of scope: E-* (accounts, Phase B), F-*, Rewards and Home-money (money-on). M
 7. Zero cost: no paid service or paid dependency.
 8. (Phase 0 gate, 2026-12-05) All 18 UX defaults in `design/FREE_MODE_SPEC.md` section 6 accepted as written.
 9. Native may install expo-font, expo-notifications, expo-clipboard, expo-sharing (free, MIT) via `npx expo install`.
+11. (Phase 1, manager on the owner's accept-defaults rule) ADR-010 Needs-owner defaults built: iPad off, toast 5 s / 8 s with action, store ids stay room-12, old #/watch/N links redirect to the first series.
 10. Copy: the designs' wording wins; web and native end up on one shared copy source that matches the boards.
 
 ## Phases and status
 | Phase | Team(s) | Output | Status |
 |---|---|---|---|
 | 0 | Research (fonts), Web scout, Native scout, UX spec | fonts + LICENSES entry, `design/FREE_MODE_GAPS_WEB.md`, `design/FREE_MODE_GAPS_NATIVE.md`, `design/FREE_MODE_SPEC.md` | fonts done (da33ac3), both gap reports done, UX spec done; owner gate passed |
-| 1 | System design | `adr/010-free-mode-ui.md` + work packages with disjoint files | running |
-| 2 | Frontend web, Frontend native (+ shared contract owner) | code + tests | todo |
+| 1 | System design | `adr/010-free-mode-ui.md` + `FREE_MODE_WORK_PACKAGES.md` (46 WPs, waves 1a-3) | done |
+| 2 | Shared-core, Web-frontend, Native-frontend (per FREE_MODE_WORK_PACKAGES.md) | code + tests | running: pilot W1-01 |
 | 3 | Code quality, QA (functional + a11y), Critics (UX, product) | `reviews/`, `qa/`, `critics/` | todo |
 | 4 | Fix round, manager integration, commit | | todo |
 
