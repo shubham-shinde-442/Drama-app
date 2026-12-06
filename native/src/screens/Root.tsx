@@ -96,7 +96,7 @@ function EpisodesSheetAdapter({ params, dispatch }: SheetProps<"episodes">) {
   return <SeriesScope id={id}><EpisodesSheet visible currentN={params.currentN ?? 0} onClose={closeSheet(dispatch)} onPick={(n) => dispatch({ type: "open", seriesId: id, n })} /></SeriesScope>;
 }
 function ReportSheetAdapter({ params, dispatch }: SheetProps<"report">) {
-  const sheet = <ReportSheet visible episodeN={params.n ?? 0} onClose={closeSheet(dispatch)} />;
+  const sheet = <ReportSheet visible episodeN={params.n ?? 0} seriesId={params.seriesId ?? null} reason={params.reason} onClose={closeSheet(dispatch)} />;
   return params.seriesId ? <SeriesScope id={params.seriesId}>{sheet}</SeriesScope> : sheet;
 }
 

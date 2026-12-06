@@ -11,6 +11,7 @@ import { posterSource } from "../data/media";
 import { AiChip, TileGrid, ToggleButton, focusRingOverlay, type TileData } from "../components/dc";
 import { GlassButton, GlassIcon, MAX_FONT_MULTIPLIER, MIN_TOUCH, space, type as ty } from "../components/glass";
 import { appMaxWidth, c, r, tagColors } from "../theme/tokens";
+import { canShareNative } from "./ShareSheet";
 
 // ---------- pure helpers (tested in __tests__/detailScreen.test.ts) ----------
 
@@ -115,7 +116,7 @@ export function SeriesDetail({ onBack, onOpen, onSheet }: SeriesDetailProps) {
             )}
             <View style={[styles.topBar, { top: insets.top + space[2] }]}>
               <IconButton icon="chevronLeft" label={t("player_back_aria")} onPress={onBack} testID="detail-back" />
-              {onSheet ? <IconButton icon="share" label={t("share_series_aria")} onPress={() => onSheet({ kind: "share", seriesId: d.seriesId })} testID="detail-share" /> : null}
+              {onSheet && canShareNative() ? <IconButton icon="share" label={t("share_series_aria")} onPress={() => onSheet({ kind: "share", seriesId: d.seriesId })} testID="detail-share" /> : null}
             </View>
           </View>
 
