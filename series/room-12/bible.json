@@ -1,0 +1,146 @@
+{
+  "schema": 3,
+  "series": "room-12",
+  "title": "ROOM 12",
+  "logline": "Eight years ago Mara made one phone call to save her brother. Tonight she learns he survived, and who was listening.",
+  "genre": ["thriller", "family secret", "revenge"],
+  "rating": "PG-13",
+  "season_question": "Who is Warden, and which of the three will he break first?",
+  "characters": [
+    {
+      "id": "mara",
+      "name": "Mara",
+      "role": "lead",
+      "visibility": "on_screen",
+      "want": "Someone to blame for Jonah's death who is not her.",
+      "need": "To admit the call she made and stop running from it.",
+      "secret": "She phoned Warden first and gave him the room number. She has half-buried the memory.",
+      "look": "Fictional woman, early 30s, original face not modelled on any real person or celebrity. Oval face, olive-warm skin with visible pores and faint freckles across the nose, dark brown eyes, straight dark brown shoulder-length hair with a left side part, often wet and stuck to her cheek. A thin pale scar through the outer end of her left eyebrow. No makeup except smudged dark eyeliner.",
+      "age_range": "30-34",
+      "wardrobe": [
+        "knee-length red wool coat, double-breasted, collar turned up (signature, every episode)",
+        "black knitted scarf",
+        "black turtleneck under the coat",
+        "black ankle boots"
+      ],
+      "voice": {
+        "engine": "tbd",
+        "voice_id_or_prompt": "Female, early 30s, low-mid pitch, slightly husky, controlled and clipped when angry, cracks and drops to a near-whisper when hurt. Neutral international English accent. Speaks in short bursts with breaths between.",
+        "notes": "Designed voice, never cloned from a real person. Must handle cold anger and breaking-down within the same episode; audition 3 candidates on lines s01, s15 and s18 of the pilot."
+      },
+      "refs": []
+    },
+    {
+      "id": "ellis",
+      "name": "Ellis",
+      "role": "co-lead",
+      "visibility": "on_screen",
+      "want": "To keep Mara away from the truth, and keep Jonah hidden.",
+      "need": "To stop lying for other people and choose a side.",
+      "secret": "Retired fire investigator who signed the report calling the fire an accident. He pulled Jonah out alive, took the brass key from the lock of Room 12, and has hidden both for eight years.",
+      "look": "Fictional man, mid 40s, original face not modelled on any real person or celebrity. Long face with a strong straight nose, deep vertical lines between the brows, short cropped grey hair, short grey stubble, tired grey-green eyes with heavy lower lids, pale weathered skin with broken capillaries on the cheeks.",
+      "age_range": "44-48",
+      "wardrobe": [
+        "charcoal wool suit, slightly too big in the shoulders",
+        "white shirt, top button open, no tie",
+        "dark navy overcoat, unbuttoned",
+        "no rings, no jewellery (story point: never add a ring)"
+      ],
+      "voice": {
+        "engine": "tbd",
+        "voice_id_or_prompt": "Male, mid 40s, baritone, quiet and tired, slight gravel, slow measured pace; goes flat and very quiet when he lies.",
+        "notes": "Designed voice, never cloned. Should sound older and heavier than Jonah so the two male voices never blur."
+      },
+      "refs": []
+    },
+    {
+      "id": "jonah",
+      "name": "Jonah",
+      "role": "recurring",
+      "visibility": "silhouette_only",
+      "visibility_rule": "Never show his face (including reflections) before episode 15. Only silhouette, hood from behind, gloved hands, back view. His lines are off-screen or from a hidden mouth, so his shots are kind 'silent' with dialogue (voice-over), never 'talk'.",
+      "want": "Proof of who sent the fire, and an apology from Mara.",
+      "need": "To forgive her enough to work with her.",
+      "secret": "Survived the fire. Kept Mara's voicemail from that night for eight years.",
+      "look": "Fictional young man, late 20s, thin, slightly hunched. Always hooded: dark charcoal hooded jacket with the hood up, face fully in shadow. Black fingerless gloves.",
+      "age_range": "27-30",
+      "wardrobe": [
+        "dark charcoal hooded jacket, hood always up",
+        "black fingerless gloves",
+        "dark grey jeans, worn black sneakers"
+      ],
+      "voice": {
+        "engine": "tbd",
+        "voice_id_or_prompt": "Male, late 20s, lighter tenor than Ellis, hoarse and slightly rasped as if from old smoke damage, speaks slowly, hurt rather than angry.",
+        "notes": "Designed voice, never cloned. The rasp is a story clue (smoke) and must be audible from his first line."
+      },
+      "refs": []
+    },
+    {
+      "id": "warden",
+      "name": "Warden",
+      "role": "antagonist",
+      "visibility": "voice_only",
+      "visibility_rule": "VOICE ONLY. Never shown. Heard through phones and speakers only. At most a pair of polished black shoes in the season finale. No real name, title or institution is ever said.",
+      "want": "To destroy the last copy of the evidence the fire was set to erase.",
+      "need": "n/a (antagonist)",
+      "secret": "An older family friend Mara has trusted since childhood. He passed the room number to the person who set the fire.",
+      "look": "Never shown (voice only). If needed: polished black leather shoes and dark trouser hems only.",
+      "age_range": "60-70",
+      "wardrobe": ["polished black leather shoes (finale only)"],
+      "voice": {
+        "engine": "tbd",
+        "voice_id_or_prompt": "Male, 60s, calm, low, warm and fatherly, unhurried, smiles while he speaks; menace comes from the calm. Always processed as a phone or speaker voice (band-pass, slight compression).",
+        "notes": "Designed voice, never cloned. Warmth is the point: the audience should almost trust him."
+      },
+      "refs": []
+    }
+  ],
+  "locations": [
+    {
+      "id": "roof",
+      "description": "Top deck of a concrete multi-storey car park at night in heavy rain. Wet asphalt with puddles, painted bay lines worn away, a low concrete parapet, distant city lights as soft out-of-focus bokeh, a hot pink neon glow from below the parapet edge (no readable signs). A grey steel stairwell door in a small concrete block, lit from inside by cold white light. Empty: no cars, no people.",
+      "refs": []
+    },
+    {
+      "id": "stairwell",
+      "description": "Inside the car park stairwell: bare concrete steps and landings, a painted steel railing spiralling down into darkness, one caged bulb per landing, rain blowing in through the open door above, wet footprints on the steps. Cold white light with pink spill from the door.",
+      "refs": []
+    },
+    {
+      "id": "hotel_corridor",
+      "description": "Flashback only (eight years ago): a narrow hotel corridor with dark patterned carpet and identical dark wood doors, wall sconces, thick grey smoke haze and a strong orange glow from the far end. Fire itself is never shown, only glow and smoke. One door slightly open. Desaturated, warmer grade than the present.",
+      "refs": []
+    },
+    {
+      "id": "ellis_garage",
+      "description": "A cluttered single-car garage at night: metal shelving, cardboard boxes, a single hanging bulb, rain on a small window, an old charcoal hooded jacket in a clear plastic garment bag hanging from a hook. Plum-black shadows.",
+      "refs": []
+    },
+    {
+      "id": "mara_flat",
+      "description": "Small rented flat at night: a narrow kitchen with a small table, one pendant lamp, rain streaks on a dark window, the city's pink neon reflected on the glass, a phone face-down on the table. Sparse, lived-in, no posters or readable text.",
+      "refs": []
+    }
+  ],
+  "style": "cinematic vertical 9:16 night drama, shot on 35mm film with an anamorphic lens, shallow depth of field, fine film grain, deep plum-black shadows, hot pink neon practical light as the accent colour, cold white key light from doors and phones, wet reflective surfaces, rain, moody low-key lighting, realistic skin with visible pores and fine lines, matte skin, no airbrushing, fictional characters",
+  "negative": "readable text, letters, words, signage, logos, brand names, watermark, subtitles, extra fingers, deformed hands, fused fingers, crowd, extra people, cartoon, anime, 3d render, plastic skin, waxy skin, airbrushed, oversaturated, celebrity likeness, famous person, blurry face, distorted face, face morphing, static image, frozen, no motion, flicker, overexposed",
+  "palette": {
+    "shadow": "#140a14",
+    "base": "#0d0b12",
+    "accent_pink": "#ff3d81",
+    "accent_soft": "#ff6fa3",
+    "key_cold": "#dfe8f2",
+    "mara_red": "#b3122e",
+    "flashback_orange": "#e0782a",
+    "skin_note": "keep skin neutral-warm; pink only as rim light and reflections, never on the whole face"
+  },
+  "world_rules": [
+    "Never shown: Warden's face, fire beyond a glow, readable text (phone screens are glow only), crowds, fights, any real brand or real person.",
+    "At most 2 characters in frame; at most 1 car-interior shot per season.",
+    "Dialogue lines are 12 words or fewer.",
+    "The brass key is not a hotel key: it was cut privately for Warden's circle.",
+    "Jonah's face is hidden until episode 15; Warden is voice only."
+  ],
+  "notes": "Phase 0 reference images exist at episodes/e01/refs/mara.png and ellis.png (FLUX schnell, not approved under the studio process). New approved refs go in series/room-12/refs/ after the refs stage and owner review; then fill each refs[] list."
+}

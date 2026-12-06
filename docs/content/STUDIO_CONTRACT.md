@@ -77,3 +77,7 @@ Every stage module exposes `run(episode_dir: Path, shots: list[str] | None, *, d
 - **Validation:** episode.json is strict (unknown keys are errors except `x_*`, `notes`, `logline`); bible.json required keys/types are strict, unknown keys are warnings; `palette` may be a string, list or dict.
 - **Model files:** download with `hf download <repo> <files> --revision <sha> --local-dir ~/studio/ComfyUI/models/<folder>/` (folder per ComfyUI convention: diffusion_models, text_encoders, vae, loras, upscale_models, ...) and record `repo@sha` in models.json. Non-ComfyUI tools (TTS, music) download into `~/studio-cache/hf` via HF_HOME. Each stage doc lists its exact download commands.
 - **Tools licences:** ComfyUI and ComfyUI-VideoHelperSuite are GPL-3.0 (to verify); we run them, we do not ship them in the app.
+- **Off-screen dialogue (story):** `silent` shots may carry dialogue that is heard but not lip-synced. Each dialogue line may set `"delivery": "onscreen" | "offscreen" | "phone"` (default `onscreen` on talk shots, `offscreen` on silent shots); `phone` gets a phone-line filter in post. Only `onscreen` lines go to the talk stage.
+- **Sound names:** the post stage owns the list of allowed `sfx` and `music` cue names (in its stage doc); until then any lowercase name is accepted and post reports unknown ones.
+- **Shot `notes`:** free text for humans; ignored by stages.
+- **Locations:** 3–5 per series is writing guidance, not a validator rule.
