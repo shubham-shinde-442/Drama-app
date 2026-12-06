@@ -1,1 +1,60 @@
-/* Stub created by W2-03; owned by the matching Wave 2c WP. */
+/* My List (W2-20): screen (phone/tablet) and desktop side sheet. Tokens only (tokens.css); kit pieces in ui/kit.css. */
+
+.ml { padding: 0 var(--gutter) var(--sp-6); }
+.ml--side { padding: 0; }
+.ml-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) 0 var(--sp-3); }
+.ml-head__title { flex: 1; margin: 0; color: var(--c-text); font: var(--fw-heavy) var(--type-title)/var(--lh-tight) var(--font-display); }
+.ml-actions { display: flex; justify-content: flex-end; }
+.ml--side .ml-actions { margin-top: var(--sp-3); }
+.ml-action { min-height: var(--hit-min); padding: 0 var(--sp-4); font-size: var(--fs-sm); }
+.ml-tabs { margin-bottom: var(--sp-3); }
+
+.ml-panel:focus { outline: none; }
+.ml-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.ml-item { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--c-divider); }
+.ml-row { display: flex; align-items: center; gap: var(--sp-2); }
+.ml-row__link { flex: 1; min-width: 0; min-height: var(--hit-min); display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-1);
+  border-radius: var(--r-card); color: var(--c-text); text-decoration: none; }
+.ml-row__link:hover { background: var(--c-surface); }
+.ml-row__link > .kit-icon { flex: none; color: var(--c-text-muted); }
+.ml-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.ml-row__title { font: var(--fw-bold) var(--type-body-lg)/1.3 var(--font-sans); overflow-wrap: anywhere; }
+.ml-row__meta { display: flex; align-items: center; gap: var(--sp-1); color: var(--c-text-muted); font: var(--fw-medium) var(--type-meta)/1.3 var(--font-sans); }
+.ml-row__meta .kit-icon { width: 16px; height: 16px; }
+.ml-row__meta--done { color: var(--c-free); }
+
+.ml-poster { position: relative; flex: none; width: 64px; aspect-ratio: 2 / 3; border-radius: var(--r-sm); overflow: hidden; background: var(--c-placeholder); }
+.ml-poster__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ml-poster .kit-ai { position: absolute; left: var(--sp-1); bottom: var(--sp-1); }
+
+.ml-bar { display: block; height: 4px; border-radius: var(--r-pill); background: var(--c-progress-track); overflow: hidden; }
+.ml-bar__fill { display: block; height: 100%; background: var(--c-primary); }
+
+.ml-remove, .ml-unlike { flex: none; width: var(--hit-min); height: var(--hit-min); color: var(--c-text); }
+.ml-unlike { color: var(--c-primary); }
+.ml-unlike .kit-icon { fill: currentColor; }
+.ml-cta { align-self: flex-start; gap: var(--sp-2); }
+.ml-cta .kit-icon { fill: currentColor; width: 18px; height: 18px; }
+
+.ml-group + .ml-group { margin-top: var(--sp-4); }
+.ml-group__title { margin: 0 0 var(--sp-2); color: var(--c-text-muted); font: var(--fw-heavy) var(--type-tag)/1.3 var(--font-sans);
+  letter-spacing: var(--ls-label); text-transform: uppercase; }
+
+.ml-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-10) var(--sp-4); text-align: center; }
+.ml-empty__icon { color: var(--c-text-muted); }
+.ml-empty__icon .kit-icon { width: 40px; height: 40px; }
+.ml-empty__title { margin: 0; color: var(--c-text); font: var(--fw-heavy) var(--type-section)/1.25 var(--font-display); }
+.ml-empty__line { margin: 0; color: var(--c-text-muted); font: var(--fw-medium) var(--type-body)/var(--lh-body) var(--font-sans); }
+.ml-empty__cta { display: inline-flex; align-items: center; text-decoration: none; }
+
+.ml-footer { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin-top: var(--sp-6); padding-top: var(--sp-3); border-top: 1px solid var(--c-divider); }
+.ml-footer__link { min-height: var(--hit-min); display: inline-flex; align-items: center; color: var(--c-text); text-decoration: none; font: var(--fw-medium) var(--type-body)/1.3 var(--font-sans); }
+.ml-footer__link:hover { text-decoration: underline; }
+
+@media (min-width: 768px) {
+  .ml:not(.ml--side) { max-width: var(--content-max); margin: 0 auto; }
+  .ml-poster { width: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-row__link, .ml-cta { transition: none; }
+}
