@@ -75,15 +75,15 @@ test("web UI: Report control near the player opens the report sheet, no inline s
   assert.ok(!/innerHTML/.test(app), "no innerHTML anywhere in app.js");
   assert.ok(!/fetch\([^)]*mailto/.test(app));
 });
-// W2-03 moved the report sheet out of index.html/app.js into ui/report.js (stub); W2-19 re-enables these against that module.
-test.skip("web UI: dialog markup, anchors built with DOM APIs (W2-19 re-enables)", () => {
-  const html = read("../index.html"), app = read("../app.js");
-  assert.match(html, /id="report"[\s\S]*role="dialog"[\s\S]*aria-modal="true"/);
-  const fn = app.slice(app.indexOf("function openReport"), app.indexOf("function openReport") + 1800);
-  assert.match(fn, /buildReportMailto/);
-  assert.match(fn, /setAttribute\("href"/);
-  assert.ok(!/innerHTML/.test(app), "no innerHTML anywhere in app.js");
-  assert.ok(!/fetch\([^)]*mailto/.test(app));
+// W2-03 moved the report sheet out of index.html/app.js into ui/report.js; W2-19 re-enabled these against that module.
+test("web UI: report sheet is a kit dialog in ui/report.js, mailto built with buildReportMailto and set with DOM APIs", () => {
+  const ui = read("../ui/report.js"), dialog = read("../dialog.js");
+  assert.match(dialog, /role: "dialog", "aria-modal": "true"/);
+  assert.match(ui, /createSheet\(/);
+  assert.match(ui, /buildReportMailto\(/);
+  assert.match(ui, /setAttribute\("href"/);
+  assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML/.test(ui), "no innerHTML in ui/report.js");
+  assert.ok(!/fetch\(|sendBeacon|XMLHttpRequest/.test(ui), "the app sends nothing itself");
 });
 test("web report module is precached and the cache name was bumped", () => {
   const sw = read("../sw.js");

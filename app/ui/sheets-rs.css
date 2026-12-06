@@ -1,1 +1,39 @@
-/* Stub created by W2-03; owned by the matching Wave 2c WP. */
+/* Report sheet + Share sheet (W2-19, spec 2.14 / 2.15, boards C-report / C-share). Tokens only (tokens.css); no new colour values. */
+.rs-sheet .kit-sheet__body { display: flex; flex-direction: column; gap: var(--sp-3); }
+.rs-label { display: block; margin: 0 0 var(--sp-1); padding: 0; color: var(--c-text-muted); font: var(--fw-medium) var(--fs-sm)/1.35 var(--font-sans); }
+
+/* ---- Report: reasons ---- */
+.rs-group { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.rs-reason { min-height: 48px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); box-sizing: border-box;
+  background: var(--c-surface-2); border: 1px solid var(--c-border); border-radius: var(--r-md); cursor: pointer;
+  font: var(--fw-medium) var(--type-body)/1.3 var(--font-sans); color: var(--c-text); }
+.rs-reason:has(input:checked) { border: 2px solid var(--c-text); font-weight: var(--fw-semibold); }
+.rs-reason .kit-radio__input { width: 20px; height: 20px; }
+.rs-reason:focus-within { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+/* ---- Report: details, send, fallback ---- */
+.rs-details { box-sizing: border-box; width: 100%; min-height: var(--hit-min); padding: 10px; resize: none; background: var(--c-bg);
+  border: 1px solid var(--c-border); border-radius: var(--r-md); color: var(--c-text); font: var(--fw-regular) var(--type-body)/1.4 var(--font-sans); }
+.rs-details:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.rs-send { min-height: 52px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-pill); text-decoration: none;
+  font: var(--fw-bold) var(--fs-lg)/1.2 var(--font-sans); }
+.rs-fallback { display: flex; align-items: center; gap: 10px; padding: var(--sp-3); border: 1px solid var(--c-border); border-radius: var(--r-md); }
+.rs-fallback__text { flex: 1 1 auto; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.rs-fallback__lead { color: var(--c-text-muted); font: var(--fw-regular) var(--type-meta)/1.35 var(--font-sans); }
+.rs-fallback__address { font: var(--fw-bold) var(--type-body)/1.3 var(--font-sans); overflow-wrap: anywhere; }
+.rs-copy { flex: none; min-height: var(--hit-min); padding: 0 14px; border-radius: var(--r-md); font: var(--fw-semibold) var(--fs-sm)/1 var(--font-sans); }
+
+/* ---- Share: preview + actions ---- */
+.rs-preview { display: flex; gap: var(--sp-3); padding: 10px; background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--r-lg); }
+.rs-preview__art { position: relative; flex: none; width: 60px; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--r-sm); background: var(--c-placeholder); }
+.rs-preview__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rs-preview__art .kit-ai { position: absolute; left: 2px; bottom: 2px; }
+.rs-preview__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.rs-preview__title { font: var(--fw-heavy) var(--fs-md)/1.3 var(--font-sans); }
+.rs-preview__ep { font: var(--fw-medium) var(--fs-sm)/1.3 var(--font-sans); }
+.rs-preview__url { color: var(--c-text-muted); font: var(--fw-regular) var(--type-meta)/1.35 var(--font-sans); overflow-wrap: anywhere; }
+.rs-share { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); border-radius: var(--r-pill);
+  font: var(--fw-bold) var(--fs-lg)/1.2 var(--font-sans); }
+.rs-share .kit-icon { width: 18px; height: 18px; }
+.rs-copylink { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-md);
+  font: var(--fw-semibold) var(--fs-md)/1.2 var(--font-sans); }
