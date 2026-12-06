@@ -80,10 +80,11 @@ test("report copy is identical on web and native, with no response-time promise"
   for (const k of keys) expect(copy[k]).not.toMatch(/within|hours|days|\bwe will (reply|respond)|guarantee|24/i);
 });
 
-test("UI: Report is on the player rail and the sheet uses Linking only", () => {
+test("UI: Report is under More on the player rail and the sheet uses Linking only", () => {
   const player = read("screens/Player.tsx"), sheet = read("screens/ReportSheet.tsx");
-  expect(player).toMatch(/testID="rail-report"/);
-  expect(player).toMatch(/accessibleName=\{t\("report_open"\)\}/);
+  expect(player).toMatch(/testID=\{`rail-\$\{k\}`\}/);
+  expect(player).toMatch(/more: \{ label: t\("rail_more"\), name: t\("rail_more_aria"\)/);
+  expect(copy.rail_more_aria.startsWith(copy.rail_more)).toBe(true); // spec 2.12: More opens Report
   expect(sheet).toMatch(/Linking\.openURL/);
   expect(sheet).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket/);
   expect(copy.report_open.startsWith(copy.report_btn)).toBe(true); // accessible name contains the visible text

@@ -1,8 +1,6 @@
 import assert from "../testing/assert";
-import { AUTO_HIDE_MS, UP_NEXT_MS, controlsVisible, countdownSecs, isSwipeUp, ringProgress, shouldPauseOnAppState, tapAction, upNextPlan, LOAD_TIMEOUT_MS, shouldFailOnLoadTimeout, autoHideEnabled, readyPlan } from "../core/playerUi";
-import { sampleCatalog } from "../testing/helpers";
-
-const cat = sampleCatalog();
+import { AUTO_HIDE_MS, UP_NEXT_MS, controlsVisible, countdownSecs, isSwipeUp, ringProgress, shouldPauseOnAppState, tapAction, LOAD_TIMEOUT_MS, shouldFailOnLoadTimeout, autoHideEnabled, readyPlan, chromeHeld, playerState, endOfEpisode, playbackRate, captionText, railItems, NATIVE_SHARE_URL, videoBox, speedNumber } from "../core/playerUi";
+import { UP_NEXT_MS as DETAIL_UP_NEXT_MS } from "../core/detail";
 
 test("only a real background pauses playback (iOS 'inactive' fires for dev menu, Control Center, system sheets)", () => {
   assert.equal(shouldPauseOnAppState("background"), true);
@@ -11,12 +9,12 @@ test("only a real background pauses playback (iOS 'inactive' fires for dev menu,
   assert.equal(shouldPauseOnAppState("unknown"), false);
 });
 
-test("controls: never hidden while paused, hide after 3.5 s of playback, held by focus", () => {
-  assert.equal(AUTO_HIDE_MS, 3500);
+test("controls: never hidden while paused, hide after 3 s of playback (spec 2.12), held by focus", () => {
+  assert.equal(AUTO_HIDE_MS, 3000);
   assert.equal(controlsVisible({ isPlaying: false, idleMs: 99999 }), true);
   assert.equal(controlsVisible({ isPlaying: true, idleMs: 0 }), true);
-  assert.equal(controlsVisible({ isPlaying: true, idleMs: 3499 }), true);
-  assert.equal(controlsVisible({ isPlaying: true, idleMs: 3500 }), false);
+  assert.equal(controlsVisible({ isPlaying: true, idleMs: 2999 }), true);
+  assert.equal(controlsVisible({ isPlaying: true, idleMs: 3000 }), false);
   assert.equal(controlsVisible({ isPlaying: true, idleMs: 9000, held: true }), true);
   assert.equal(controlsVisible({ isPlaying: true, idleMs: Number.NaN }), true);
 });
@@ -35,34 +33,23 @@ test("swipe up: needs a mostly vertical upward drag", () => {
   assert.equal(isSwipeUp({ dx: Number.NaN, dy: -200, vy: -1 }), false);
 });
 
-test("upNextPlan: card for play and paywall, nothing for soon/end", () => {
-  assert.equal(UP_NEXT_MS, 3000);
-  const p = upNextPlan({ type: "play", n: 2 }, cat, false)!;
-  assert.equal(p.n, 2); assert.equal(p.locked, false); assert.equal(p.ms, 3000); assert.equal(p.animate, true);
-  assert.equal(typeof p.title, "string");
-  const l = upNextPlan({ type: "paywall", n: 3 }, cat, false)!;
-  assert.equal(l.locked, true); assert.equal(l.n, 3);
-  assert.equal(upNextPlan({ type: "soon", n: 3 }, cat, false), null);
-  assert.equal(upNextPlan({ type: "end", n: null }, cat, false), null);
-  assert.equal(upNextPlan({ type: "play", n: 99 }, cat, false), null, "unknown episode");
+test("up-next timing is the spec 5 s, one value shared with core/detail.ts", () => {
+  assert.equal(UP_NEXT_MS, 5000);
+  assert.equal(UP_NEXT_MS, DETAIL_UP_NEXT_MS);
 });
 
-test("upNextPlan: Reduce Motion keeps the 3 s auto-advance but turns the animation off", () => {
-  const p = upNextPlan({ type: "play", n: 2 }, cat, true)!;
-  assert.equal(p.ms, 3000); assert.equal(p.animate, false);
-});
-
-test("countdown seconds and ring progress", () => {
-  assert.equal(countdownSecs(0), 3);
-  assert.equal(countdownSecs(1), 3);
-  assert.equal(countdownSecs(1000), 2);
-  assert.equal(countdownSecs(2999), 1);
-  assert.equal(countdownSecs(3000), 0);
+test("countdown seconds and ring progress over 5 s", () => {
+  assert.equal(countdownSecs(0), 5);
+  assert.equal(countdownSecs(1), 5);
+  assert.equal(countdownSecs(1000), 4);
+  assert.equal(countdownSecs(4999), 1);
+  assert.equal(countdownSecs(5000), 0);
   assert.equal(countdownSecs(9000), 0);
-  assert.equal(countdownSecs(-5), 3);
+  assert.equal(countdownSecs(-5), 5);
+  assert.equal(countdownSecs(Number.NaN), 5);
   assert.equal(ringProgress(0), 0);
-  assert.equal(ringProgress(1500), 0.5);
-  assert.equal(ringProgress(5000), 1);
+  assert.equal(ringProgress(2500), 0.5);
+  assert.equal(ringProgress(9000), 1);
 });
 
 test("load timeout: 10 s, fails only while still loading", () => {
@@ -78,13 +65,6 @@ test("auto-hide: needs the setting on and no screen reader / switch control", ()
   assert.equal(autoHideEnabled({ pref: true, screenReader: true, switchControl: false }), false);
   assert.equal(autoHideEnabled({ pref: true, screenReader: false, switchControl: true }), false);
 });
-test("upNextPlan: autoplay off keeps the card but no timer (auto=false); locked never auto-spends", () => {
-  const p = upNextPlan({ type: "play", n: 2 }, cat, false, false)!;
-  assert.equal(p.auto, false); assert.equal(p.animate, false);
-  assert.equal(upNextPlan({ type: "play", n: 2 }, cat, false, true)!.auto, true);
-  assert.equal(upNextPlan({ type: "paywall", n: 3 }, cat, false, false)!.auto, false);
-  assert.equal(upNextPlan({ type: "play", n: 2 }, cat, false)!.auto, true, "default on");
-});
 test("readyPlan: resume rule and autoplay", () => {
   assert.deepEqual(readyPlan({ saved: 12, duration: 30, suspended: false }), { resumeAt: 12, autoplay: true });
   assert.deepEqual(readyPlan({ saved: 1, duration: 30, suspended: false }), { resumeAt: 0, autoplay: true }, "under 3 s");
@@ -93,14 +73,65 @@ test("readyPlan: resume rule and autoplay", () => {
   assert.deepEqual(readyPlan({ saved: undefined, duration: 0, suspended: false }), { resumeAt: 0, autoplay: true });
 });
 
-// ---- free launch (monetization "off") ----
-test("off: the player's end-of-episode plan is never locked (nextActionFor never yields paywall)", () => {
-  const { nextActionFor } = require("../core/episodes");
-  const ent = { weeklyUntil: 0, episodes: [] };
-  const offC: any = { ...cat, series: { ...(cat as any).series, monetization: "off" } };
-  const demoC: any = { ...cat, series: { ...(cat as any).series, monetization: "demo" } };
-  const offPlan = upNextPlan(nextActionFor({ catalog: offC, currentN: 2, entitlements: ent, now: 1 }), offC, false)!;
-  assert.equal(offPlan.locked, false); assert.equal(offPlan.n, 3);
-  const demoPlan = upNextPlan(nextActionFor({ catalog: demoC, currentN: 2, entitlements: ent, now: 1 }), demoC, false)!;
-  assert.equal(demoPlan.locked, true);
+test("chrome held by assistive tech / setting, a focused control, or an open sheet", () => {
+  assert.equal(chromeHeld({ autoHide: true, focused: false, sheetOpen: false }), false);
+  assert.equal(chromeHeld({ autoHide: false, focused: false, sheetOpen: false }), true);
+  assert.equal(chromeHeld({ autoHide: true, focused: true, sheetOpen: false }), true);
+  assert.equal(chromeHeld({ autoHide: true, focused: false, sheetOpen: true }), true);
+});
+
+test("playerState: the 7 board states by priority", () => {
+  const base = { failed: false, end: null, ready: true, loading: false, isPlaying: true, chromeVisible: true } as const;
+  assert.equal(playerState(base), "playing");
+  assert.equal(playerState({ ...base, chromeVisible: false }), "chrome-hidden");
+  assert.equal(playerState({ ...base, isPlaying: false }), "paused");
+  assert.equal(playerState({ ...base, isPlaying: false, chromeVisible: false }), "paused", "paused never hides chrome");
+  assert.equal(playerState({ ...base, ready: false }), "buffering");
+  assert.equal(playerState({ ...base, loading: true }), "buffering", "re-buffer after ready");
+  assert.equal(playerState({ ...base, end: "upnext" }), "upnext");
+  assert.equal(playerState({ ...base, end: "endcard", isPlaying: false }), "endcard");
+  assert.equal(playerState({ ...base, failed: true, end: "upnext", ready: false }), "error", "error wins");
+});
+
+test("endOfEpisode: play -> up-next, caught up -> end card, else hand over to navigation", () => {
+  const card = { seriesId: "room-12", n: 3 };
+  assert.equal(endOfEpisode({ type: "play", n: 3 }, null), "upnext");
+  assert.equal(endOfEpisode({ type: "play", n: 3 }, card), "upnext", "a playable next episode always wins");
+  assert.equal(endOfEpisode({ type: "soon", n: 4 }, card), "endcard");
+  assert.equal(endOfEpisode({ type: "end" }, card), "endcard");
+  assert.equal(endOfEpisode({ type: "paywall", n: 3 }, null), "leave", "money-on: navigation opens the paywall");
+  assert.equal(endOfEpisode(null, null), "leave");
+});
+
+test("speed: settings.speed -> expo-video playbackRate, unknown -> 1; spoken number", () => {
+  assert.equal(playbackRate(0.75), 0.75);
+  assert.equal(playbackRate(1.5), 1.5);
+  assert.equal(playbackRate(2), 1);
+  assert.equal(playbackRate("1.25"), 1);
+  assert.equal(playbackRate(undefined), 1);
+  assert.equal(speedNumber(1), "1.0");
+  assert.equal(speedNumber(1.25), "1.25");
+});
+
+test("caption size: small < medium < large, unknown -> medium", () => {
+  assert.ok(captionText("small").fontSize < captionText("medium").fontSize);
+  assert.ok(captionText("medium").fontSize < captionText("large").fontSize);
+  assert.deepEqual(captionText("huge"), captionText("medium"));
+  assert.deepEqual(captionText(undefined), captionText("medium"));
+  assert.equal(captionText("medium").fontSize, 18);
+});
+
+test("rail: Share hidden on native until an app URL exists (Q8); order top to bottom", () => {
+  assert.equal(NATIVE_SHARE_URL, null);
+  assert.deepEqual(railItems({ shareUrl: NATIVE_SHARE_URL }), ["like", "mylist", "episodes", "captions", "more"]);
+  assert.deepEqual(railItems({ shareUrl: "https://example.invalid/x" }), ["like", "mylist", "episodes", "share", "captions", "more"]);
+});
+
+test("tablet video box: 9:16, fits both ways, never negative", () => {
+  const b = videoBox({ width: 834, height: 1194, top: 92, bottom: 142, side: 100 });
+  assert.equal(b.w, 540); assert.equal(b.h, 960);
+  const narrow = videoBox({ width: 400, height: 2000, top: 0, bottom: 0, side: 50 });
+  assert.equal(narrow.w, 300); assert.equal(narrow.h, 533);
+  assert.deepEqual(videoBox({ width: 10, height: 10, top: 50, bottom: 50, side: 20 }), { w: 0, h: 0 });
+  assert.deepEqual(videoBox({ width: Number.NaN, height: 100, top: 0, bottom: 0, side: 0 }), { w: 0, h: 0 });
 });

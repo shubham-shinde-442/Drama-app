@@ -62,7 +62,7 @@ function WatchInner({ params, dispatch, nav }: ScreenProps<"watch">) {
   const ep = sid === seriesId ? catalog.episodes.find((e) => e.n === n) : undefined;
   if (!ep) return null;
   return (
-    <PlayerScreen
+    <PlayerScreen dispatch={dispatch} sheetOpen={nav.sheet !== null}
       episode={ep}
       isLast={isLastPlayable({ catalog, currentN: ep.n, entitlements: store.entitlements(seriesId), now: now() })}
       suspended={paywallVisible(nav)}

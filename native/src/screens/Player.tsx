@@ -1,6 +1,8 @@
+// Player (W2-36 N-PLAYER, spec 2.12 + section 4 tablet player; boards Player, C-playing, C-paused, C-buffering, C-error,
+// G-tabplayer, C-speedcc, H-a11y). Decisions live in core/playerUi.ts (tested in __tests__/playerUi.test.ts).
+// End of episode: UpNext / EndCard (screens/player/*, W2-37) get {seriesId, n, onPlayNext, onReplay, onClose}.
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { AccessibilityInfo, ActivityIndicator, Animated, AppState as RNAppState, findNodeHandle, Image, PanResponder, Pressable, Share, StyleSheet, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
-import Svg, { Circle } from "react-native-svg";
+import { AccessibilityInfo, ActivityIndicator, Animated, AppState as RNAppState, findNodeHandle, PanResponder, Pressable, StyleSheet, Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useEvent, useEventListener } from "expo";
 import { Asset } from "expo-asset";
@@ -11,16 +13,28 @@ import { shouldSave } from "../core/progress";
 import { markEnded, recordPlayed, setSetting, toggleLike, toggleMyList } from "../core/deviceActions";
 import { seriesView } from "../core/device";
 import { nextActionFor } from "../core/episodes";
-import { AUTO_HIDE_MS, LOAD_TIMEOUT_MS, autoHideEnabled, controlsVisible, countdownSecs, isSwipeUp, readyPlan, shouldFailOnLoadTimeout, shouldPauseOnAppState, tapAction, upNextPlan, type UpNextPlan } from "../core/playerUi";
+import { endCard, seriesDetail } from "../core/detail";
+import {
+  AUTO_HIDE_MS, LOAD_TIMEOUT_MS, NATIVE_SHARE_URL, autoHideEnabled, captionText, chromeHeld, controlsVisible, endOfEpisode, isSwipeUp,
+  playbackRate, playerState, railItems, readyPlan, shouldFailOnLoadTimeout, shouldPauseOnAppState, speedNumber, tapAction, videoBox,
+  type EndBeat, type RailItem,
+} from "../core/playerUi";
 import { parseVtt, activeCueText } from "../core/vtt";
 import { captionsMode, episodeCaptionsSource } from "../core/captions";
 import { clamp, formatTime, seekFraction, seekTarget, seekValueText } from "../core/time";
+import type { Sheet } from "../core/navStack";
 import { t } from "../data/copy";
-import { mediaModule, posterSource } from "../data/media";
+import { mediaModule } from "../data/media";
 import { useUiPrefs } from "./tabs/prefs";
 import { EpisodesSheet } from "./EpisodesSheet";
 import { ReportSheet } from "./ReportSheet";
-import { GlassButton, GlassIcon, GlassSurface, GlassTag, GlassText, MIN_TOUCH, haptic, motion, motionDuration, radius as R, space, useGlassA11y, type GlassIconName } from "../components/glass";
+import { useBackSwipeBlock } from "./StackView";
+import { UpNext } from "./player/UpNext";
+import { EndCard } from "./player/EndCard";
+import { AiChip } from "../components/dc";
+import { GlassIcon, haptic, motion, motionDuration, useGlassA11y, type GlassIconName } from "../components/glass";
+import { MAX_FONT_MULTIPLIER, type as typeScale } from "../theme/glass";
+import { c, hit, r, sp } from "../theme/tokens";
 
 interface Props {
   episode: Episode;
@@ -31,6 +45,14 @@ interface Props {
   onEnded: (n: number, manual: boolean) => void;
   /** Episodes sheet pick: Root decides play / paywall / soon (same path as opening from Home). */
   onPickEpisode?: (n: number) => void;
+  /**
+   * Shell navigation (Root adapter): opens the Episodes / Playback / Report sheets and pushes Series detail.
+   * Optional until the adapter passes it; without it Episodes and Report fall back to the legacy in-player sheets and
+   * the speed button and series link are not drawn.
+   */
+  dispatch?: (e: { type: "sheet"; sheet: Sheet | null } | { type: "push"; screen: { name: "series"; seriesId: string } }) => unknown;
+  /** A shell sheet is open over the player (holds the chrome). */
+  sheetOpen?: boolean;
 }
 
 export function PlayerScreen(props: Props) {
@@ -38,7 +60,7 @@ export function PlayerScreen(props: Props) {
   return <PlayerInner key={`${props.episode.n}-${attempt}`} {...props} onRetry={() => setAttempt((a) => a + 1)} />;
 }
 
-/** Playback time lives outside React state: only the components that read it (seek bar, captions, hidden-chrome line) re-render on a 0.25 s tick. */
+/** Playback time lives outside React state: only the components that read it (seek bar, captions, progress line) re-render on a 0.25 s tick. */
 function createTimeSource() {
   let v = 0;
   const subs = new Set<() => void>();
@@ -51,20 +73,28 @@ function createTimeSource() {
 type TimeSource = ReturnType<typeof createTimeSource>;
 const useTime = (src: TimeSource) => useSyncExternalStore(src.subscribe, src.get, src.get);
 
-function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisode, onRetry }: Props & { onRetry: () => void }) {
-  const { state, view, sid, store, now, announce, catalog } = useApp();
+const RAIL_ICON: Record<RailItem, GlassIconName> = { like: "heart", mylist: "bookmark", episodes: "list", share: "share", captions: "info", more: "alert" };
+const TABLET_RAIL = 88; // room for the rail beside the 9:16 video
+
+function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisode, dispatch, sheetOpen = false, onRetry }: Props & { onRetry: () => void }) {
+  const { state, view, sid, store, now, announce, catalog, fullCatalog, layout } = useApp();
   const { reduceMotion } = useGlassA11y();
   const { prefs } = useUiPrefs();
-  const [epsOpen, setEpsOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
+  const blockBack = useBackSwipeBlock();
+  const [epsOpen, setEpsOpen] = useState(false); // legacy fallback (no dispatch)
+  const [reportOpen, setReportOpen] = useState(false); // legacy fallback (no dispatch)
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const cover = width / height <= 0.75; // D-2: cover on phone-shaped viewports, contain otherwise
+  const tablet = layout === "tablet";
   const n = episode.n;
   const src = mediaModule(episode.video);
-  const player = useVideoPlayer(src, (p) => { p.timeUpdateEventInterval = 0.25; p.loop = false; p.muted = store.get().settings.muted; });
+  const player = useVideoPlayer(src, (p) => {
+    p.timeUpdateEventInterval = 0.25; p.loop = false;
+    const st = store.get().settings; p.muted = st.muted; p.playbackRate = playbackRate(st.speed);
+  });
 
   const timeSrc = useRef(createTimeSource()).current;
+  const bufSrc = useRef(createTimeSource()).current;
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(src === null);
   const [ready, setReady] = useState(false);
@@ -77,13 +107,14 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
   const ended = useRef(false);
   const scrubbing = useRef(false);
   const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
-  const [upNext, setUpNext] = useState<UpNextPlan | null>(null);
+  const [end, setEnd] = useState<EndBeat | null>(null);
   const [shown, setShown] = useState(true); // chrome revealed by the last interaction
+  const [focused, setFocused] = useState(0); // controls holding hardware-keyboard / switch focus
   const [screenReader, setScreenReader] = useState(false);
   const [switchControl, setSwitchControl] = useState(false);
-  const [dockH, setDockH] = useState(150);
   const fade = useRef(new Animated.Value(1)).current;
   const backRef = useRef<any>(null);
+  const retryRef = useRef<any>(null);
 
   const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
   // Seeded with the CURRENT status: the player may already be readyToPlay before the listener attaches (NS-2).
@@ -112,35 +143,39 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
     }
   }, [status, player, store, sid, n, timeSrc]);
 
-  // Stall / timeout (AC-54): still loading after 10 s -> error screen with Try again.
+  // Stalled > 10 s (first load or a re-buffer) -> error with Try again (spec 2.12 C-buffering).
   useEffect(() => {
-    const id = setTimeout(() => { if (!loaded.current && shouldFailOnLoadTimeout(player.status)) setFailed(true); }, LOAD_TIMEOUT_MS);
+    if (!shouldFailOnLoadTimeout(status)) return;
+    const id = setTimeout(() => { if (shouldFailOnLoadTimeout(player.status)) setFailed(true); }, LOAD_TIMEOUT_MS);
     return () => clearTimeout(id);
-  }, [player]);
+  }, [player, status]);
 
-  useEventListener(player, "timeUpdate", ({ currentTime }) => {
+  useEventListener(player, "timeUpdate", ({ currentTime, bufferedPosition }) => {
     timeRef.current = currentTime;
     if (!scrubbing.current) timeSrc.set(currentTime);
+    if (Number.isFinite(bufferedPosition)) bufSrc.set(bufferedPosition);
     save(false);
   });
   useEventListener(player, "playToEnd", () => {
     if (ended.current) return;
     ended.current = true;
     store.update((s) => markEnded(s, sid, n, durRef.current, now()));
-    // End-of-episode beat: a 3 s card first when the next episode will play or hit the paywall.
-    const plan = upNextPlan(nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(sid), now: now() }), catalog, reduceMotion, prefs.autoAdvance);
-    if (plan) setUpNext(plan); else onEnded(n, false);
+    const ts = now();
+    const beat = endOfEpisode(
+      nextActionFor({ catalog, currentN: n, entitlements: store.entitlements(sid), now: ts }),
+      endCard(fullCatalog, store.get(), ts, sid, n),
+    );
+    if (beat === "leave") onEnded(n, false); else setEnd(beat);
   });
   useEffect(() => { if (!isPlaying) save(true); }, [isPlaying, save]);
 
-  // settings -> player
+  // settings -> player, live (PlaybackSheet changes them through setSetting while the player stays mounted)
   useEffect(() => { player.muted = state.settings.muted; }, [player, state.settings.muted]);
+  useEffect(() => { player.playbackRate = playbackRate(state.settings.speed); }, [player, state.settings.speed]);
   // paywall over the player: pause (AC-22)
   useEffect(() => { if (suspended) { try { player.pause(); } catch { /* released */ } save(true); } }, [suspended, player, save]);
-  // leaving the app: save and pause
+  // leaving the app: save and pause (only "background", see core/playerUi.ts)
   useEffect(() => {
-    // Only "background" pauses. iOS also reports "inactive" for the dev menu, Control Center and system banners; pausing on it
-    // is the likely cause of the Pause -> Play flip seen at 0:23 in the E2E run (see core/playerUi.ts, NOT confirmed on device).
     const sub = RNAppState.addEventListener("change", (st) => {
       if (st !== "active") save(true);
       if (shouldPauseOnAppState(st)) { try { player.pause(); } catch { /* released */ } }
@@ -171,8 +206,14 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
     const id = setTimeout(() => { const h = backRef.current ? findNodeHandle(backRef.current) : null; if (h) AccessibilityInfo.setAccessibilityFocus(h); }, 500);
     return () => clearTimeout(id);
   }, []);
+  // error state: focus moves to Try again (spec 2.12 C-error)
+  useEffect(() => {
+    if (!failed) return;
+    const id = setTimeout(() => { const h = retryRef.current ? findNodeHandle(retryRef.current) : null; if (h) AccessibilityInfo.setAccessibilityFocus(h); }, 300);
+    return () => clearTimeout(id);
+  }, [failed]);
 
-  // Assistive tech that needs the controls in place (an alpha-0 control is dropped from the accessibility tree): never auto-hide.
+  // Assistive tech that needs the controls in place: never auto-hide.
   useEffect(() => {
     AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader).catch(() => {});
     // React Native exposes no Switch Control flag (verified in its AccessibilityInfo types); call it only if a future version adds it.
@@ -184,23 +225,29 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
 
   const [pokes, setPokes] = useState(0);
   const poke = useCallback(() => { setShown(true); setPokes((k) => k + 1); }, []);
-  const hideOn = autoHideEnabled({ pref: prefs.autoHideControls, screenReader, switchControl });
+  const autoHide = autoHideEnabled({ pref: prefs.autoHideControls, screenReader, switchControl });
+  const held = chromeHeld({ autoHide, focused: focused > 0, sheetOpen: sheetOpen || epsOpen || reportOpen });
   useEffect(() => { setShown(true); }, [isPlaying]);
-  const visible = !upNext && controlsVisible({ isPlaying, idleMs: shown ? 0 : AUTO_HIDE_MS, held: !hideOn });
-  // Auto-hide: 3.5 s after the last interaction, only while playing and only when allowed.
+  const visible = controlsVisible({ isPlaying, idleMs: shown ? 0 : AUTO_HIDE_MS, held });
   useEffect(() => {
-    if (!isPlaying || !hideOn || upNext || !shown) return;
+    if (!isPlaying || held || end || !shown) return;
     const id = setTimeout(() => setShown(false), AUTO_HIDE_MS);
     return () => clearTimeout(id);
-  }, [isPlaying, hideOn, upNext, shown, pokes]);
+  }, [isPlaying, held, end, shown, pokes]);
+  // Opacity only: hidden chrome stays in the accessibility tree (spec 2.12 C-playing).
   useEffect(() => {
-    Animated.timing(fade, { toValue: visible || upNext ? 1 : 0, duration: motionDuration(motion.base, reduceMotion), useNativeDriver: true }).start();
-  }, [visible, upNext, reduceMotion, fade]);
+    Animated.timing(fade, { toValue: visible ? 1 : 0, duration: motionDuration(motion.base, reduceMotion), useNativeDriver: true }).start();
+  }, [visible, reduceMotion, fade]);
+  const focusProps = { onFocus: () => setFocused((k) => k + 1), onBlur: () => setFocused((k) => Math.max(0, k - 1)) };
 
+  const ui = playerState({ failed, end, ready, loading: status === "loading", isPlaying, chromeVisible: visible });
   const ccMode = captionsMode(episode, state.settings.captions, ccFailed);
+  const detail = useMemo(() => seriesDetail(fullCatalog, state, now(), sid), [fullCatalog, state, now, sid]);
+  const openSheet = (sheet: Sheet) => { poke(); dispatch?.({ type: "sheet", sheet }); };
+
   const toggle = () => {
     if (isPlaying) player.pause();
-    else if (ended.current) { ended.current = false; setUpNext(null); player.replay(); }
+    else if (ended.current) { ended.current = false; setEnd(null); player.replay(); }
     else player.play();
   };
   const seekToSec = useCallback((sec: number) => {
@@ -210,231 +257,266 @@ function PlayerInner({ episode, isLast, suspended, onBack, onEnded, onPickEpisod
   }, [player, poke, timeSrc]);
   const liked = view.likes.includes(n);
   const onList = view.myList;
-  const onLike = () => { poke(); haptic("selection"); store.update((s) => toggleLike(s, sid, n, now())); AccessibilityInfo.announceForAccessibility(t(liked ? "player_rail_unliked" : "player_rail_liked", { n })); };
-  const onMyList = () => { poke(); haptic("selection"); store.update((s) => toggleMyList(s, sid)); AccessibilityInfo.announceForAccessibility(t(onList ? "player_rail_removed" : "player_rail_added")); };
-  // Plain text only: no URL, no tracking parameters.
-  const onShare = () => { poke(); haptic("light"); Share.share({ message: t("player_rail_share_message") }).catch(() => {}); };
-  const onEpisodes = () => { poke(); haptic("light"); setEpsOpen(true); };
-  const goNext = useCallback(() => { save(true); onEnded(n, true); }, [save, onEnded, n]);
+  const rail: Record<RailItem, { label: string; name?: string; on?: boolean; press: () => void }> = {
+    like: { label: t("rail_like"), on: liked, press: () => { poke(); haptic("selection"); store.update((s) => toggleLike(s, sid, n, now())); AccessibilityInfo.announceForAccessibility(t(liked ? "player_rail_unliked" : "player_rail_liked", { n })); } },
+    mylist: { label: t("rail_mylist"), on: onList, press: () => { poke(); haptic("selection"); store.update((s) => toggleMyList(s, sid)); AccessibilityInfo.announceForAccessibility(t(onList ? "player_rail_removed" : "player_rail_added")); } },
+    episodes: { label: t("rail_episodes"), press: () => { haptic("light"); if (dispatch) openSheet({ kind: "episodes", seriesId: sid, currentN: n }); else { poke(); setEpsOpen(true); } } },
+    share: { label: t("rail_share"), press: () => openSheet({ kind: "share", seriesId: sid, n }) }, // never drawn while NATIVE_SHARE_URL is null (Q8)
+    captions: { label: t("rail_captions"), on: ccMode === "on", press: () => { poke(); if (ccMode === "unavailable") announce(t("player_captions_unavailable")); else store.update((s) => setSetting(s, "captions", !s.settings.captions)); } },
+    more: { label: t("rail_more"), name: t("rail_more_aria"), press: () => { if (dispatch) openSheet({ kind: "report", seriesId: sid, n }); else { poke(); setReportOpen(true); } } },
+  };
+  const openEpisodesFromError = () => { if (dispatch) dispatch({ type: "sheet", sheet: { kind: "episodes", seriesId: sid, currentN: n } }); else onBack(); };
 
-  // Swipe up = next episode (react-native core PanResponder; gesture-handler needs a root view we do not own). The Next button stays the accessible way.
+  // Swipe up = next episode (PanResponder). Accessible way: the Episodes sheet.
   const swipe = useRef<() => void>(() => {});
-  swipe.current = () => { if (!isLast && !upNext) goNext(); };
+  swipe.current = () => { if (!isLast && !end) { save(true); onEnded(n, true); } };
   const swipePan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => g.dy < -12 && Math.abs(g.dy) > 2 * Math.abs(g.dx),
     onPanResponderRelease: (_, g) => { if (isSwipeUp({ dx: g.dx, dy: g.dy, vy: g.vy })) swipe.current(); },
   }), []);
 
-  if (failed) {
+  const sheets = (
+    <>
+      {epsOpen ? <EpisodesSheet visible currentN={n} onClose={() => setEpsOpen(false)} onPick={(k) => { setEpsOpen(false); setEnd(null); onPickEpisode?.(k); }} /> : null}
+      {reportOpen ? <ReportSheet visible episodeN={n} onClose={() => setReportOpen(false)} /> : null}
+    </>
+  );
+
+  if (ui === "error") {
     return (
-      <View style={[styles.root, styles.center]}>
-        <GlassSurface tint="dark" elevation={3} radius={R.xl} style={{ width: "100%", maxWidth: 360 }} contentStyle={{ padding: space[6], gap: space[4] }}>
-          <GlassText variant="title2" accessibilityRole="header" style={{ textAlign: "center" }}>{t("error_video_title")}</GlassText>
-          <GlassText muted style={{ textAlign: "center" }}>{t("error_video_body_native")}</GlassText>
-          <GlassButton testID="video-retry" label={t("error_retry")} icon="play" onPress={onRetry} />
-          <GlassButton label={t("error_back_to_episodes")} variant="secondary" onPress={onBack} />
-        </GlassSurface>
+      <View style={[styles.root, styles.center]} testID="player-error">
+        <View accessible={false} accessibilityRole="alert" style={styles.errorBox}>
+          <Text nativeID="player-error-title" allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} accessibilityRole="header" style={[typeScale.title2, styles.textCenter]}>{t("error_video_title")}</Text>
+          <View ref={retryRef} collapsable={false}>
+            <Pressable testID="video-retry" accessibilityRole="button" accessibilityLabel={t("error_retry")} accessibilityHint={t("error_video_title")} onPress={onRetry} style={[styles.pill, styles.primary]}>
+              <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.textLg, { color: c.onPrimary }]}>{t("error_retry")}</Text>
+            </Pressable>
+          </View>
+          <Pressable testID="error-episodes" accessibilityRole="button" accessibilityLabel={t("error_back_to_episodes")} onPress={openEpisodesFromError} style={[styles.pill, styles.secondary]}>
+            <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.textLg, { color: c.text }]}>{t("error_back_to_episodes")}</Text>
+          </Pressable>
+          <Pressable testID="error-report" accessibilityRole="link" accessibilityLabel={t("error_report")} onPress={() => { if (dispatch) dispatch({ type: "sheet", sheet: { kind: "report", seriesId: sid, n } }); else setReportOpen(true); }} style={styles.link}>
+            <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.text, { color: c.accent, textDecorationLine: "underline" }]}>{t("error_report")}</Text>
+          </Pressable>
+        </View>
+        {sheets}
       </View>
     );
   }
 
-  const ctlBottom = Math.max(insets.bottom, space[3]);
-  const chromePointer = visible ? "box-none" : "none"; // hidden chrome stays in the accessibility tree but cannot be hit by touch
-  const epSpoken = t("player_h1", { n, title: episode.title ?? "" });
-  const capBottom = upNext ? ctlBottom + 200 : visible ? ctlBottom + dockH + space[3] : ctlBottom + space[6];
+  const epTitle = episode.title ?? "";
+  const visTitle = epTitle ? t("player_title", { n, title: epTitle }) : t("ep_label", { n });
+  const spokenTitle = epTitle ? t("player_h1", { n, title: epTitle }) : t("ep_label", { n });
+  const speed = state.settings.speed;
+  const chromePointer = visible ? "box-none" : "none"; // hidden chrome stays in the a11y tree but cannot be hit by touch
+  const chromeOn = !end; // the end beat replaces the chrome; the AI chip stays
+  const topPad = Math.max(insets.top, sp[2]);
+  const bottomPad = Math.max(insets.bottom, sp[3]);
+
+  // --- shared pieces (render order = focus order, H-a11y: Back, Speed, Play/Pause, -10, +10, rail, series title, Seek) ---
+  const topBar = (
+    <Animated.View style={[styles.topBar, { paddingTop: topPad, opacity: fade }]} pointerEvents={chromePointer}>
+      <View ref={backRef} collapsable={false}>
+        <Pressable testID="back" accessibilityRole="button" accessibilityLabel={t("player_back_aria")} onPress={() => { save(true); onBack(); }} {...focusProps} style={styles.iconBtn}>
+          <GlassIcon name="chevronLeft" size={24} />
+        </Pressable>
+      </View>
+      <Text testID="player-title" allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} numberOfLines={2} accessibilityRole="header" accessibilityLabel={spokenTitle} style={[typeScale.title3, styles.title]}>{visTitle}</Text>
+      {dispatch ? (
+        <Pressable testID="speed" accessibilityRole="button" accessibilityLabel={t("player_speed_aria", { speed: speedNumber(speed) })} onPress={() => openSheet({ kind: "playback" })} {...focusProps} style={styles.speedBtn}>
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.tag, { color: c.onVideo, fontSize: 14 }]}>{t("speed_value", { speed: speedNumber(speed) })}</Text>
+        </Pressable>
+      ) : null}
+    </Animated.View>
+  );
+  const playLabel = t(isPlaying ? "player_pause" : "player_play");
+  const centre = ui === "paused" && chromeOn ? (
+    <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="box-none" testID="centre-controls">
+      <View style={styles.centreRow} pointerEvents="box-none">
+        <RoundButton testID="back10" label={t("player_back10_aria")} icon="chevronLeft" onPress={() => seekToSec(seekTarget(timeRef.current, -10, durRef.current))} focusProps={focusProps} />
+        <RoundButton testID="play-centre" label={playLabel} icon={isPlaying ? "pause" : "play"} big onPress={() => { poke(); toggle(); }} focusProps={focusProps} />
+        <RoundButton testID="fwd10" label={t("player_fwd10_aria")} icon="chevronRight" onPress={() => seekToSec(seekTarget(timeRef.current, 10, durRef.current))} focusProps={focusProps} />
+      </View>
+    </View>
+  ) : null;
+  const railView = chromeOn ? (
+    <Animated.View accessibilityRole="toolbar" accessibilityLabel={t("rail_actions_aria")} style={[tablet ? styles.railTablet : [styles.rail, { bottom: bottomPad + 150 }], { opacity: fade }]} pointerEvents={chromePointer} testID="rail">
+      {railItems({ shareUrl: NATIVE_SHARE_URL }).map((k) => {
+        const it = rail[k];
+        return <RailButton key={k} testID={`rail-${k}`} label={it.label} accessibleName={it.name} icon={RAIL_ICON[k]} on={it.on} onPress={it.press} focusProps={focusProps} />;
+      })}
+    </Animated.View>
+  ) : null;
+  const seriesLink = detail && dispatch ? (
+    <Pressable testID="series-link" accessibilityRole="link" accessibilityLabel={detail.title} onPress={() => { save(true); dispatch({ type: "push", screen: { name: "series", seriesId: sid } }); }} {...focusProps} style={styles.seriesLink}>
+      <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} numberOfLines={2} style={[typeScale.section, { color: c.onVideo, flexShrink: 1 }]}>{detail.title}</Text>
+      <GlassIcon name="chevronRight" size={20} />
+    </Pressable>
+  ) : null;
+  const meta = detail ? (
+    <View style={styles.metaRow}>
+      {detail.meta.genre ? <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.tag, styles.chip]}>{detail.meta.genre}</Text> : null}
+      <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.meta, { color: c.onVideo }]}>{t("player_ep_of", { n, total: detail.total })}</Text>
+    </View>
+  ) : null;
+  const seek = <SeekBar src={timeSrc} duration={duration} onSeek={seekToSec} onScrub={(on) => { scrubbing.current = on; blockBack(on); if (on) poke(); }} showTime={!tablet} />;
+  const endBeat = end ? (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID={`end-${end}`}>
+      {end === "upnext" ? (
+        <UpNext seriesId={sid} n={n}
+          onPlayNext={() => { setEnd(null); onEnded(n, false); }}
+          onReplay={(m: number) => { if (m === n) { ended.current = false; setEnd(null); player.replay(); } else { setEnd(null); onPickEpisode?.(m); } }}
+          onClose={() => { setEnd(null); setShown(true); }} />
+      ) : (
+        <EndCard seriesId={sid} n={n}
+          onPlayNext={(m: number) => { setEnd(null); onPickEpisode?.(m); }}
+          onReplay={(m: number) => { if (m === n) { ended.current = false; setEnd(null); player.replay(); } else { setEnd(null); onPickEpisode?.(m); } }}
+          onClose={() => onBack()} />
+      )}
+    </View>
+  ) : null;
+
+  const video = (
+    <>
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={tablet ? "contain" : width / height <= 0.75 ? "cover" : "contain"} nativeControls={false} accessible={false} importantForAccessibility="no" />
+      <View style={StyleSheet.absoluteFill} {...swipePan.panHandlers}>
+        {visible ? (
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (tapAction(visible) === "toggle") { poke(); toggle(); } }} accessible={false} importantForAccessibility="no" testID="tap-area" />
+        ) : (
+          <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={t("player_show_controls_aria")} onPress={poke} testID="show-controls" />
+        )}
+      </View>
+      {ui === "buffering" ? <Buffering reduceMotion={reduceMotion} loaded={bufSrc} duration={duration} /> : null}
+      {!visible && ui === "chrome-hidden" ? <ProgressLine src={timeSrc} duration={duration} label={t("player_progress_aria", { n })} /> : null}
+      <Captions src={timeSrc} cues={cues} on={ccMode === "on"} size={state.settings.captionSize} bottom={end ? 220 : tablet ? 72 : visible ? bottomPad + 150 : bottomPad + sp[6]} />
+    </>
+  );
+
+  if (tablet) {
+    const TOP = topPad + hit.min + sp[4], BOTTOM = bottomPad + 72;
+    const box = videoBox({ width, height, top: TOP, bottom: BOTTOM, side: TABLET_RAIL + sp[6] });
+    return (
+      <View style={styles.root} testID="player-root">
+        {topBar}
+        <View style={{ position: "absolute", top: TOP, left: (width - box.w) / 2, width: box.w, height: box.h, borderRadius: r.lg, overflow: "hidden", backgroundColor: c.bg }}>
+          {video}
+          <View style={styles.aiTablet} pointerEvents="none"><AiChip size="lg" /></View>
+          {centre}
+          {chromeOn ? <Animated.View style={[styles.seekTablet, { opacity: fade }]} pointerEvents={chromePointer}>{seek}</Animated.View> : null}
+          {endBeat}
+        </View>
+        {railView ? <View style={{ position: "absolute", left: (width + box.w) / 2 + sp[4], top: TOP + box.h / 2 }} pointerEvents="box-none">{railView}</View> : null}
+        {chromeOn ? (
+          <Animated.View style={[styles.infoTablet, { top: TOP + box.h + sp[3], left: (width - box.w) / 2, width: box.w, opacity: fade }]} pointerEvents={chromePointer}>
+            {seriesLink}
+            {meta}
+            <TimeText src={timeSrc} duration={duration} />
+          </Animated.View>
+        ) : null}
+        {sheets}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root} testID="player-root">
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit={cover ? "cover" : "contain"} nativeControls={false} accessible={false} importantForAccessibility="no" />
-      <View style={StyleSheet.absoluteFill} {...swipePan.panHandlers}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => { if (tapAction(visible) === "reveal") poke(); else { poke(); toggle(); } }} accessible={false} importantForAccessibility="no" testID="tap-area" />
-      </View>
-
-      {!ready ? (
-        <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none" accessible accessibilityLabel={t("player_loading_video_native")} testID="player-loading">
-          <ActivityIndicator color="#ffffff" />
-        </View>
-      ) : null}
-
-      <HiddenLine src={timeSrc} duration={duration} fade={fade} />
-
-      {/* top bar: glass back button (fades with the chrome) */}
-      <Animated.View style={[styles.top, { paddingTop: insets.top, opacity: fade }]} pointerEvents={chromePointer}>
-        <View ref={backRef} collapsable={false}>
-          <Pressable testID="back" accessibilityRole="button" accessibilityLabel={t("player_back_aria")} onPress={() => { save(true); onBack(); }} style={{ minHeight: MIN_TOUCH, minWidth: MIN_TOUCH }}>
-            <GlassSurface tint="dark" radius={R.pill} elevation={1} contentStyle={styles.backIn}>
-              <GlassIcon name="chevronLeft" size={18} />
-              <GlassText variant="subhead" style={{ fontWeight: "700" }}>{t("player_back")}</GlassText>
-            </GlassSurface>
-          </Pressable>
-        </View>
-      </Animated.View>
-
-      {/* AI disclosure: ALWAYS visible (never fades), one line on the right so it stays above the burned-in label (video y ~12-15 %, left side) */}
-      <View style={[styles.aiWrap, { top: insets.top + 2 }]} pointerEvents="none" accessible accessibilityLabel={`${t("ai_badge")}. ${epSpoken}`}>
-        <GlassSurface tint="dark" radius={R.md} elevation={0} blur={false} contentStyle={{ paddingHorizontal: space[3], paddingVertical: space[1] + 2 }}>
-          <GlassText variant="caption" testID="ai-badge" style={{ fontWeight: "800", letterSpacing: 1 }}>{t("ai_badge")}</GlassText>
-        </GlassSurface>
-      </View>
-
-      <Captions src={timeSrc} cues={cues} on={ccMode === "on"} bottom={capBottom} />
-
-      {/* right rail: above the dock, hides with it, stays in the accessibility tree */}
-      {!upNext ? (
-        <Animated.View style={[styles.rail, { bottom: ctlBottom + dockH + space[3], opacity: fade }]} pointerEvents={chromePointer} testID="rail">
-          <RailButton testID="rail-like" label={t("player_rail_like")} icon="heart" on={liked} onPress={onLike} />
-          <RailButton testID="rail-mylist" label={t("player_rail_mylist")} icon="bookmark" on={onList} onPress={onMyList} />
-          <RailButton testID="rail-share" label={t("player_rail_share")} icon="share" onPress={onShare} />
-          <RailButton testID="rail-episodes" label={t("player_rail_episodes")} icon="list" onPress={onEpisodes} />
-          <RailButton testID="rail-report" label={t("report_btn")} accessibleName={t("report_open")} icon="alert" onPress={() => { poke(); setReportOpen(true); }} />
+      {video}
+      {topBar}
+      {/* AI disclosure: ALWAYS visible in all 7 states (never fades) */}
+      <View style={[styles.aiPhone, { top: topPad + hit.min + sp[1] }]} pointerEvents="none" testID="ai-badge"><AiChip size="lg" /></View>
+      {centre}
+      {railView}
+      {chromeOn ? (
+        <Animated.View style={[styles.dock, { paddingBottom: bottomPad, opacity: fade }]} pointerEvents={chromePointer}>
+          {seriesLink}
+          {meta}
+          <View style={styles.dockRow}>
+            {ui !== "paused" ? <RoundButton testID="play" label={playLabel} icon={isPlaying ? "pause" : "play"} onPress={() => { poke(); toggle(); }} focusProps={focusProps} /> : null}
+            <View style={{ flex: 1 }}>{seek}</View>
+          </View>
         </Animated.View>
       ) : null}
-      {epsOpen ? <EpisodesSheet visible currentN={n} onClose={() => setEpsOpen(false)} onPick={(k) => { setEpsOpen(false); setUpNext(null); onPickEpisode?.(k); }} /> : null}
-
-      {reportOpen ? <ReportSheet visible episodeN={n} onClose={() => setReportOpen(false)} /> : null}
-
-      {upNext ? (
-        <UpNextCard
-          plan={upNext} bottom={ctlBottom} paused={epsOpen || reportOpen || suspended}
-          onGo={() => onEnded(n, false)}
-          onCancel={() => { setUpNext(null); setShown(true); announce(t("player_up_next_cancelled", { n })); }}
-        />
-      ) : (
-        <Animated.View style={[styles.bottom, { paddingBottom: ctlBottom, opacity: fade }]} pointerEvents={chromePointer}>
-          <GlassSurface tint="dark" radius={R.xl} elevation={2} onLayout={(e: LayoutChangeEvent) => setDockH(e.nativeEvent.layout.height)} contentStyle={{ padding: space[3], gap: space[2] }}>
-            <GlassText variant="footnote" muted accessible accessibilityRole="header" accessibilityLabel={epSpoken}>{t("ep_label_title", { n, title: episode.title ?? "" })}</GlassText>
-            <SeekBar src={timeSrc} duration={duration} onSeek={seekToSec} onScrub={(on) => { scrubbing.current = on; }} />
-            <View style={styles.row}>
-              <DockButton testID="play" label={t(isPlaying ? "player_pause" : "player_play")} icon={isPlaying ? "pause" : "play"} onPress={() => { poke(); toggle(); }} />
-              <DockButton testID="mute" label={t(state.settings.muted ? "player_unmute" : "player_mute")} oneLine onPress={() => { poke(); store.update((s) => setSetting(s, "muted", !s.settings.muted)); }} />
-              <DockButton testID="cc" label="CC" accessibleName={t("player_captions_name")} selected={ccMode === "on"} disabled={ccMode === "unavailable"}
-                onPress={() => { poke(); if (ccMode === "unavailable") announce(t("player_captions_unavailable")); else store.update((s) => setSetting(s, "captions", !s.settings.captions)); }} />
-              {!isLast ? <DockButton testID="next" label={t("player_next")} accessibleName={t("player_next_aria")} icon="chevronRight" iconAfter onPress={goNext} /> : null}
-            </View>
-          </GlassSurface>
-        </Animated.View>
-      )}
+      {endBeat}
+      {sheets}
     </View>
   );
 }
 
-/** Captions read the time source themselves, so a tick re-renders only this view. Scrim per GLASS.md contrast contract (white on 72% black = 9:1). */
-const Captions = memo(function Captions({ src, cues, on, bottom }: { src: TimeSource; cues: ReturnType<typeof parseVtt>; on: boolean; bottom: number }) {
+type FocusProps = { onFocus: () => void; onBlur: () => void };
+
+/** Captions read the time source themselves. Size from settings.captionSize, independent of system text size (multiplier 1). */
+const Captions = memo(function Captions({ src, cues, on, size, bottom }: { src: TimeSource; cues: ReturnType<typeof parseVtt>; on: boolean; size: unknown; bottom: number }) {
   const time = useTime(src);
   const caption = on ? activeCueText(cues, time) : "";
   if (!caption) return null;
   return (
     <View style={[styles.capWrap, { bottom }]} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <GlassText style={styles.cap} testID="caption" color="#ffffff">{caption}</GlassText>
+      <Text testID="caption" allowFontScaling maxFontSizeMultiplier={1} style={[typeScale.textLg, captionText(size), styles.cap]}>{caption}</Text>
     </View>
   );
 });
 
-/** Thin progress line shown while the chrome is hidden. */
-const HiddenLine = memo(function HiddenLine({ src, duration, fade }: { src: TimeSource; duration: number; fade: Animated.Value }) {
+/** Thin progress line while the chrome is hidden (spec: progressbar "Episode 2 progress"). */
+const ProgressLine = memo(function ProgressLine({ src, duration, label }: { src: TimeSource; duration: number; label: string }) {
   const time = useTime(src);
   const pct = duration ? clamp(time / duration, 0, 1) * 100 : 0;
   return (
-    <Animated.View pointerEvents="none" style={[styles.line, { bottom: 0, opacity: fade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]} accessible={false} importantForAccessibility="no">
-      <View style={{ height: 3, width: `${pct}%`, backgroundColor: "rgba(255,255,255,0.9)" }} />
-    </Animated.View>
+    <View pointerEvents="none" style={styles.line} accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }} testID="progress-line">
+      <View style={{ height: 3, width: `${pct}%`, backgroundColor: c.progressFill }} />
+    </View>
   );
 });
 
-/** Rail tile: icon over a visible caption (wraps at large text). Name starts with the caption; selected = filled icon + state (not colour only). Tint-only glass (blur budget). */
-const RailButton = memo(function RailButton({ label, accessibleName, icon, on, onPress, testID }: { label: string; accessibleName?: string; icon: GlassIconName; on?: boolean; onPress: () => void; testID: string }) {
-  const toggle = on !== undefined;
+/** Buffering: status "Loading video" (visually hidden text), spinner (static ring with Reduce Motion), "Loaded" bar. */
+function Buffering({ reduceMotion, loaded, duration }: { reduceMotion: boolean; loaded: TimeSource; duration: number }) {
+  const buf = useTime(loaded);
+  const pct = duration ? clamp(buf / duration, 0, 1) * 100 : 0;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibleName ?? label} accessibilityState={toggle ? { selected: on } : undefined} onPress={onPress}
-      style={({ pressed }) => [{ minWidth: 60, maxWidth: 96, minHeight: 48, opacity: pressed ? 0.75 : 1 }]}>
-      <GlassSurface tint="dark" radius={R.lg} elevation={1} blur={false} contentStyle={{ minHeight: 56, minWidth: 60, paddingHorizontal: space[2], paddingVertical: space[2], alignItems: "center", justifyContent: "center", gap: 2 }}>
-        <GlassIcon name={icon} size={24} filled={!!on} color={on && icon === "heart" ? "#ffb5b8" : "#ffffff"} />
-        <GlassText variant="caption" style={{ fontWeight: "700", textAlign: "center" }}>{label}</GlassText>
-      </GlassSurface>
-    </Pressable>
-  );
-});
-
-/** Dock button on glass: >= 44 pt, label always visible, accessible name starts with the visible text (or is the static CC name). */
-const DockButton = memo(function DockButton({ label, accessibleName, icon, iconAfter, selected, disabled, oneLine, onPress, testID }: {
-  label: string; accessibleName?: string; icon?: "play" | "pause" | "chevronRight"; iconAfter?: boolean; selected?: boolean; disabled?: boolean; oneLine?: boolean; onPress: () => void; testID: string;
-}) {
-  const fg = selected ? "#0d0b12" : "#ffffff";
-  const ic = icon ? <GlassIcon name={icon} size={18} color={fg} /> : null;
-  return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibleName ?? label} accessibilityState={{ selected: !!selected, disabled: !!disabled }}
-      onPress={onPress} style={({ pressed }) => [styles.btn, selected && styles.btnOn, pressed && { opacity: 0.7 }, disabled && { opacity: 0.5 }]}>
-      {!iconAfter ? ic : null}
-      <GlassText variant="subhead" color={fg} numberOfLines={oneLine ? 1 : undefined} adjustsFontSizeToFit={oneLine} minimumFontScale={0.8} style={{ fontWeight: "700", flexShrink: 1 }}>{label}</GlassText>
-      {iconAfter ? ic : null}
-    </Pressable>
-  );
-});
-
-/**
- * 3 s glass card: next episode, progress ring, cancel. Reduce Motion: static text, no ring animation, still advances.
- * The timer belongs to this card only: it stops while the Episodes sheet or the paywall is open (`paused`), when the card is
- * dismissed, and when the episode changes (the player remounts), so it can never fire a stale advance (NS-3).
- * `plan.auto === false` (Settings: autoplay off): no timer at all, the viewer chooses.
- */
-function UpNextCard({ plan, bottom, paused, onGo, onCancel }: { plan: UpNextPlan; bottom: number; paused: boolean; onGo: () => void; onCancel: () => void }) {
-  const [secs, setSecs] = useState(countdownSecs(0));
-  const prog = useRef(new Animated.Value(0)).current;
-  const go = useRef(onGo); go.current = onGo;
-  const fired = useRef(false);
-  useEffect(() => { AccessibilityInfo.announceForAccessibility(t("player_up_next_announce", { title: plan.title })); }, [plan]);
-  useEffect(() => {
-    if (!plan.auto || paused) return;
-    const start = Date.now();
-    prog.setValue(0);
-    const done = setTimeout(() => { if (!fired.current) { fired.current = true; go.current(); } }, plan.ms);
-    let tick: ReturnType<typeof setInterval> | undefined;
-    if (plan.animate) {
-      Animated.timing(prog, { toValue: 1, duration: plan.ms, easing: (x) => x, useNativeDriver: false }).start();
-      tick = setInterval(() => setSecs(countdownSecs(Date.now() - start)), 250);
-    }
-    return () => { clearTimeout(done); if (tick) clearInterval(tick); prog.stopAnimation(); };
-  }, [plan, prog, paused]);
-  const size = 56, stroke = 5, rad = (size - stroke) / 2, circ = 2 * Math.PI * rad;
-  const src = posterSource(plan.poster);
-  const title = t("player_up_next", { title: plan.title });
-  return (
-    <View style={[styles.bottom, { paddingBottom: bottom }]} pointerEvents="box-none" testID="up-next">
-      <GlassSurface tint="dark" radius={R.xl} elevation={3} contentStyle={{ padding: space[4], gap: space[3] }}>
-        <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
-          {src ? <Image source={src} accessible={false} style={{ width: 48, height: 72, borderRadius: R.sm }} /> : null}
-          <View style={{ flex: 1, gap: 2 }} accessible accessibilityRole="header" accessibilityLabel={`${title}. ${t("player_up_next_ep", { n: plan.n })}${plan.locked ? ". " + t("paywall_locked_word") : ""}`}>
-            <GlassText variant="headline">{title}</GlassText>
-            <GlassText variant="caption" muted>{t("player_up_next_ep", { n: plan.n })}</GlassText>
-            {plan.locked ? <GlassTag kind="locked" /> : null}
-          </View>
-          {plan.animate ? (
-            <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }} accessible={false} importantForAccessibility="no">
-              <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-                <Circle cx={size / 2} cy={size / 2} r={rad} stroke="rgba(255,255,255,0.28)" strokeWidth={stroke} fill="none" />
-                <AnimatedCircle cx={size / 2} cy={size / 2} r={rad} stroke="#ffffff" strokeWidth={stroke} fill="none" strokeLinecap="round"
-                  strokeDasharray={`${circ}`} strokeDashoffset={prog.interpolate({ inputRange: [0, 1], outputRange: [circ, 0] })}
-                  rotation={-90} originX={size / 2} originY={size / 2} />
-              </Svg>
-              <GlassText variant="headline">{secs}</GlassText>
-            </View>
-          ) : null}
-        </View>
-        {plan.auto && !plan.animate ? <GlassText variant="caption" muted>{t("player_up_next_in_still")}</GlassText> : null}
-        <View style={{ flexDirection: "row", gap: space[2] }}>
-          <GlassButton testID="up-next-cancel" label={t("player_up_next_cancel")} accessibilityHint={t("player_up_next_cancel_hint")} variant="secondary" onPress={onCancel} style={{ flex: 1 }} />
-          <GlassButton testID="up-next-go" label={t(plan.locked ? "player_up_next_unlock" : "player_up_next_play")} onPress={() => { if (!fired.current) { fired.current = true; onGo(); } }} style={{ flex: 1 }} />
-        </View>
-      </GlassSurface>
+    <View style={[StyleSheet.absoluteFill, styles.center]} pointerEvents="none" testID="player-loading">
+      <View accessible accessibilityRole="text" accessibilityLiveRegion="polite" accessibilityLabel={t("player_loading_video")}>
+        {reduceMotion ? <View style={styles.staticRing} /> : <ActivityIndicator size="large" color={c.onVideo} />}
+      </View>
+      <View style={styles.line} accessible accessibilityRole="progressbar" accessibilityLabel={t("player_loaded_aria")} accessibilityValue={{ min: 0, max: 100, now: Math.round(pct) }}>
+        <View style={{ height: 3, width: `${pct}%`, backgroundColor: c.progressFill }} />
+      </View>
     </View>
   );
 }
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Rail item: 48 pt circle + 12 pt label (wraps at large text). Toggles state selection by filled icon + state (not colour only). */
+const RailButton = memo(function RailButton({ label, accessibleName, icon, on, onPress, testID, focusProps }: { label: string; accessibleName?: string; icon: GlassIconName; on?: boolean; onPress: () => void; testID: string; focusProps: FocusProps }) {
+  const toggle = on !== undefined;
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibleName ?? label} accessibilityState={toggle ? { selected: on } : undefined} onPress={onPress} {...focusProps}
+      style={({ pressed }) => [styles.railBtn, pressed && { opacity: 0.75 }]}>
+      <View style={[styles.railCircle, on && icon !== "heart" && { backgroundColor: c.text }]}>
+        <GlassIcon name={icon} size={24} filled={!!on} color={on ? (icon === "heart" ? c.primary : c.bg) : c.onVideo} />
+      </View>
+      <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.tag, styles.textCenter, { color: c.onVideo }]}>{label}</Text>
+    </Pressable>
+  );
+});
+
+/** Round icon button (Play/Pause, -10, +10): >= 44 pt, name = the action. */
+function RoundButton({ label, icon, big, onPress, testID, focusProps }: { label: string; icon: GlassIconName; big?: boolean; onPress: () => void; testID: string; focusProps: FocusProps }) {
+  return (
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} {...focusProps}
+      style={({ pressed }) => [big ? styles.roundBig : styles.round, pressed && { backgroundColor: c.surface2 }]}>
+      <GlassIcon name={icon} size={big ? 32 : 24} color={c.onVideo} />
+    </Pressable>
+  );
+}
+
+function TimeText({ src, duration }: { src: TimeSource; duration: number }) {
+  const time = useTime(src);
+  return <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} accessible={false} importantForAccessibility="no" style={[typeScale.text, { color: c.onVideo, marginLeft: "auto" }]}>{formatTime(time)} / {formatTime(duration)}</Text>;
+}
 
 /**
  * Seek bar. The bar View is the only touch target (children have pointerEvents none), so locationX is always relative to the bar
- * and grabbing the thumb no longer jumps the position (NS-1). A tap seeks on release; a drag scrubs live.
+ * and grabbing the thumb does not jump the position (NS-1). A tap seeks on release; a drag scrubs live (edge-swipe back blocked meanwhile).
  */
-function SeekBar({ src, duration, onSeek, onScrub }: { src: TimeSource; duration: number; onSeek: (sec: number) => void; onScrub: (on: boolean) => void }) {
+function SeekBar({ src, duration, onSeek, onScrub, showTime }: { src: TimeSource; duration: number; onSeek: (sec: number) => void; onScrub: (on: boolean) => void; showTime: boolean }) {
   const time = useTime(src);
   const w = useRef(1);
   const dur = useRef(duration); dur.current = duration;
@@ -443,6 +525,7 @@ function SeekBar({ src, duration, onSeek, onScrub }: { src: TimeSource; duration
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
+    onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: () => { moved.current = false; onScrub(true); },
     onPanResponderMove: (e, g) => { if (!moved.current && Math.abs(g.dx) < 3) return; moved.current = true; onSeek(at(e.nativeEvent.locationX)); },
     onPanResponderRelease: (e) => { if (!moved.current) onSeek(at(e.nativeEvent.locationX)); onScrub(false); },
@@ -467,27 +550,46 @@ function SeekBar({ src, duration, onSeek, onScrub }: { src: TimeSource; duration
         <View style={styles.track} pointerEvents="none"><View style={[styles.fill, { width: `${pct}%` }]} /></View>
         <View style={[styles.thumb, { left: `${pct}%` }]} pointerEvents="none" />
       </View>
-      <GlassText variant="caption" style={{ textAlign: "right" }} accessible={false} importantForAccessibility="no">{formatTime(time)} / {formatTime(duration)}</GlassText>
+      {showTime ? <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.meta, { color: c.onVideo, textAlign: "right" }]} accessible={false} importantForAccessibility="no">{formatTime(time)} / {formatTime(duration)}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#000" },
-  center: { alignItems: "center", justifyContent: "center", padding: space[6] },
-  top: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: space[4], flexDirection: "row", justifyContent: "flex-start", alignItems: "flex-start" },
-  aiWrap: { position: "absolute", right: space[4], maxWidth: "50%" },
-  backIn: { flexDirection: "row", alignItems: "center", gap: space[1], paddingHorizontal: space[3], minHeight: MIN_TOUCH },
-  bottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space[3] },
-  line: { position: "absolute", left: 0, right: 0, backgroundColor: "rgba(255,255,255,0.25)" },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
-  btn: { flexGrow: 1, flexBasis: 72, minHeight: MIN_TOUCH, minWidth: MIN_TOUCH, borderRadius: R.pill, paddingHorizontal: space[3], paddingVertical: space[1], flexDirection: "row", gap: space[1], alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.14)", borderWidth: 1, borderColor: "rgba(255,255,255,0.28)" },
-  btnOn: { backgroundColor: "#ffffff", borderColor: "#ffffff" },
+  root: { flex: 1, backgroundColor: c.black },
+  center: { alignItems: "center", justifyContent: "center", padding: sp[6] },
+  textCenter: { textAlign: "center" },
+  topBar: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: sp[4], flexDirection: "row", alignItems: "center", gap: sp[2], backgroundColor: c.scrimTop },
+  title: { flex: 1, color: c.onVideo },
+  iconBtn: { minWidth: hit.min, minHeight: hit.min, alignItems: "center", justifyContent: "center" },
+  speedBtn: { minHeight: hit.min, minWidth: 56, paddingHorizontal: sp[3], borderRadius: r.pill, borderWidth: 1, borderColor: c.border, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  aiPhone: { position: "absolute", left: sp[4] },
+  aiTablet: { position: "absolute", top: sp[3], left: sp[3] },
+  centreRow: { flexDirection: "row", alignItems: "center", gap: sp[6] },
+  round: { minWidth: 56, minHeight: 56, borderRadius: r.pill, backgroundColor: c.scrimChip, alignItems: "center", justifyContent: "center" },
+  roundBig: { minWidth: 72, minHeight: 72, borderRadius: r.pill, backgroundColor: c.scrimChip, alignItems: "center", justifyContent: "center" },
+  rail: { position: "absolute", right: sp[3], gap: sp[3], alignItems: "center" },
+  railTablet: { gap: sp[3], alignItems: "center", transform: [{ translateY: -180 }] },
+  railBtn: { minWidth: 64, minHeight: 60, alignItems: "center", gap: 3 },
+  railCircle: { minWidth: 48, minHeight: 48, borderRadius: r.pill, backgroundColor: c.surface, alignItems: "center", justifyContent: "center" },
+  dock: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: sp[4], paddingTop: sp[6], gap: sp[2], backgroundColor: c.scrimBottom },
+  dockRow: { flexDirection: "row", alignItems: "center", gap: sp[3] },
+  seriesLink: { minHeight: hit.min, flexDirection: "row", alignItems: "center", gap: 2, alignSelf: "flex-start" },
+  metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[2] },
+  chip: { color: c.onVideo, paddingHorizontal: 9, paddingVertical: 3, borderRadius: r.pill, borderWidth: 1, borderColor: c.border },
+  infoTablet: { position: "absolute", flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: sp[3] },
+  seekTablet: { position: "absolute", left: sp[4], right: sp[4], bottom: sp[2] },
+  errorBox: { width: "100%", maxWidth: 360, gap: sp[4], padding: sp[6], borderRadius: r.xl, backgroundColor: c.surface },
+  pill: { minHeight: hit.btnLg, borderRadius: r.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: sp[4] },
+  primary: { backgroundColor: c.primary },
+  secondary: { backgroundColor: c.surface2, borderWidth: 1, borderColor: c.border },
+  link: { minHeight: hit.min, alignItems: "center", justifyContent: "center" },
+  line: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(255,255,255,0.25)" },
+  staticRing: { width: 40, minHeight: 40, borderRadius: r.pill, borderWidth: 4, borderColor: c.onVideo },
   capWrap: { position: "absolute", left: 72, right: 72, alignItems: "center" }, // 72 pt side margins keep captions clear of the right rail
-  rail: { position: "absolute", right: space[3], gap: space[2], alignItems: "center" },
-  cap: { backgroundColor: "rgba(0,0,0,0.72)", fontSize: 18, lineHeight: 24, fontWeight: "600", textAlign: "center", maxWidth: "100%", paddingHorizontal: 10, paddingVertical: 4, borderRadius: R.sm, overflow: "hidden" },
+  cap: { color: c.onVideo, backgroundColor: c.scrimChip, textAlign: "center", maxWidth: "100%", paddingHorizontal: 10, paddingVertical: 4, borderRadius: r.sm, overflow: "hidden" },
   barHit: { height: 48, justifyContent: "center" },
   track: { height: 6, backgroundColor: "rgba(255,255,255,0.45)", borderRadius: 3, overflow: "hidden" },
-  fill: { height: 6, backgroundColor: "#ffffff" },
-  thumb: { position: "absolute", width: 18, height: 18, borderRadius: 9, marginLeft: -9, backgroundColor: "#ffffff", top: 15 },
+  fill: { height: 6, backgroundColor: c.progressFill },
+  thumb: { position: "absolute", width: 18, height: 18, borderRadius: 9, marginLeft: -9, backgroundColor: c.progressFill, top: 15 },
 });
