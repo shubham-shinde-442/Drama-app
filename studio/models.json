@@ -1,0 +1,1034 @@
+[
+ {
+  "id": "z-image-turbo",
+  "stage": "refs",
+  "repo": "Tongyi-MAI/Z-Image-Turbo",
+  "files": [
+   "transformer/*",
+   "text_encoder/*",
+   "vae/*"
+  ],
+  "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+  "size_gb": 20.6,
+  "vram_gb": 16,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/Tongyi-MAI/Z-Image/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (refs winner). 6B, 8 steps. AA T2I open-weights Elo 936 (rank 20-22, 2026-12-06). bf16 fits 24 GB. Read: GitHub LICENSE (plain Apache-2.0) + HF tag. size = transformer+Qwen3-4B encoder+VAE (approx)."
+ },
+ {
+  "id": "qwen-image-2512",
+  "stage": "refs",
+  "repo": "Qwen/Qwen-Image-2512",
+  "files": [
+   "ComfyUI fp8 transformer",
+   "Qwen2.5-VL-7B encoder",
+   "vae"
+  ],
+  "revision": "25468b98e3276ca6700de15c6628e51b7de54a26",
+  "size_gb": 30,
+  "vram_gb": 24,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/QwenLM/Qwen-Image/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (refs). Same stack as Qwen-Image-Edit-2511 (shared encoder/VAE). 20B; fp8 + encoder offload or GGUF Q8 for 24 GB. Read: GitHub LICENSE Apache-2.0 + HF tag. Full repo 57.7 GB; fp8 subset ~30 GB (approx)."
+ },
+ {
+  "id": "ming-image-0.2-design",
+  "stage": "refs",
+  "repo": "inclusionAI/Ming-Image-0.2-Design",
+  "files": [
+   "transformer/*",
+   "mllm/*",
+   "connector/*",
+   "mlp/*",
+   "vae/*"
+  ],
+  "revision": "main",
+  "size_gb": 52.9,
+  "vram_gb": 80,
+  "licence": "MIT",
+  "licence_url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP/TRY (refs). #1 open weights AA T2I v2.1 (Elo 1093, Nov 2026) but a design-focused model; card validates only one 80 GiB GPU. 24 GB fit needs community GGUF (roman220220/Ming-Image-0.2-Design-GGUF, not checked) or Comfy-Org/Ming-Image. Read: LICENSE (MIT)."
+ },
+ {
+  "id": "hidream-o1-image",
+  "stage": "refs",
+  "repo": "HiDream-ai/HiDream-O1-Image",
+  "files": [
+   "*"
+  ],
+  "revision": "0b0901d99f200389e138c61946af1185f5f49a13",
+  "size_gb": 35.2,
+  "vram_gb": null,
+  "licence": "MIT (+ Gemma Terms for the Gemma text model)",
+  "licence_url": "https://huggingface.co/HiDream-ai/HiDream-O1-Image",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2. Card: \"models are licensed under MIT License\" but requires Gemma weights under Gemma Terms (not read). AA Elo 978. Card claims #8 in AA arena; live AA page shows rank 12-18: trust the live page."
+ },
+ {
+  "id": "flux2-klein-4b",
+  "stage": "refs",
+  "repo": "black-forest-labs/FLUX.2-klein-4B",
+  "files": [
+   "*"
+  ],
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "size_gb": 23.7,
+  "vram_gb": 13,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/blob/main/LICENSE.md",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP for refs and keyframes (multi-reference editing). AA Elo 838. Read: LICENSE.md Apache-2.0; card: \"Open weights available for commercial use under the Apache 2.0 license\". Not gated."
+ },
+ {
+  "id": "flux3-image-klein",
+  "stage": "refs",
+  "repo": "black-forest-labs/flux-3-image-klein",
+  "files": [
+   "*"
+  ],
+  "revision": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+  "size_gb": 43.3,
+  "vram_gb": 26,
+  "licence": "FLUX Kommunity License",
+  "licence_url": "https://huggingface.co/black-forest-labs/flux-3-image-klein/blob/main/LICENSE.md",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "NOT USED YET. AA Elo 1039 (rank 3-5). Gated; licence text not readable without login. Model page: commercial output only for \"Qualifying Users with less than US$5M\" revenue. Peak 25-31 GB on B200 at 1024px: tight on 24 GB. Owner must accept gate and read LICENSE.md."
+ },
+ {
+  "id": "qwen-image-2.1",
+  "stage": "refs",
+  "repo": "Qwen/Qwen-Image-2.1",
+  "files": [],
+  "revision": "d26bb61231c349cf6b7896fa83353113880e1ba3",
+  "size_gb": 33.1,
+  "vram_gb": null,
+  "licence": "Qwen Research License",
+  "licence_url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Read: \"FOR NON-COMMERCIAL PURPOSES ONLY\". Also -Turbo and -PE-I2I/T2I."
+ },
+ {
+  "id": "flux2-dev",
+  "stage": "refs",
+  "repo": "black-forest-labs/FLUX.2-dev",
+  "files": [],
+  "revision": "e8af80c9dd820ab07ee4171d024f03e5c4b3024b",
+  "size_gb": 177.6,
+  "vram_gb": null,
+  "licence": "FLUX Non-Commercial License",
+  "licence_url": "https://huggingface.co/black-forest-labs/FLUX.2-dev",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. HF licence tag flux-non-commercial-license; FLUX.2 klein 9B same. (Text not read: gated; non-commercial by name.)"
+ },
+ {
+  "id": "minimax-h3-image",
+  "stage": "refs",
+  "repo": "MiniMaxAI/MiniMax-H3-Image",
+  "files": [],
+  "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+  "size_gb": 204.0,
+  "vram_gb": null,
+  "licence": "MiniMax-H3-Image Community License",
+  "licence_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. AA Elo 1065 (#2 open). Licence excludes EU, UK, South Korea, USA; outputs may not be displayed outside the territory. Our clips reach those markets via TikTok/Reels."
+ },
+ {
+  "id": "hunyuanimage-3",
+  "stage": "refs",
+  "repo": "tencent/HunyuanImage-3.0",
+  "files": [],
+  "revision": "36f21fe74b65614451cc50ffd8a35a5f662dac70",
+  "size_gb": 168.7,
+  "vram_gb": null,
+  "licence": "Tencent Hunyuan Community License",
+  "licence_url": "https://huggingface.co/tencent/HunyuanImage-3.0/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Licence \"DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA\"; outputs may not be displayed outside Territory. 168 GB, does not fit."
+ },
+ {
+  "id": "qwen-image-edit-2511",
+  "stage": "keyframes",
+  "repo": "Qwen/Qwen-Image-Edit-2511",
+  "files": [
+   "ComfyUI fp8 or GGUF Q8 transformer",
+   "Qwen2.5-VL-7B encoder",
+   "vae"
+  ],
+  "revision": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "size_gb": 30,
+  "vram_gb": 24,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/QwenLM/Qwen-Image/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (keyframes winner). Multi-image reference editing (character + location refs). Card: \"Qwen-Image is licensed under Apache 2.0.\" Lightning LoRA lightx2v/Qwen-Image-Edit-2511-Lightning (Apache tag, not read). Fit: fp8 + encoder offload or unsloth GGUF."
+ },
+ {
+  "id": "omnigen2",
+  "stage": "keyframes",
+  "repo": "OmniGen2/OmniGen2",
+  "files": [
+   "*"
+  ],
+  "revision": "df5dca8a981d74e6c3af214c145f5c735fe72367",
+  "size_gb": 31.3,
+  "vram_gb": 17,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/OmniGen2/OmniGen2",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2. Card: \"licensed under Apache 2.0\" (tag+card only). AA Elo 701: weak quality."
+ },
+ {
+  "id": "infiniteyou",
+  "stage": "keyframes",
+  "repo": "ByteDance/InfiniteYou",
+  "files": [],
+  "revision": "8cb2ef6a573b70595de9e7c127de0c01e8833f61",
+  "size_gb": 43.2,
+  "vram_gb": null,
+  "licence": "CC-BY-NC-4.0",
+  "licence_url": "https://huggingface.co/ByteDance/InfiniteYou/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Card: \"for academic research purposes only\"; needs InsightFace + FLUX.1-dev (both non-commercial)."
+ },
+ {
+  "id": "instantid",
+  "stage": "keyframes",
+  "repo": "InstantX/InstantID",
+  "files": [],
+  "revision": "57b32dfee076092ad2930c71fd6d439c2c3b1820",
+  "size_gb": 4.2,
+  "vram_gb": null,
+  "licence": "Apache-2.0 (weights) + InsightFace antelopev2 (non-commercial)",
+  "licence_url": "https://huggingface.co/InstantX/InstantID",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Requires InsightFace antelopev2 face encoder, whose weights are non-commercial research only."
+ },
+ {
+  "id": "pulid",
+  "stage": "keyframes",
+  "repo": "guozinan/PuLID",
+  "files": [],
+  "revision": "492b1451255dc9d9bc3c857259690b5f8b998d4a",
+  "size_gb": 4.9,
+  "vram_gb": null,
+  "licence": "Apache-2.0 (weights) + InsightFace (non-commercial)",
+  "licence_url": "https://huggingface.co/guozinan/PuLID",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Depends on InsightFace ArcFace/antelopev2 (non-commercial) and EVA-CLIP; FLUX variant uses FLUX.1-dev (non-commercial)."
+ },
+ {
+  "id": "wan2.2-i2v-a14b",
+  "stage": "motion",
+  "repo": "Wan-AI/Wan2.2-I2V-A14B",
+  "files": [
+   "Comfy-Org/Wan_2.2_ComfyUI_Repackaged: wan2.2_i2v_high_noise_14B_fp8_scaled",
+   "wan2.2_i2v_low_noise_14B_fp8_scaled",
+   "umt5_xxl_fp8_e4m3fn_scaled",
+   "wan_2.1_vae"
+  ],
+  "revision": "206a9ee1b7bfaaf8f7e4d81335650533490646a3",
+  "size_gb": 36,
+  "vram_gb": 22,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (motion winner). 480p/720p I2V, first+last frame in ComfyUI. Read: GitHub LICENSE.txt Apache-2.0; card \"We claim no rights over the your generated contents\". Fits 24 GB with fp8 + block swap/offload (official bf16 needs 80 GB). Not on AA open list (older). fp8 sizes approx."
+ },
+ {
+  "id": "lightx2v-wan2.2-i2v-4step",
+  "stage": "motion",
+  "repo": "lightx2v/Wan2.2-Distill-Loras",
+  "files": [
+   "wan2.2_i2v_A14b_high_noise_lora_rank64_lightx2v_4step_1022.safetensors",
+   "wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors"
+  ],
+  "revision": "57adea585d1d21085e2dfc91ce3c7b646cdd9345",
+  "size_gb": 1.3,
+  "vram_gb": 0.5,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/lightx2v/Wan2.2-Distill-Loras",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "USE with Wan2.2 (4-step speed LoRA, ~5-10x faster). HF tag + badge Apache only; LICENSE file not in repo. Known side effect: weaker motion; owner A/B."
+ },
+ {
+  "id": "ltx-2.5",
+  "stage": "motion",
+  "repo": "Lightricks/LTX-2.5",
+  "files": [
+   "22B distilled int8/NVFP4 (ComfyUI) + Gemma text encoder"
+  ],
+  "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+  "size_gb": 40,
+  "vram_gb": 24,
+  "licence": "LTX-2.x Community License Agreement (amended 2026-11-11)",
+  "licence_url": "https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (motion; also audio-to-video, video-to-audio). AA I2V open weights Elo 912-916 (rank 4-5, the best commercially usable open model on that board). CONDITIONS (read): free only while annual revenue < $10,000,000 incl. affiliates; must keep watermark/provenance/latent disclosures and follow EU AI Act / California AI Transparency Act; licensor may restrict remotely; \"reasonable efforts to use the latest version\". Gated (auto). NVFP4 suits Blackwell. Size subset approx."
+ },
+ {
+  "id": "kandinsky-6.0-pro",
+  "stage": "motion",
+  "repo": "kandinskylab/Kandinsky-6.0-Pro-5s-Diffusers",
+  "files": [
+   "*"
+  ],
+  "revision": "7be18aed6fbd64653c0c4872fddfe4a3e3e109f5",
+  "size_gb": 90.0,
+  "vram_gb": null,
+  "licence": "MIT",
+  "licence_url": "https://github.com/kandinskylab/kandinsky-6/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2. 29B, 5 s clips with synced 44 kHz audio (TI2AV). Lite = 3B (26.7 GB repo). Read: GitHub LICENSE MIT; HF tag MIT (Pro is gated auto). Needs int8/GGUF community quants for 24 GB (kabachuha, realrebelai; not checked). No AA score found."
+ },
+ {
+  "id": "longcat-video",
+  "stage": "motion",
+  "repo": "meituan-longcat/LongCat-Video",
+  "files": [
+   "*"
+  ],
+  "revision": "03b55529b1d1d4045f5fbe14d65c8c6e8116b278",
+  "size_gb": 83.3,
+  "vram_gb": null,
+  "licence": "MIT",
+  "licence_url": "https://huggingface.co/meituan-longcat/LongCat-Video/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-3. 13.6B I2V/T2V/continuation. Read: LICENSE (MIT, Meituan). \"does not grant any rights to use Meituan trademarks or patents\"."
+ },
+ {
+  "id": "minimax-h3",
+  "stage": "motion",
+  "repo": "MiniMaxAI/MiniMax-H3",
+  "files": [],
+  "revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+  "size_gb": 498.5,
+  "vram_gb": null,
+  "licence": "MiniMax H3 Community License",
+  "licence_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Best open video on AA (Elo 1135) and derivatives Pika-H3-Flex / hyperflow-h3-flash inherit it. Read: Excluded Territories = EU, UK, Korea, USA; \"may not use ... display ... Outputs ... outside the Applicable Territory\"."
+ },
+ {
+  "id": "hunyuanvideo-1.5",
+  "stage": "motion",
+  "repo": "tencent/HunyuanVideo-1.5",
+  "files": [],
+  "revision": "9b49404b3f5df2a8f0b31df27a0c7ab872e7b038",
+  "size_gb": 371.8,
+  "vram_gb": null,
+  "licence": "Tencent Hunyuan Community License",
+  "licence_url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/blob/master/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Read: excludes EU, UK, South Korea; outputs may not be displayed outside Territory."
+ },
+ {
+  "id": "magi-2-preview",
+  "stage": "motion",
+  "repo": "sand-ai/MAGI-2-preview",
+  "files": [],
+  "revision": "2dea51b64db47ee5b4402d36fd90829a0c58913b",
+  "size_gb": 306.7,
+  "vram_gb": null,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/sand-ai/MAGI-2-preview",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "REJECT (hardware). 228 GB transformer + Qwen3.5-27B encoder; no 24 GB path. Card: \"Apache 2.0\"."
+ },
+ {
+  "id": "skyreels-v3",
+  "stage": "motion",
+  "repo": "Skywork/SkyReels-V3-R2V-14B",
+  "files": [],
+  "revision": "8df04fa97e062099633b366d19a6b0b2dabd5a69",
+  "size_gb": 51.8,
+  "vram_gb": null,
+  "licence": "Skywork Community License (PDF)",
+  "licence_url": "https://github.com/SkyworkAI/Skywork",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "NOT USED. README says \"supports commercial use\" but binding licence is a PDF I did not read. Also A2V-19B (talking)."
+ },
+ {
+  "id": "longcat-video-avatar-1.6",
+  "stage": "talk",
+  "repo": "meituan-longcat/LongCat-Video-Avatar-1.6",
+  "files": [
+   "Comfy-Org/LongCat-Video-Avatar: diffusion_models/longcat-avatar-1.6_int8_convrot.safetensors",
+   "loras/longcat-avatar-1.6_dmd_lora_rank128_bf16.safetensors",
+   "text_encoders/umt5_xxl_int8_convrot.safetensors",
+   "audio_encoders/whisper_large_v3_encoder_fp16.safetensors",
+   "vae/wan_2.1_vae.safetensors"
+  ],
+  "revision": "acfc628244201fc53fb6fe8a8903c5bac9bdf68f",
+  "size_gb": 24.6,
+  "vram_gb": 20,
+  "licence": "MIT",
+  "licence_url": "https://github.com/meituan-longcat/LongCat-Video/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (talk winner). Image+audio -> lip-synced video, single and multi-person, long videos. Card: \"The model weights are released under the MIT License.\" Read GitHub LICENSE MIT. Vendor arena: Elo 1068, 2nd of 6 (behind OmniHuman-2.0, ahead of Kling Avatar 2.0/HeyGen) - vendor-run, not independent. Comfy-Org repack = native ComfyUI. VRAM is an estimate for int8 at 480p-720p."
+ },
+ {
+  "id": "infinitetalk",
+  "stage": "talk",
+  "repo": "MeiGen-AI/InfiniteTalk",
+  "files": [
+   "Kijai/WanVideo_comfy: InfiniteTalk/Wan2_1-InfiniTetalk-Single_fp16.safetensors",
+   "Wan2.1-I2V-14B-480P fp8",
+   "umt5 fp8",
+   "chinese-wav2vec2-base"
+  ],
+  "revision": "d59847ebdacf19245bfca3fb23311c0cada8378a",
+  "size_gb": 25,
+  "vram_gb": 20,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/MeiGen-AI/InfiniteTalk/blob/main/LICENSE.txt",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (talk). Read: GitHub LICENSE.txt Apache-2.0; card \"We claim no rights over the your generated contents\". Kijai WanVideoWrapper fp8 + block swap fits 24 GB. Base Wan2.1-I2V-14B Apache. wav2vec2 audio encoder licence not read."
+ },
+ {
+  "id": "wan2.2-s2v-14b",
+  "stage": "talk",
+  "repo": "Wan-AI/Wan2.2-S2V-14B",
+  "files": [
+   "*"
+  ],
+  "revision": "dab4e9c55bbe4c8c4d03db1c2c98c7f0ac9c454b",
+  "size_gb": 49.1,
+  "vram_gb": null,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/Wan-Video/Wan2.2/blob/main/LICENSE.txt",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2 (talk). Same Wan licence. Needs fp8/offload for 24 GB."
+ },
+ {
+  "id": "humo",
+  "stage": "talk",
+  "repo": "bytedance-research/HuMo",
+  "files": [
+   "*"
+  ],
+  "revision": "3a4a1610d399a5cbb932d54dc229944029803ff7",
+  "size_gb": 75.4,
+  "vram_gb": null,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/bytedance-research/HuMo/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-3 (talk; text+image+audio). Read: LICENSE Apache-2.0. 17B; GGUF exists."
+ },
+ {
+  "id": "davinci-magihuman",
+  "stage": "talk",
+  "repo": "GAIR/daVinci-MagiHuman",
+  "files": [
+   "*"
+  ],
+  "revision": "7fe95e50c11bd92bdadf94cd51dbec18427f8e0c",
+  "size_gb": 216.1,
+  "vram_gb": null,
+  "licence": "Apache-2.0",
+  "licence_url": "https://huggingface.co/GAIR/daVinci-MagiHuman",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "NOT USED. 15B joint audio+video (it writes its own speech; we need our TTS to drive lips). Card: \"released under the Apache License 2.0\"; GitHub LICENSE 404 when fetched."
+ },
+ {
+  "id": "latentsync-1.6",
+  "stage": "talk",
+  "repo": "ByteDance/LatentSync-1.6",
+  "files": [
+   "*"
+  ],
+  "revision": "c42c7e6c8e9c213626389fa7d9a3c444b8536353",
+  "size_gb": 9.6,
+  "vram_gb": 8,
+  "licence": "CreativeML OpenRAIL++-M (tag)",
+  "licence_url": "https://huggingface.co/ByteDance/LatentSync-1.6",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP lip-fix pass only. Licence text not read."
+ },
+ {
+  "id": "musetalk",
+  "stage": "talk",
+  "repo": "TMElyralab/MuseTalk",
+  "files": [
+   "*"
+  ],
+  "revision": "c9ac4cdcedcae22c186fbbf67261961e246c4760",
+  "size_gb": 6.8,
+  "vram_gb": 6,
+  "licence": "MIT",
+  "licence_url": "https://huggingface.co/TMElyralab/MuseTalk/blob/main/LICENSE.txt",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP lip-fix pass (realtime, lower quality). Card: \"The trained model are available for any purpose, even commercially.\" Depends on whisper, dwpose, S3FD (licences not read)."
+ },
+ {
+  "id": "hunyuanvideo-avatar",
+  "stage": "talk",
+  "repo": "tencent/HunyuanVideo-Avatar",
+  "files": [],
+  "revision": "main",
+  "size_gb": null,
+  "vram_gb": null,
+  "licence": "Tencent Hunyuan Community License",
+  "licence_url": "https://github.com/Tencent-Hunyuan",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Same Tencent territory exclusion (EU/UK/KR) as other Hunyuan models (family licence read; this repo not fetched)."
+ },
+ {
+  "id": "qwen3-tts-voicedesign",
+  "stage": "voices",
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "files": [
+   "*"
+  ],
+  "revision": "5ecdb67327fd37bb2e042aab12ff7391903235d3",
+  "size_gb": 4.5,
+  "vram_gb": 8,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/QwenLM/Qwen3-TTS/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (voices winner). Designs a voice from a text description and takes natural-language emotion/prosody instructions. Read: GitHub LICENSE Apache-2.0 + HF tag. Keep a designed voice consistent by feeding its own approved sample to Qwen3-TTS-12Hz-1.7B-Base (also Apache, 4.5 GB) - that clones our designed voice, not a real person."
+ },
+ {
+  "id": "qwen3-tts-base",
+  "stage": "voices",
+  "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "files": [
+   "*"
+  ],
+  "revision": "main",
+  "size_gb": 4.5,
+  "vram_gb": 8,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/QwenLM/Qwen3-TTS/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE with VoiceDesign: re-speaks each line in the approved designed voice. Never feed a real person recording."
+ },
+ {
+  "id": "zonos3-mini",
+  "stage": "voices",
+  "repo": "Zyphra/ZONOS3-Mini",
+  "files": [
+   "*"
+  ],
+  "revision": "2921b8821772b0bd10a04456863d21abf9d2f283",
+  "size_gb": 30.9,
+  "vram_gb": 8,
+  "licence": "Apache-2.0 (weights), MIT (code)",
+  "licence_url": "https://huggingface.co/Zyphra/ZONOS3-Mini",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (voices). Card: weights \"under Apache 2.0\"; GitHub Zonos3 LICENSE MIT read. Voice design via age/accent/texture controls + emotion/pace steering. 800M params (100M active). Repo size includes all variants."
+ },
+ {
+  "id": "maya1",
+  "stage": "voices",
+  "repo": "maya-research/maya1",
+  "files": [
+   "*"
+  ],
+  "revision": "b1b9b38ca9decbfcfd6c98ea93dd502bfd0f9572",
+  "size_gb": 6.7,
+  "vram_gb": 16,
+  "licence": "Apache-2.0 (metadata)",
+  "licence_url": "https://huggingface.co/maya-research/maya1",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2. Description-based voice design, 20+ emotions. Card hedges: \"Apache 2.0 in repository metadata; see component-license notes\". Not read in full."
+ },
+ {
+  "id": "chatterbox",
+  "stage": "voices",
+  "repo": "ResembleAI/chatterbox",
+  "files": [
+   "*"
+  ],
+  "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+  "size_gb": 13.9,
+  "vram_gb": 6,
+  "licence": "MIT",
+  "licence_url": "https://github.com/resemble-ai/chatterbox/blob/master/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-3. Emotion exaggeration control; needs a reference clip (use a designed voice only). Perth watermark is on by default: keep it (never remove watermarks)."
+ },
+ {
+  "id": "dramabox",
+  "stage": "voices",
+  "repo": "ResembleAI/Dramabox",
+  "files": [
+   "*"
+  ],
+  "revision": "404f967f653fa1170dc15a9d1ddd3fdb9a0a842d",
+  "size_gb": 8.6,
+  "vram_gb": 16,
+  "licence": "LTX-2 Community License + Gemma Terms",
+  "licence_url": "https://huggingface.co/ResembleAI/Dramabox/blob/main/LICENSE",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-4. Very expressive prompt-driven drama TTS. Read: LTX-2 Community (free < $10M revenue). Gemma 3 12B text encoder under Gemma Terms (not read). Perth watermark default on: keep."
+ },
+ {
+  "id": "indextts-2.5",
+  "stage": "voices",
+  "repo": "IndexTeam/IndexTTS-2.5",
+  "files": [
+   "*"
+  ],
+  "revision": "c39ce5ba981572cb187443877ff559dfb246ce63",
+  "size_gb": 5.5,
+  "vram_gb": 8,
+  "licence": "bilibili Model Use License",
+  "licence_url": "https://huggingface.co/IndexTeam/IndexTTS-2.5/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "NOT PREFERRED. Read: royalty-free worldwide; separate licence needed above 100M MAU or RMB 1B revenue; may not be used to improve other AI models. Cloning-only (needs reference audio)."
+ },
+ {
+  "id": "higgs-tts-3-4b",
+  "stage": "voices",
+  "repo": "bosonai/higgs-tts-3-4b",
+  "files": [],
+  "revision": "239f63fb7b02b1aa085f98d9efae5e35cc5523e8",
+  "size_gb": 9.3,
+  "vram_gb": null,
+  "licence": "Boson Higgs TTS 3 Research and Non-Commercial License",
+  "licence_url": "https://huggingface.co/bosonai/higgs-tts-3-4b/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT for the app. Creator Use Grant allows monetized content on own channels with a visible \"Boson AI Higgs Audio\" acknowledgement, but excludes embedding in an end-user product; our streaming app is borderline. Ask before using."
+ },
+ {
+  "id": "vibevoice-1.5b",
+  "stage": "voices",
+  "repo": "microsoft/VibeVoice-1.5B",
+  "files": [],
+  "revision": "c00898d257e6b46004e3e2866a47534085fb685a",
+  "size_gb": 5.4,
+  "vram_gb": null,
+  "licence": "MIT (card: research use only)",
+  "licence_url": "https://huggingface.co/microsoft/VibeVoice-1.5B",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Card: \"limited to research purpose use\"; \"do not recommend using VibeVoice in commercial\"."
+ },
+ {
+  "id": "kokoro-82m",
+  "stage": "voices",
+  "repo": "hexgrad/Kokoro-82M",
+  "files": [
+   "*"
+  ],
+  "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+  "size_gb": 0.4,
+  "vram_gb": 1,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/hexgrad/kokoro/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "FALLBACK (already in Phase 0). No emotion control. Pulls GPL phonemizer-fork (see LICENSES.md)."
+ },
+ {
+  "id": "ace-step-1.5",
+  "stage": "music",
+  "repo": "ACE-Music/Ace-Step1.5",
+  "files": [
+   "Comfy-Org/ACE-Step-1.5: checkpoints/ace_step_1.5_turbo_aio.safetensors"
+  ],
+  "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "size_gb": 10.0,
+  "vram_gb": 12,
+  "licence": "MIT",
+  "licence_url": "https://github.com/ace-step/ACE-Step-1.5/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (music winner). Card: \"You can strictly use the generated music for commercial purposes\"; \"Professionally licensed music tracks\" (vendor claim). Read GitHub LICENSE MIT. XL variant (acestep-v15-xl-turbo, 20 GB) for best quality: >=20 GB without offload."
+ },
+ {
+  "id": "stable-audio-3-small-music",
+  "stage": "music",
+  "repo": "stabilityai/stable-audio-3-small-music",
+  "files": [
+   "*"
+  ],
+  "revision": "8bdfb53c6b0fbc62113cd571fd37373efe15fa14",
+  "size_gb": 3.5,
+  "vram_gb": 6,
+  "licence": "Stability AI Community License",
+  "licence_url": "https://stability.ai/community-license-agreement",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP. Gated; LICENSE.md not readable without login. Community licence page (read via fetch): commercial use free under USD 1M revenue, registration required, \"Powered by Stability AI\" attribution. Includes Gemma components."
+ },
+ {
+  "id": "yue2-3b",
+  "stage": "music",
+  "repo": "m-a-p/YuE2-3B",
+  "files": [],
+  "revision": "8f24312f187763b9854adeec87e437e2b03bbff1",
+  "size_gb": 7.3,
+  "vram_gb": null,
+  "licence": "CC-BY-NC-4.0",
+  "licence_url": "https://huggingface.co/m-a-p/YuE2-3B/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Read: weights under Creative Commons Attribution-NonCommercial."
+ },
+ {
+  "id": "stable-audio-3-small-sfx",
+  "stage": "sfx",
+  "repo": "stabilityai/stable-audio-3-small-sfx",
+  "files": [
+   "*"
+  ],
+  "revision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+  "size_gb": 3.5,
+  "vram_gb": 6,
+  "licence": "Stability AI Community License",
+  "licence_url": "https://stability.ai/community-license-agreement",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "CANDIDATE WINNER once the owner accepts the gate and reads LICENSE.md. 0.6B text-to-SFX; training: AudioSparx licensed + Freesound CC0/CC-BY/CC-Sampling+. Same < USD 1M revenue + register + attribution terms."
+ },
+ {
+  "id": "ltx-2.5-v2a",
+  "stage": "sfx",
+  "repo": "Lightricks/LTX-2.5",
+  "files": [
+   "same as ltx-2.5"
+  ],
+  "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+  "size_gb": 0,
+  "vram_gb": 24,
+  "licence": "LTX-2.x Community License Agreement",
+  "licence_url": "https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2_x",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (verified now): video-to-audio from the finished clip. Same conditions as ltx-2.5. Quality for foley not tested. Meanwhile FFmpeg-synthesized SFX (pipeline/build.py) need no licence."
+ },
+ {
+  "id": "mmaudio",
+  "stage": "sfx",
+  "repo": "hkchengrex/MMAudio",
+  "files": [],
+  "revision": "eb13a1a98fdbec91753775c57b074ccdfc60587c",
+  "size_gb": 54.7,
+  "vram_gb": null,
+  "licence": "CC-BY-NC-4.0 (weights), MIT (code)",
+  "licence_url": "https://huggingface.co/hkchengrex/MMAudio",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Card: \"checkpoints are licensed under CC BY-NC 4.0 and can be used for non-commercial purposes only\"."
+ },
+ {
+  "id": "hunyuanvideo-foley",
+  "stage": "sfx",
+  "repo": "tencent/HunyuanVideo-Foley",
+  "files": [],
+  "revision": "3abd4e833b95b8db0fc9c687afc52483a48e9a97",
+  "size_gb": 18.6,
+  "vram_gb": null,
+  "licence": "Tencent Hunyuan Community License",
+  "licence_url": "https://huggingface.co/tencent/HunyuanVideo-Foley/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Read: excludes EU/UK/South Korea; outputs may not be displayed outside Territory."
+ },
+ {
+  "id": "thinksound",
+  "stage": "sfx",
+  "repo": "FunAudioLLM/ThinkSound",
+  "files": [],
+  "revision": "7f152d1a088f91b21307337060216f0dec8d4a8f",
+  "size_gb": 30.3,
+  "vram_gb": null,
+  "licence": "Apache-2.0 tag, README: commercial use NOT permitted",
+  "licence_url": "https://github.com/FunAudioLLM/ThinkSound",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Conflict: HF LICENSE.md is Apache-2.0 but the GitHub README says \"Commercial use is NOT permitted\" and its VAE is under the Stability Community Licence. Trust the stricter README."
+ },
+ {
+  "id": "prismaudio",
+  "stage": "sfx",
+  "repo": "FunAudioLLM/PrismAudio",
+  "files": [],
+  "revision": "d1a33add3f936ba35bf1bd6a86d34ef991ba604f",
+  "size_gb": 6.2,
+  "vram_gb": null,
+  "licence": "MIT tag, card: research only",
+  "licence_url": "https://huggingface.co/FunAudioLLM/PrismAudio",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Card: \"Commercial use is not permitted without explicit authorization\"."
+ },
+ {
+  "id": "seedvr2-3b",
+  "stage": "upscale",
+  "repo": "ByteDance-Seed/SeedVR2-3B",
+  "files": [
+   "Comfy-Org/SeedVR2: diffusion_models/seedvr2_3b_fp16.safetensors (or _nvfp4 on Blackwell)",
+   "vae/ema_vae_fp16.safetensors"
+  ],
+  "revision": "37255ff8cccfb01071b87f635a5948ca8d53117c",
+  "size_gb": 7.3,
+  "vram_gb": 16,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/ByteDance-Seed/SeedVR/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (upscale winner). One-step diffusion video restoration/upscale 720x1280 -> 1080x1920. Card: \"SeedVR and SeedVR2 are licensed under the Apache 2.0.\" Read GitHub LICENSE. Native ComfyUI (Comfy-Org repack, fp8/nvfp4). 7B variant (seedvr2_7b_fp8, 8.2 GB) for quality A/B; tiling for VRAM."
+ },
+ {
+  "id": "flashvsr-v1.1",
+  "stage": "upscale",
+  "repo": "JunhaoZhuang/FlashVSR-v1.1",
+  "files": [
+   "*"
+  ],
+  "revision": "2aa7e1f3ab50e743537d1eca243fb0bff442b336",
+  "size_gb": 6.9,
+  "vram_gb": 12,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/OpenImagingLab/FlashVSR/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (upscale; much faster, streaming). Read GitHub LICENSE Apache-2.0. Card warns third-party ComfyUI ports without LCSA sparse attention lose quality."
+ },
+ {
+  "id": "kandinsky-vsr-2.0",
+  "stage": "upscale",
+  "repo": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+  "files": [
+   "*"
+  ],
+  "revision": "8e0e442f31ddb946d5249da15f4d4ab1eff3bbb4",
+  "size_gb": 17.5,
+  "vram_gb": 12,
+  "licence": "MIT",
+  "licence_url": "https://github.com/kandinskylab/kandinsky-6/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP-2 (upscale). 1.4B SR DiT, 2 steps/tile, x2/x2.25/x4; ComfyUI node kandinsky6-sr. Released 2026-11-23: little community evidence yet."
+ },
+ {
+  "id": "rife-4.25",
+  "stage": "interpolate",
+  "repo": "hzwer/Practical-RIFE",
+  "files": [
+   "train_log (v4.25 from the repo README link)"
+  ],
+  "revision": "main",
+  "size_gb": 0.1,
+  "vram_gb": 2,
+  "licence": "MIT",
+  "licence_url": "https://github.com/hzwer/Practical-RIFE/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (interpolation winner, e.g. 24 -> 30 fps). Read: LICENSE MIT. Weights are linked from the README (Google Drive); no separate weight licence found. ComfyUI-Frame-Interpolation supports it."
+ },
+ {
+  "id": "film",
+  "stage": "interpolate",
+  "repo": "google-research/frame-interpolation",
+  "files": [
+   "saved model"
+  ],
+  "revision": "main",
+  "size_gb": 0.2,
+  "vram_gb": 4,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/google-research/frame-interpolation/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP (interpolation). Read: LICENSE Apache-2.0."
+ },
+ {
+  "id": "gimm-vfi",
+  "stage": "interpolate",
+  "repo": "GSean/GIMM-VFI",
+  "files": [],
+  "revision": "ab7735cdcfbd2e03c1bf2819380a25e8a4f321d1",
+  "size_gb": 0.5,
+  "vram_gb": null,
+  "licence": "S-Lab License 1.0",
+  "licence_url": "https://github.com/GSeanCDAT/GIMM-VFI/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Read: \"Redistribution and use for non-commercial purpose\"."
+ },
+ {
+  "id": "dinov2-base",
+  "stage": "qa",
+  "repo": "facebook/dinov2-base",
+  "files": [
+   "*"
+  ],
+  "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "size_gb": 0.7,
+  "vram_gb": 2,
+  "licence": "Apache-2.0",
+  "licence_url": "https://github.com/facebookresearch/dinov2/blob/main/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (identity/character similarity on face/body crops, location similarity). Read: GitHub LICENSE Apache-2.0. Replaces InsightFace/ArcFace (non-commercial)."
+ },
+ {
+  "id": "siglip2-so400m",
+  "stage": "qa",
+  "repo": "google/siglip2-so400m-patch14-384",
+  "files": [
+   "*"
+  ],
+  "revision": "e8e487298228002f3d8a82e0cd5c8ea9c567f57f",
+  "size_gb": 4.6,
+  "vram_gb": 4,
+  "licence": "Apache-2.0 (tag)",
+  "licence_url": "https://huggingface.co/google/siglip2-so400m-patch14-384",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "USE pending read (prompt-image alignment score; also a 2nd identity embedding). HF tag apache-2.0 only."
+ },
+ {
+  "id": "raft-optical-flow",
+  "stage": "qa",
+  "repo": "princeton-vl/RAFT (torchvision raft_large)",
+  "files": [
+   "torchvision weights"
+  ],
+  "revision": "master",
+  "size_gb": 0.02,
+  "vram_gb": 1,
+  "licence": "BSD-3-Clause",
+  "licence_url": "https://github.com/princeton-vl/RAFT/blob/master/LICENSE",
+  "commercial_ok": true,
+  "verified_on": "2026-12-06",
+  "notes": "USE (motion score: mean flow magnitude, frozen-clip and jitter detection). Read: LICENSE BSD-3."
+ },
+ {
+  "id": "laion-aesthetic-v2",
+  "stage": "qa",
+  "repo": "christophschuhmann/improved-aesthetic-predictor",
+  "files": [
+   "sac+logos+ava1-l14-linearMSE.pth"
+  ],
+  "revision": "main",
+  "size_gb": 0.004,
+  "vram_gb": 2,
+  "licence": "Apache-2.0 (code); runs on OpenAI CLIP ViT-L/14",
+  "licence_url": "https://github.com/christophschuhmann/improved-aesthetic-predictor/blob/main/LICENSE",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP aesthetic score. Read predictor LICENSE Apache-2.0, but it needs OpenAI CLIP L/14 whose card says \"Any deployed use case ... is currently out of scope\" (MIT code). Internal ranking only."
+ },
+ {
+  "id": "audiobox-aesthetics",
+  "stage": "qa",
+  "repo": "facebook/audiobox-aesthetics",
+  "files": [
+   "*"
+  ],
+  "revision": "9b1dd8e5df9af7216e836a98974fe3b82c56ded6",
+  "size_gb": 0.8,
+  "vram_gb": 2,
+  "licence": "CC-BY-4.0",
+  "licence_url": "https://huggingface.co/facebook/audiobox-aesthetics",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "USE pending read (voice/music quality score). Card: \"licensed under CC-BY 4.0\" (attribution). LICENSE file not read."
+ },
+ {
+  "id": "syncnet",
+  "stage": "qa",
+  "repo": "joonson/syncnet_python",
+  "files": [
+   "syncnet_v2.model"
+  ],
+  "revision": "master",
+  "size_gb": 0.05,
+  "vram_gb": 1,
+  "licence": "MIT (code)",
+  "licence_url": "https://github.com/joonson/syncnet_python/blob/master/LICENSE.md",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "BACKUP lip-sync offset/confidence score. Code MIT (read); weights downloaded from the authors server, licence not stated."
+ },
+ {
+  "id": "dover",
+  "stage": "qa",
+  "repo": "teowu/DOVER",
+  "files": [],
+  "revision": "841d2f90f8ed5e30e7d60213fd6b4354fd56b06c",
+  "size_gb": 0.5,
+  "vram_gb": null,
+  "licence": "S-Lab License 1.0",
+  "licence_url": "https://github.com/VQAssessment/DOVER/blob/master/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Conflict: HF tag says MIT, GitHub LICENSE is S-Lab non-commercial. Trust the LICENSE file."
+ },
+ {
+  "id": "q-align",
+  "stage": "qa",
+  "repo": "q-future/one-align",
+  "files": [],
+  "revision": "dcc603b95aa0ebd82afa696d4a1e20d11fc80ddb",
+  "size_gb": 16.4,
+  "vram_gb": null,
+  "licence": "S-Lab License 1.0",
+  "licence_url": "https://github.com/Q-Future/Q-Align/blob/main/LICENSE",
+  "commercial_ok": false,
+  "verified_on": "2026-12-06",
+  "notes": "REJECT. Conflict: HF tag MIT vs GitHub S-Lab non-commercial. Trust the LICENSE file."
+ },
+ {
+  "id": "dinov3",
+  "stage": "qa",
+  "repo": "facebook/dinov3-vitl16-pretrain-lvd1689m",
+  "files": [],
+  "revision": "ea8dc2863c51be0a264bab82070e3e8836b02d51",
+  "size_gb": 1.2,
+  "vram_gb": null,
+  "licence": "DINOv3 License",
+  "licence_url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license",
+  "commercial_ok": "unverified",
+  "verified_on": "2026-12-06",
+  "notes": "NOT USED. Gated custom licence, not read. DINOv2 is enough."
+ }
+]

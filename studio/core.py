@@ -31,11 +31,11 @@ REPO_ROOT = STUDIO_DIR.parent
 WORKFLOWS_DIR = STUDIO_DIR / "workflows"
 
 # Stage order from the contract. Module path per stage (assemble/qa live outside stages/).
-STAGES = ("refs", "keyframes", "voices", "motion", "talk", "upscale", "music", "assemble", "qa")
+STAGES = ("refs", "keyframes", "voices", "motion", "talk", "upscale", "interpolate", "music", "sfx", "assemble", "qa")
 STAGE_MODULES = {s: f"studio.stages.{s}" for s in STAGES}
 STAGE_MODULES.update(assemble="studio.assemble", qa="studio.qa")
 STAGE_HOST = {"refs": "gpu", "keyframes": "n6", "voices": "n6", "motion": "n7", "talk": "n6",
-              "upscale": "n7", "music": "gpu", "assemble": "local", "qa": "local"}
+              "upscale": "n7", "interpolate": "n7", "music": "gpu", "sfx": "gpu", "assemble": "local", "qa": "local"}
 HOSTS = ("n6", "n7", "local")
 
 

@@ -81,3 +81,5 @@ Every stage module exposes `run(episode_dir: Path, shots: list[str] | None, *, d
 - **Sound names:** the post stage owns the list of allowed `sfx` and `music` cue names (in its stage doc); until then any lowercase name is accepted and post reports unknown ones.
 - **Shot `notes`:** free text for humans; ignored by stages.
 - **Locations:** 3–5 per series is writing guidance, not a validator rule.
+- **Extra stages (model scout):** `interpolate` (after upscale, n7; RIFE) and `sfx` (GPU when idle) join the stage list in `core.STAGES`. Order: refs, keyframes, voices, motion, talk, upscale, interpolate, music, sfx, assemble, qa.
+- **Chosen models:** `docs/content/MODEL_SHORTLIST.md` and `studio/models.json` are the source of truth for which model each stage uses (winner first, backup second). Only `commercial_ok: true` models may produce publishable output.

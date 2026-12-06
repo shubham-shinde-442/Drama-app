@@ -22,7 +22,8 @@ SHOT_REQUIRED = {"id", "kind", "duration", "beat", "characters", "location", "ca
                  "action", "image_prompt", "motion_prompt"}
 SHOT_OPTIONAL = {"end_frame_prompt", "dialogue", "sfx", "music", "notes"}
 LINE_REQUIRED = {"speaker", "line", "start"}
-LINE_OPTIONAL = {"emotion", "notes"}
+LINE_OPTIONAL = {"emotion", "notes", "delivery"}
+DELIVERY = ("onscreen", "offscreen", "phone")
 
 BIBLE_REQUIRED = {"characters", "locations", "style", "negative", "palette"}
 BIBLE_OPTIONAL = {"schema", "series", "title", "notes"}
@@ -264,12 +265,14 @@ def validate_episode(data, bible: dict | None = None) -> Report:
             if _str(rep, f"{lp}.speaker", spk):
                 if chars is not None and spk not in chars:
                     rep.err(f"{lp}.speaker", f"'{spk}' is not a character id in bible.json")
-                if kind == "talk" and spk not in shot_chars:
+                if kind == "talk" and spk not in shot_chars and ln.get("delivery", "onscreen") == "onscreen":
                     rep.err(f"{lp}.speaker", f"'{spk}' speaks in a talk shot but is not in this shot's characters")
             if "line" in ln:
                 _str(rep, f"{lp}.line", ln["line"])
             if "emotion" in ln:
                 _str(rep, f"{lp}.emotion", ln["emotion"])
+            if "delivery" in ln and ln["delivery"] not in DELIVERY:
+                rep.err(f"{lp}.delivery", f"must be one of {', '.join(DELIVERY)} (got {ln['delivery']!r})")
             st = ln.get("start")
             if "start" in ln:
                 if not _is_num(st) or st < 0:

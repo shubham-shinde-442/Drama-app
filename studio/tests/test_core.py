@@ -270,3 +270,17 @@ def test_bible_story_fields_are_warnings_not_errors():
     assert any("unknown key 'want'" in w for w in rep.warnings)
     del bible["characters"][0]["voice"]
     assert any("missing required key 'voice'" in e for e in schema.validate_bible(bible).errors)
+
+
+def test_dialogue_delivery_field():
+    from studio.schema import validate_episode
+    ep = json.loads((FIX / "episode.json").read_text())
+    bible = json.loads((FIX / "bible.json").read_text())
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    others = [c["id"] for c in bible["characters"] if c["id"] not in talk["characters"]]
+    line = dict(talk["dialogue"][0])
+    line.update(delivery="phone", speaker=others[0] if others else line["speaker"])
+    talk["dialogue"].append(line)
+    assert validate_episode(ep, bible).ok, validate_episode(ep, bible).errors
+    line["delivery"] = "whisper"
+    assert not validate_episode(ep, bible).ok
