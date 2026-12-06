@@ -73,7 +73,7 @@ function WatchInner({ params, dispatch, nav }: ScreenProps<"watch">) {
   );
 }
 function SettingsScreen({ dispatch }: ScreenProps<"settings">) {
-  return <Settings onBack={back(dispatch)} />;
+  return <Settings onBack={back(dispatch)} dispatch={dispatch} />;
 }
 function LegalScreen({ params, dispatch }: ScreenProps<"terms" | "privacy">) {
   return <Legal kind={params.name} onBack={back(dispatch)} />;

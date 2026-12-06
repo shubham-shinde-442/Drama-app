@@ -1,14 +1,32 @@
-import React, { useEffect, useRef } from "react";
-import { AccessibilityInfo, findNodeHandle, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { t, tm } from "../data/copy";
+import React, { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Pressable, ScrollView, Text, View, findNodeHandle } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { t } from "../data/copy";
 import { useApp } from "../state/AppContext";
-import { monetizationOf } from "../core/entitlements";
-import { tn } from "./tabs/logic";
-import { GlassButton, GlassSurface, GlassText, LIQUID, radius as R, space } from "../components/glass";
-import { appMaxWidth } from "../theme/tokens";
+import { PAGE_GUTTER, focusRingOverlay } from "../components/dc/logic";
+import { GlassIcon } from "../components/glass/GlassIcon";
+import { MAX_FONT_MULTIPLIER, MIN_TOUCH, type as typeScale } from "../theme/glass";
+import { appMaxWidth, c, hit, r, sp } from "../theme/tokens";
 
-function useFocusOnMount() {
+// D-terms / D-privacy (spec 2.21, 2.22, W2-41) plus the small page parts the Me pages share (Back header, bullets, link).
+// The old EndScreen and CatalogError lived here; W2-37 (player/EndCard.tsx) and me/LoadError.tsx replace them.
+
+export type LegalKind = "terms" | "privacy";
+export interface LegalModel { title: string; heading: string; bullets: string[]; controlsHeading: string | null; controls: string | null }
+/**
+ * Copy of one legal page. Native privacy uses `privacy_b4` ("Reminders are set by your phone"), never the `_web` variants.
+ * "Read the full …" links and "Last updated" are slots with no value yet (spec 3.3), so they are not part of the model.
+ */
+export function legalModel(kind: LegalKind): LegalModel {
+  const bullets = [1, 2, 3, 4, 5].map((i) => t(`${kind}_b${i}`));
+  if (kind === "privacy") {
+    return { title: t("privacy_page_title"), heading: t("privacy_short_h"), bullets, controlsHeading: t("privacy_controls_h"), controls: t("privacy_controls") };
+  }
+  return { title: t("terms_page_title"), heading: t("terms_plain_h"), bullets, controlsHeading: null, controls: null };
+}
+
+/** Moves the screen reader to `ref` shortly after mount (after the stack transition). */
+export function useFocusOnMount(): React.RefObject<any> {
   const ref = useRef<any>(null);
   useEffect(() => {
     const id = setTimeout(() => { const h = ref.current ? findNodeHandle(ref.current) : null; if (h) AccessibilityInfo.setAccessibilityFocus(h); }, 350);
@@ -17,72 +35,113 @@ function useFocusOnMount() {
   return ref;
 }
 
-/** Glass panel on the app background; scrolls at large Dynamic Type. */
-function Panel({ children }: { children: React.ReactNode }) {
+/** Scrolling page on the app background with a 44 pt Back button ("Back to Me") and the h1. Focus lands on the h1. */
+export function MePage({ title, onBack, children, testID }: { title: string; onBack: () => void; children: React.ReactNode; testID?: string }) {
+  const insets = useSafeAreaInsets();
+  const { layout } = useApp();
+  const h1 = useFocusOnMount();
   return (
-    <GlassSurface tint="dark" radius={R.xl} elevation={2} blur={!LIQUID} style={styles.col} contentStyle={{ padding: space[5], gap: space[4] }}>
-      {children}
-    </GlassSurface>
-  );
-}
-
-export function Legal({ kind, onBack }: { kind: "terms" | "privacy"; onBack: () => void }) {
-  const ref = useFocusOnMount();
-  const mode = monetizationOf(useApp().catalog);
-  return (
-    <SafeAreaView style={styles.root}>
-      <ScrollView contentContainerStyle={styles.pad}>
-        <Panel>
-          <GlassSurface tint="light" radius={R.md} elevation={0} accessible accessibilityRole="alert" contentStyle={{ padding: space[3] }}>
-            <GlassText variant="subhead" style={{ fontWeight: "700" }}>{t("legal_placeholder_banner")}</GlassText>
-          </GlassSurface>
-          <View ref={ref} collapsable={false} accessible accessibilityRole="header"><GlassText variant="title2">{t(kind + "_title")}</GlassText></View>
-          <GlassText>{tn(kind + "_body", mode)}</GlassText>
-          <GlassText variant="headline" accessibilityRole="header">{t(kind + "_owner_todo_title")}</GlassText>
-          <GlassText>{tm(kind + "_owner_todo", mode)}</GlassText>
-          <GlassButton label={t("legal_back_native")} variant="secondary" icon="chevronLeft" onPress={onBack} />
-        </Panel>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView testID={testID} contentContainerStyle={{ paddingTop: insets.top + sp[2], paddingHorizontal: PAGE_GUTTER, paddingBottom: insets.bottom + sp[8], gap: sp[3], width: "100%", maxWidth: layout === "phone" ? appMaxWidth : undefined, alignSelf: "center" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: sp[2] }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t("back_to_me_aria")} onPress={onBack}
+            style={({ pressed }) => ({ width: MIN_TOUCH, minHeight: MIN_TOUCH, alignItems: "center", justifyContent: "center", borderRadius: r.pill, backgroundColor: pressed ? c.surface2 : "transparent" })}>
+            <GlassIcon name="chevronLeft" size={24} color={c.text} />
+          </Pressable>
+          <View ref={h1} collapsable={false} accessible accessibilityRole="header" accessibilityLabel={title} style={{ flex: 1 }}>
+            <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.title, { color: c.text }]}>{title}</Text>
+          </View>
+        </View>
+        {children}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
-export function EndScreen({ onAgain, onHome }: { onAgain: () => void; onHome: () => void }) {
-  const ref = useFocusOnMount();
+export function H2({ children }: { children: string }) {
+  return <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} accessibilityRole="header" style={[typeScale.section, { color: c.text, marginTop: sp[2] }]}>{children}</Text>;
+}
+export function Body({ children, muted }: { children: string; muted?: boolean }) {
+  return <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.text, { color: muted ? c.textMuted : c.text }]}>{children}</Text>;
+}
+/** Bullet list; the dot is decorative, each item is read as its text. */
+export function Bullets({ items }: { items: readonly string[] }) {
   return (
-    <SafeAreaView style={styles.root}>
-      <ScrollView contentContainerStyle={[styles.pad, { flexGrow: 1, justifyContent: "center" }]}>
-        <Panel>
-          <View ref={ref} collapsable={false} accessible accessibilityRole="header"><GlassText variant="title1">{t("end_title")}</GlassText></View>
-          <GlassText>{t("end_body")}</GlassText>
-          <GlassText variant="caption" muted>{t("end_ai_line")}</GlassText>
-          <GlassButton label={t("end_watch_again")} icon="play" onPress={onAgain} />
-          <GlassButton label={t("end_home")} variant="secondary" onPress={onHome} />
-        </Panel>
-      </ScrollView>
-    </SafeAreaView>
+    <View style={{ gap: sp[2] }}>
+      {items.map((s) => (
+        <View key={s} style={{ flexDirection: "row", gap: sp[2] }}>
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} importantForAccessibility="no" accessibilityElementsHidden style={[typeScale.text, { color: c.accent }]}>•</Text>
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.text, { color: c.text, flex: 1 }]}>{s}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
-
-export function CatalogError({ message, onRetry }: { message: string | null; onRetry?: () => void }) {
-  if (message === null) return <View style={styles.root} accessibilityLabel={t("player_loading")} />;
+/** Inline text link, 44 pt tall. */
+export function TextLink({ label, onPress, testID }: { label: string; onPress: () => void; testID?: string }) {
+  const [focused, setFocused] = useState(false);
   return (
-    <SafeAreaView style={styles.root}>
-      <ScrollView contentContainerStyle={[styles.pad, { flexGrow: 1, justifyContent: "center" }]}>
-        <Panel>
-          <GlassText variant="title2" accessibilityRole="header">{t("error_catalog_title")}</GlassText>
-          <GlassText>{t("error_catalog_body")}</GlassText>
-          <GlassText variant="caption" muted>{t("ai_badge_series")}</GlassText>
-          {onRetry ? <GlassButton testID="catalog-retry" label={t("error_retry")} onPress={onRetry} /> : null}
-        </Panel>
-      </ScrollView>
-    </SafeAreaView>
+    <Pressable testID={testID} accessibilityRole="link" accessibilityLabel={label} onPress={onPress} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      style={{ alignSelf: "flex-start", minHeight: MIN_TOUCH, justifyContent: "center" }}>
+      {({ pressed }) => (
+        <View>
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.textLg, { color: pressed ? "#ff9cc0" : c.accent, textDecorationLine: "underline" }]}>{label}</Text>
+          {focused ? <View pointerEvents="none" style={focusRingOverlay(r.sm)} /> : null}
+        </View>
+      )}
+    </Pressable>
   );
 }
 
-// App background is dark (#0d0b12-ish via tokens c.bg); keep it so the glass has something to sit on.
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#0d0b12" },
-  pad: { padding: space[4], alignItems: "center" },
-  col: { width: "100%", maxWidth: appMaxWidth },
-});
+/** D-terms / D-privacy. Keeps the "placeholder, not legal advice" banner until a lawyer review (spec 2.21 DEFAULT). Props kept for Root's adapter. */
+export function Legal({ kind, onBack }: { kind: LegalKind; onBack: () => void }) {
+  const m = legalModel(kind);
+  return (
+    <MePage title={m.title} onBack={onBack} testID={`legal-${kind}`}>
+      <View accessible accessibilityRole="text" style={{ padding: sp[3], borderRadius: r.md, backgroundColor: c.surface2, borderWidth: 1, borderColor: c.demo }}>
+        <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.meta, { color: c.text }]}>{t("legal_placeholder_banner")}</Text>
+      </View>
+      <H2>{m.heading}</H2>
+      <Bullets items={m.bullets} />
+      {m.controlsHeading && m.controls ? <><H2>{m.controlsHeading}</H2><Body>{m.controls}</Body></> : null}
+    </MePage>
+  );
+}
+
+/** Full-width 52 pt pill button: "primary" (pink fill), "destructive" (pink fill + alert icon, label is the action), "text" (plain). */
+export function PillButton({ label, onPress, variant = "primary", testID, accessibilityHint, buttonRef }: { label: string; onPress: () => void; variant?: "primary" | "destructive" | "text"; testID?: string; accessibilityHint?: string; buttonRef?: React.Ref<any> }) {
+  const [focused, setFocused] = useState(false);
+  const filled = variant !== "text";
+  return (
+    <Pressable ref={buttonRef} testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={accessibilityHint} onPress={onPress}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+      {({ pressed }) => (
+        <View style={{ minHeight: hit.btnLg, paddingHorizontal: sp[4], borderRadius: r.pill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: sp[2],
+          backgroundColor: filled ? (pressed ? c.primaryPressed : c.primary) : pressed ? c.surface2 : "transparent" }}>
+          {variant === "destructive" ? <GlassIcon name="alert" size={18} color={c.onPrimary} /> : null}
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.headline, { color: filled ? c.onPrimary : c.text, textAlign: "center" }]}>{label}</Text>
+          {focused ? <View pointerEvents="none" style={focusRingOverlay(r.pill)} /> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** Checkbox row: the label is the hit area (56 pt); box + check mark show the state, not colour alone. */
+export function CheckRow({ label, checked, onToggle, testID }: { label: string; checked: boolean; onToggle: () => void; testID?: string }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable testID={testID} accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked }} onPress={onToggle}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+      {({ pressed }) => (
+        <View style={{ minHeight: hit.row, flexDirection: "row", alignItems: "center", gap: sp[3], paddingHorizontal: sp[2], borderRadius: r.md, backgroundColor: pressed ? c.surface2 : "transparent" }}>
+          <View style={{ width: 26, height: 26, borderRadius: r.sm, borderWidth: 2, borderColor: checked ? c.primary : c.textMuted, backgroundColor: checked ? c.primary : "transparent", alignItems: "center", justifyContent: "center" }}>
+            {checked ? <GlassIcon name="check" size={18} color={c.onPrimary} /> : null}
+          </View>
+          <Text allowFontScaling maxFontSizeMultiplier={MAX_FONT_MULTIPLIER} style={[typeScale.textLg, { color: c.text, flex: 1 }]}>{label}</Text>
+          {focused ? <View pointerEvents="none" style={focusRingOverlay(r.md)} /> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
