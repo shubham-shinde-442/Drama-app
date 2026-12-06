@@ -1,0 +1,31 @@
+{
+  "schema": 3, "series": "room-12", "episode": 1, "title": "Too Late",
+  "format": {"width": 1080, "height": 1920, "fps": 30, "gen_width": 720, "gen_height": 1280},
+  "target_seconds": 6,
+  "shots": [{
+    "id": "s01",
+    "kind": "talk",
+    "duration": 3.0,
+    "beat": "hook",
+    "characters": ["mara"],
+    "location": "corridor",
+    "camera": "close-up, slow push-in",
+    "action": "Mara holds the brass key toward the lens.",
+    "image_prompt": "Close-up of Mara holding a brass key",
+    "motion_prompt": "slow push-in, she raises the key",
+    "end_frame_prompt": null,
+    "dialogue": [{"speaker": "mara", "line": "You're late.", "emotion": "cold", "start": 0.4}],
+    "sfx": ["rain"], "music": "tension_low"
+  }, {
+    "id": "s02a",
+    "kind": "silent",
+    "duration": 3.0,
+    "beat": "setup",
+    "characters": ["ellis"],
+    "location": "corridor",
+    "camera": "wide, static",
+    "action": "Ellis walks down the corridor.",
+    "image_prompt": "Wide shot of Ellis in a corridor",
+    "motion_prompt": "he walks toward the camera"
+  }]
+}

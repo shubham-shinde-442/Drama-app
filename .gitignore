@@ -10,3 +10,4 @@ node_modules/
 gen2_out/
 native/.claude/
 dist/
+.venv-studio/

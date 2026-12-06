@@ -68,3 +68,12 @@ Every stage module exposes `run(episode_dir: Path, shots: list[str] | None, *, d
 
 ## Model registry
 `studio/models.json`: one entry per model `{id, stage, repo, files[], revision, size_gb, vram_gb, licence, licence_url, commercial_ok: true|false|"unverified", verified_on, notes}`. Licence verifier owns the licence fields; stage agents add entries for the models they use with `commercial_ok: "unverified"`.
+
+## Amendments (manager, 2026-12-06, from the core engineer's research)
+- **CUDA:** ComfyUI now needs cu130 on NVIDIA; setup pins torch 2.14.1+cu130 (the build that ran on n7). Ignore older "CUDA 12.8+" notes.
+- **Idempotent ComfyUI jobs:** every ComfyUI job uses `core.job_prompt_id(series, ep, stage, shot, variant, seed)` as its prompt_id, so a re-run after a dropped connection finds the job instead of queuing it twice.
+- **Where stages run:** default is on the GPU box itself (`python -m studio.run --host local`, under nohup); the Mac drives ComfyUI through the tunnel only when convenient. Work dirs move with `setup/gpu/sync.sh`.
+- **picks.json:** `{"<stage>": {"<shot>": "<file name>"}}` (core.read_picks / set_pick).
+- **Validation:** episode.json is strict (unknown keys are errors except `x_*`, `notes`, `logline`); bible.json required keys/types are strict, unknown keys are warnings; `palette` may be a string, list or dict.
+- **Model files:** download with `hf download <repo> <files> --revision <sha> --local-dir ~/studio/ComfyUI/models/<folder>/` (folder per ComfyUI convention: diffusion_models, text_encoders, vae, loras, upscale_models, ...) and record `repo@sha` in models.json. Non-ComfyUI tools (TTS, music) download into `~/studio-cache/hf` via HF_HOME. Each stage doc lists its exact download commands.
+- **Tools licences:** ComfyUI and ComfyUI-VideoHelperSuite are GPL-3.0 (to verify); we run them, we do not ship them in the app.

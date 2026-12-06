@@ -1,0 +1,17 @@
+{
+  "series": "room-12",
+  "style": "cinematic 9:16, moody tungsten light, 35mm film grain",
+  "negative": "watermark, text, extra fingers, deformed face",
+  "palette": ["#1a1016", "#ff4f9a", "amber"],
+  "characters": [
+    {"id": "mara", "name": "Mara", "look": "late 20s, sharp cheekbones, dark bob", "age_range": "25-30",
+     "wardrobe": ["black trench coat"], "voice": {"engine": "kokoro", "voice_id_or_prompt": "af_heart", "notes": "cold, low"},
+     "refs": []},
+    {"id": "ellis", "name": "Ellis", "look": "30s, short beard", "age_range": "30-35",
+     "wardrobe": ["grey suit"], "voice": {"engine": "kokoro", "voice_id_or_prompt": "am_michael", "notes": ""},
+     "refs": []}
+  ],
+  "locations": [
+    {"id": "corridor", "description": "hotel corridor, flickering light", "refs": []}
+  ]
+}
