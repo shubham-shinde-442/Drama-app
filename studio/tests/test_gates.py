@@ -1,0 +1,201 @@
+"""Preflight lint and approval/lock tests: Mac only, no GPU, no network."""
+import copy
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from studio import approvals, core, preflight
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def ep_dir(tmp_path):
+    (tmp_path / "series" / "room-12").mkdir(parents=True)
+    shutil.copy(FIX / "bible.json", tmp_path / "series" / "room-12" / "bible.json")
+    ep = tmp_path / "episodes" / "room-12" / "ep01"
+    ep.mkdir(parents=True)
+    shutil.copy(FIX / "episode.json", ep / "episode.json")
+    return ep
+
+
+def episode():
+    return json.loads((FIX / "episode.json").read_text())
+
+
+def pf(ep):
+    return preflight.preflight(ep)
+
+
+# ---------------------------------------------------------------- preflight
+def test_fixture_episode_has_no_errors():
+    assert pf(episode()).ok
+
+
+def test_clip_longer_than_wan_limit_is_error():
+    ep = episode()
+    ep["shots"][0]["duration"] = 5.5
+    assert any("longer than one Wan clip" in e for e in pf(ep).errors)
+
+
+def test_line_too_long_for_shot_is_error_with_fit_hint():
+    ep = episode()
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    talk["duration"] = 2.0
+    talk["dialogue"][0]["line"] = "one two three four five six seven eight nine ten"
+    errs = pf(ep).errors
+    assert any("needs" in e and "fits about" in e for e in errs)
+
+
+def test_exact_fit_is_not_an_error():
+    ep = episode()
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    talk["dialogue"][0].update(line="one two three four five", start=0.2)
+    talk["duration"] = 0.2 + 5 / preflight.WORDS_PER_SEC + preflight.TAIL_S
+    assert not any("needs" in e for e in pf(ep).errors)
+
+
+def test_line_over_twelve_words_is_error():
+    ep = episode()
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    talk["duration"] = 5.0
+    talk["dialogue"][0]["line"] = " ".join(["w"] * 13)
+    assert any("max 12" in e for e in pf(ep).errors)
+
+
+def test_talk_shot_needs_exactly_one_onscreen_speaker():
+    ep = episode()
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    talk["dialogue"] = []
+    assert any("no onscreen line" in e for e in pf(ep).errors)
+    talk["dialogue"] = [{"speaker": "mara", "line": "Hi.", "start": 0.2},
+                        {"speaker": "ellis", "line": "No.", "start": 1.0}]
+    assert any("onscreen speakers" in e for e in pf(ep).errors)
+
+
+def test_offscreen_line_in_talk_shot_does_not_count_as_speaker():
+    ep = episode()
+    talk = next(s for s in ep["shots"] if s["kind"] == "talk")
+    talk["dialogue"] = [{"speaker": "mara", "line": "Hi.", "start": 0.2},
+                        {"speaker": "warden", "line": "No.", "start": 1.0, "delivery": "phone"}]
+    assert not any("onscreen speakers" in e for e in pf(ep).errors)
+
+
+def test_total_duration_far_from_target_is_error_near_is_warning():
+    ep = episode()
+    ep["target_seconds"] = sum(s["duration"] for s in ep["shots"]) + 4
+    rep = pf(ep)
+    assert rep.ok and any("from target_seconds" in w for w in rep.warnings)
+    ep["target_seconds"] += 5
+    assert any("from target_seconds" in e for e in pf(ep).errors)
+
+
+def test_long_image_prompt_warns_not_errors():
+    ep = episode()
+    ep["shots"][1]["image_prompt"] = " ".join(["word"] * 200)
+    rep = pf(ep)
+    assert rep.ok and any("image_prompt" in w for w in rep.warnings)
+
+
+def test_missing_ref_file_is_error_and_empty_refs_warn(ep_dir):
+    paths = core.episode_paths(ep_dir)
+    bible = core.load_bible(paths.bible)
+    ep = core.load_episode(ep_dir)
+    rep = preflight.preflight(ep, paths.root, bible)
+    assert any("no approved reference images" in w for w in rep.warnings)
+    bible = copy.deepcopy(bible)
+    bible["characters"][0]["refs"] = ["series/room-12/refs/nope.png"]
+    rep = preflight.preflight(ep, paths.root, bible)
+    assert any("missing file" in e for e in rep.errors)
+
+
+def test_cli_exit_codes(ep_dir, capsys):
+    assert preflight.main([str(ep_dir)]) == 0
+    assert "preflight OK" in capsys.readouterr().out
+    data = json.loads((ep_dir / "episode.json").read_text())
+    data["shots"][0]["duration"] = 6.0
+    (ep_dir / "episode.json").write_text(json.dumps(data))
+    assert preflight.main([str(ep_dir)]) == 1
+
+
+# ---------------------------------------------------------------- approvals
+def test_gate_needs_approval_then_goes_stale_when_episode_changes(ep_dir):
+    with pytest.raises(core.StudioError, match="has not been approved"):
+        approvals.require_approval(ep_dir, "animatic")
+    assert approvals.require_approval(ep_dir, "animatic", unlocked=True) == "draft"
+    approvals.approve(ep_dir, "animatic", "owner", reasons=["wanted episode 2"], today="2026-12-08")
+    assert approvals.require_approval(ep_dir, "animatic") == "approved"
+    data = json.loads((ep_dir / "episode.json").read_text())
+    data["title"] = "Changed"
+    (ep_dir / "episode.json").write_text(json.dumps(data))
+    assert approvals.approval_status(ep_dir, "animatic") == "stale"
+    with pytest.raises(core.StudioError, match="older episode.json"):
+        approvals.require_approval(ep_dir, "animatic")
+
+
+def test_revoke_and_unknown_gate_and_blank_reviewer(ep_dir):
+    approvals.approve(ep_dir, "script", "owner")
+    approvals.revoke(ep_dir, "script", "owner", "rewrite act 2")
+    assert approvals.approval_status(ep_dir, "script") == "missing"
+    with pytest.raises(core.StudioError, match="unknown gate"):
+        approvals.approve(ep_dir, "vibes", "owner")
+    with pytest.raises(core.StudioError, match="reviewer"):
+        approvals.approve(ep_dir, "script", "  ")
+
+
+def test_log_is_append_only_jsonl(ep_dir):
+    approvals.approve(ep_dir, "script", "owner")
+    approvals.approve(ep_dir, "animatic", "owner")
+    lines = (ep_dir / "approvals.jsonl").read_text().splitlines()
+    assert [json.loads(x)["gate"] for x in lines] == ["script", "animatic"]
+
+
+# ---------------------------------------------------------------- locks
+def make_take(ep_dir, name="s01_v1.mp4", stage="motion", data=b"clip"):
+    d = core.episode_paths(ep_dir).work(stage)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(data)
+    return d / name
+
+
+def test_lock_records_hash_makes_read_only_and_detects_change(ep_dir):
+    f = make_take(ep_dir)
+    entry = approvals.lock_take(ep_dir, "motion", "s01", "s01_v1.mp4", "best face", reviewer="owner")
+    assert entry["sha256"] == approvals.sha256_file(f) and approvals.is_locked(ep_dir, "motion", "s01")
+    assert not (f.stat().st_mode & 0o222)
+    assert approvals.verify_locks(ep_dir) == []
+    f.chmod(0o644)
+    f.write_bytes(b"tampered")
+    assert any("changed since it was locked" in p for p in approvals.verify_locks(ep_dir))
+
+
+def test_cannot_lock_a_second_file_until_unlocked_and_unlock_is_logged(ep_dir):
+    make_take(ep_dir, "s01_v1.mp4")
+    make_take(ep_dir, "s01_v2.mp4", data=b"other")
+    approvals.lock_take(ep_dir, "motion", "s01", "s01_v1.mp4", "best", reviewer="owner")
+    with pytest.raises(core.StudioError, match="already locked"):
+        approvals.lock_take(ep_dir, "motion", "s01", "s01_v2.mp4", "better", reviewer="owner")
+    approvals.unlock_take(ep_dir, "motion", "s01", "found a better take", reviewer="owner")
+    assert not approvals.is_locked(ep_dir, "motion", "s01")
+    assert (core.episode_paths(ep_dir).work("motion") / "s01_v1.mp4").exists()
+    events = [r["event"] for r in approvals.read_log(ep_dir)]
+    assert events == ["lock", "unlock"]
+    approvals.lock_take(ep_dir, "motion", "s01", "s01_v2.mp4", "better", reviewer="owner")
+
+
+def test_lock_missing_file_and_unlock_unlocked(ep_dir):
+    with pytest.raises(core.StudioError, match="does not exist"):
+        approvals.lock_take(ep_dir, "motion", "s01", "nope.mp4", "x", reviewer="owner")
+    with pytest.raises(core.StudioError, match="not locked"):
+        approvals.unlock_take(ep_dir, "motion", "s01", "x", reviewer="owner")
+
+
+def test_next_version_never_reuses_a_name(ep_dir):
+    assert approvals.next_version(ep_dir, "motion", "s01") == "s01_v1"
+    make_take(ep_dir, "s01_v1.mp4")
+    make_take(ep_dir, "s01_v3.mp4")
+    assert approvals.next_version(ep_dir, "motion", "s01") == "s01_v2"
+    make_take(ep_dir, "s01_v2.mp4")
+    assert approvals.next_version(ep_dir, "motion", "s01") == "s01_v4"

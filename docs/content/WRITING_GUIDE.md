@@ -17,7 +17,7 @@ Head writer, 2026-12-06. Applies to every series and every `episode.json` (schem
 | 7 | Viewer complaints: pulpy, formulaic scripts; for AI, the uncanny valley undermines emotion. 99.9 % of AI series in China reach almost nobody: volume is not a strategy. | REPO (TechCrunch opinion; Xataka unverified) | https://techcrunch.com/2026/01/23/tiktok-like-microdramas-are-going-to-make-billions-this-year-even-though-they-kind-of-suck/ ; https://www.xataka.com/streaming/china-se-producen-470-series-hechas-ia-al-dia-99-9-ellas-no-llega-a-nadie |
 | 8 | Short-drama apps convert fast but retain badly (6-month retention 1.8 % vs 8 % for other entertainment apps). Story quality, not tricks, is what keeps people. | REPO / FACT (RevenueCat estimate) | https://www.revenuecat.com/blog/growth/short-drama-mobile-acquisition-monetization |
 | 9 | Wan image-to-video: the image fixes subject, scene and style, so the prompt should be "Motion + Camera movement"; text-to-video is "Subject + Scene + Motion" with shot size, angle, lens, movement and lighting vocabulary. | OPINION (community copy of the Wan guide; Alibaba's own page did not load today) | https://www.huggingface.co/blog/MonsterMMORPG/how-to-prompt-wan-models-full-tutorial-and-guide ; https://help.aliyun.com/en/model-studio/text-to-video-prompt (not reachable 2026-12-06) |
-| 10 | Short-form hooks: TikTok's ad guide reports that over 63 % of the highest-CTR ads put the key message in the first 3 s; no peer-reviewed study on organic hooks was found. Qwen-Image prefers descriptive prose over keyword lists; later clauses get diluted. | FACT (search summary of TikTok guide) / OPINION | search summary of https://influencermarketinghub.com/viral-tiktok-hooks-examples/ ; https://www.promptzone.com/tara_salas/prompting-qwen-image-structure-text-and-quantization-3olm |
+| 10 | Short-form hooks (paid-ad data, not organic: treat as a hint and test our own hooks, see section 12): TikTok's ad guide reports that over 63 % of the highest-CTR ads put the key message in the first 3 s; no peer-reviewed study on organic hooks was found. Qwen-Image prefers descriptive prose over keyword lists; later clauses get diluted. | FACT (search summary of TikTok guide) / OPINION | search summary of https://influencermarketinghub.com/viral-tiktok-hooks-examples/ ; https://www.promptzone.com/tara_salas/prompting-qwen-image-structure-text-and-quantization-3olm |
 | 11 | Our own Phase 0 test: faces drift between shots (consistency ~3/5), front close-ups look waxy, hands and on-screen text are risky, dead air of 1–4 s between lines hurt the cut, clips are stable for about 3 s. | FACT (our test) | `TEST_REPORT.md` |
 
 Not found (open): official ReelShort/DramaBox writing rules, real drop-off curves per second for micro-drama episodes, an official Wan 2.2 prompt guide from the Wan repo.
@@ -41,7 +41,7 @@ Not found (open): official ReelShort/DramaBox writing rules, real drop-off curve
 | 0–3 s | `hook` | Conflict already in progress: an accusation, a threat, a shock line, or a strong prop pushed at the lens. No establishing shot, no names-and-places setup. The first line starts by 0.3 s. | Close-up, `talk`, face sharp |
 | 3–7 s | `setup` | The other side answers; we learn who wants what. | Reverse close-up |
 | 7–20 s | `setup` / `turn` | Escalate twice: each line raises stakes or shifts power. One insert shot (prop, hand, phone) as visual proof. | Alternate close-ups + 1 insert |
-| ~20–25 s | `reveal` (the twist) | The fact the viewer did not expect. | Hold on a reaction |
+| 18–25 s (aim ~21 s) | `reveal` (the twist) | The fact the viewer did not expect. | Hold on a reaction |
 | 25–50 s | `turn` / `reveal` | Consequence of the twist; a second, bigger reveal (an arrival, a voice, a memory). | Wide for an arrival, then close-ups |
 | 50–60 s | `turn` | Emotional peak: the lead is hurt, cornered, or exposed. Give one beat of silence on a face. | Extreme close-up |
 | last 5–8 s | `cliffhanger` | A new problem lands (new person, new voice, new threat, a decision). Cut on the question, never on the answer. Last line ends ≤ 2 s before the cut. | Insert + one strong final frame, cut to black |
@@ -67,7 +67,7 @@ Never: a slow establishing wide, a title card, a character waking up, a recap lo
 ---
 
 ## 6. Dialogue rules
-1. **≤ 12 words per line** (contract and lip-sync). Most lines 4–9 words.
+1. **≤ 12 words per line** (contract and lip-sync), but the fit rule in 2 usually bites first: in a 4.5 s talk shot a line that starts at 0.3 s fits about 9 words. Most lines 4–9 words. `python -m studio.preflight <episode dir>` checks this.
 2. **Pace: plan 2.5 words per second** of speech (about 150 words per minute, OPINION; slower for emotional lines). A line needs `start` + words / 2.5 + 0.3 s tail ≤ shot `duration`.
 3. **Density:** 90–130 spoken words per 70 s episode (the pilot has 98). More than that and shots become talking heads; less and the cut feels empty.
 4. **One speaker per `talk` shot**, and the speaker is in `characters`. Reactions get their own shot.
@@ -144,3 +144,15 @@ Never: a slow establishing wide, a title card, a character waking up, a recap lo
 - Dialogue on `silent` shots (voice-over, phone voice, a hidden speaker) is used throughout Room 12 but is not stated in the contract. Proposed: allow it, and add an optional per-line `"delivery": "on_screen" | "off_screen" | "phone"` so the voices and assemble stages know to apply a phone filter and skip lip-sync.
 - `sfx` and `music` have no fixed vocabulary. Words used in the pilot: sfx `rain, wind, door, footsteps, beep, buzz, ring, static`; music cues `tension_low, tension_rise, sting`. Proposed: list the allowed names in the contract.
 - No `notes` field per shot (useful for the director's intent, e.g. "cliffhanger type: voice").
+
+---
+
+## 12. Process, scoring and tests (added 2026-12-08 from the series pipeline research)
+Full gates G0-G9 are in `docs/SERIES_PIPELINE_PLAN.md`. What a writer needs:
+- **Idea score (0-5 each, weighted, pass at 70/100):** premise = wound + secret in 20 words (x4); the 3-second hook stands alone (x4); reveal runway of 20+ distinct facts (x3); one dominant emotion repeated (x3); differs from clichés (x2); **production fit: at most 3 on-screen characters, 3-5 locations, no banned shots (x4, a score under 3 rejects the idea)**; clip and rewatch potential (x1); a clear thing the viewer pays to get (x1).
+- **Story load:** four major beats in 70 s with about 98 spoken words and hidden mouths is heavy. List what each beat needs the *pictures* to carry, and cut a beat if a shot cannot show it.
+- **Models cannot do (avoid in scripts):** physical contact between characters, readable text on moving objects, exact object-state tracking (a key that snaps, a cracked phone), fine hand work, a take that must repeat exactly.
+- **Critic loop:** at most 3 rounds, one scene or beat at a time, versions logged. A model checks rules (word budgets, setup/payoff, banned shots); taste is the owner's call.
+- **Tests before volume:** make episodes 1-3, post 3 hook variants of one 15-25 s cut, read 3-second hold, average percent viewed, replays and shares. Differences under about 2x on small views are noise. If a clip is in the bottom third of the account's own average-percent-viewed after 7 days, rework the hook before the story.
+- **Paywall:** "episode 10" is vendor practice, untested for us. We are in free-launch mode; decide from our own continuation data (episode 1 to 2 to 3).
+- **Labels:** every episode carries a burned-in "AI-generated" chip (kept after TEST ONLY is removed) and the platform AI toggle is on for every post.
