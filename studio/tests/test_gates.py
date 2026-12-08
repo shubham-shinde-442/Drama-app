@@ -241,3 +241,46 @@ def test_animatic_refuses_episode_that_fails_preflight(ep_dir):
     (ep_dir / "episode.json").write_text(json.dumps(data))
     with pytest.raises(core.StudioError, match="preflight failed"):
         animatic.build_animatic(ep_dir, voices=False)
+
+
+# ---------------------------------------------------------------- voice pack
+def make_wav(path, seconds, rate=8000):
+    import wave
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(b"\x00\x00" * int(rate * seconds))
+
+
+def test_voice_pack_lists_characters_lines_and_budgets(ep_dir):
+    from studio import voice_pack
+    pack = voice_pack.build_pack([ep_dir])
+    assert set(pack["characters"]) >= {"mara", "ellis"}
+    assert pack["characters"]["mara"]["design"]
+    ep = core.load_episode(ep_dir)
+    n = sum(len(s.get("dialogue", [])) for s in ep["shots"])
+    assert len(pack["lines"]) == n and len({l["id"] for l in pack["lines"]}) == n
+    first = pack["lines"][0]
+    assert first["max_spoken_s"] == round(first["shot_duration"] - first["start"] - preflight.TAIL_S, 2)
+    assert all(l["post"] in (None, "phone") for l in pack["lines"])
+
+
+def test_voice_pack_check_flags_overrun_and_missing(tmp_path):
+    from studio import voice_pack
+    pack = {"lines": [{"id": f"e01_s0{i}_0", "text": "t", "max_spoken_s": 2.0 + i} for i in range(3)]}
+    a, b, c = pack["lines"]
+    wavs = tmp_path / "wavs"
+    wavs.mkdir()
+    make_wav(wavs / f"{a['id']}.wav", max(a["max_spoken_s"] - 0.2, 0.1))
+    make_wav(wavs / f"{b['id']}.wav", b["max_spoken_s"] + 0.5)
+    res = voice_pack.check_takes(pack, wavs)
+    assert a["id"] in res["ok"]
+    assert [o["id"] for o in res["overruns"]] == [b["id"]]
+    assert c["id"] in res["missing"]
+
+
+def test_voice_pack_cli_writes_file(ep_dir, tmp_path, capsys):
+    from studio import voice_pack
+    out = tmp_path / "pack.json"
+    assert voice_pack.main([str(ep_dir), "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["series"] == "room-12"
+    assert voice_pack.main(["--check", str(out)]) == 2
