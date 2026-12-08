@@ -179,3 +179,45 @@ def next_version(episode_dir, stage: str, shot: str) -> str:
     while f"{shot}_v{k}" in taken:
         k += 1
     return f"{shot}_v{k}"
+
+
+def main(argv=None) -> int:
+    """CLI: `python -m studio.approvals approve|revoke|status|log <episode> ...` (owner records approvals)."""
+    import argparse
+    import sys
+    ap = argparse.ArgumentParser(prog="python -m studio.approvals", description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("approve", help="record that the owner approved a gate")
+    p.add_argument("episode"); p.add_argument("gate", choices=GATES)
+    p.add_argument("--reviewer", required=True, help="who approved (the owner)")
+    p.add_argument("--reason", action="append", default=[], help="why (repeatable)")
+    p = sub.add_parser("revoke", help="withdraw an approval")
+    p.add_argument("episode"); p.add_argument("gate", choices=GATES)
+    p.add_argument("--reviewer", required=True); p.add_argument("--reason", required=True)
+    p = sub.add_parser("status", help="approved / stale / missing for every gate")
+    p.add_argument("episode")
+    p = sub.add_parser("log", help="print the approval log")
+    p.add_argument("episode")
+    a = ap.parse_args(argv)
+    try:
+        if a.cmd == "approve":
+            row = approve(a.episode, a.gate, a.reviewer, reasons=a.reason)
+            print(f"approved {a.gate} for {row['episode_sha256'][:12]} by {a.reviewer}")
+        elif a.cmd == "revoke":
+            revoke(a.episode, a.gate, a.reviewer, a.reason)
+            print(f"revoked {a.gate}")
+        elif a.cmd == "status":
+            for g in GATES:
+                print(f"{g:<11} {approval_status(a.episode, g)}")
+        else:
+            for row in read_log(a.episode):
+                print(json.dumps(row, ensure_ascii=False))
+    except StudioError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

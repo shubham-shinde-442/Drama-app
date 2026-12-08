@@ -199,3 +199,45 @@ def test_next_version_never_reuses_a_name(ep_dir):
     assert approvals.next_version(ep_dir, "motion", "s01") == "s01_v2"
     make_take(ep_dir, "s01_v2.mp4")
     assert approvals.next_version(ep_dir, "motion", "s01") == "s01_v4"
+
+
+# ---------------------------------------------------------------- approvals CLI
+def test_cli_approve_status_log(ep_dir, capsys):
+    assert approvals.main(["status", str(ep_dir)]) == 0
+    assert "animatic    missing" in capsys.readouterr().out
+    assert approvals.main(["approve", str(ep_dir), "animatic", "--reviewer", "owner", "--reason", "pacing works"]) == 0
+    assert approvals.approval_status(ep_dir, "animatic") == "approved"
+    assert approvals.main(["revoke", str(ep_dir), "animatic", "--reviewer", "owner", "--reason", "rewrite"]) == 0
+    assert approvals.approval_status(ep_dir, "animatic") == "missing"
+    assert approvals.main(["log", str(ep_dir)]) == 0
+    assert capsys.readouterr().out.count("\n") >= 3
+
+
+def test_cli_rejects_blank_reviewer(ep_dir, capsys):
+    assert approvals.main(["approve", str(ep_dir), "script", "--reviewer", " "]) == 1
+
+
+# ---------------------------------------------------------------- animatic
+def test_animatic_segments_caption_only_while_spoken():
+    from studio import animatic
+    shot = {"duration": 5.0, "dialogue": [{"start": 1.0, "line": "a"}, {"start": 3.0, "line": "b"}]}
+    segs = animatic.segments(shot, [1.0, 1.5])
+    assert [(round(a, 2), round(b, 2), ln and ln["line"]) for a, b, ln in segs] == [
+        (0.0, 1.0, None), (1.0, 2.15, "a"), (2.15, 3.0, None), (3.0, 4.65, "b"), (4.65, 5.0, None)]
+    assert abs(sum(b - a for a, b, _ in segs) - 5.0) < 1e-9
+
+
+def test_animatic_segments_clip_to_shot_and_handle_no_dialogue():
+    from studio import animatic
+    assert animatic.segments({"duration": 2.0, "dialogue": []}, []) == [(0.0, 2.0, None)]
+    segs = animatic.segments({"duration": 2.0, "dialogue": [{"start": 1.5, "line": "x"}]}, [3.0])
+    assert segs[-1][1] == 2.0 and segs[-1][2]["line"] == "x"
+
+
+def test_animatic_refuses_episode_that_fails_preflight(ep_dir):
+    from studio import animatic
+    data = json.loads((ep_dir / "episode.json").read_text())
+    data["shots"][0]["duration"] = 6.0
+    (ep_dir / "episode.json").write_text(json.dumps(data))
+    with pytest.raises(core.StudioError, match="preflight failed"):
+        animatic.build_animatic(ep_dir, voices=False)

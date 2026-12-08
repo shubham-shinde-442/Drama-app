@@ -11,3 +11,4 @@ gen2_out/
 native/.claude/
 dist/
 .venv-studio/
+episodes/*/*/animatic/
