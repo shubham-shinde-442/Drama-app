@@ -58,14 +58,14 @@ def reference_line(pack: dict, speaker: str) -> dict:
     return next((ln for ln in rows if ln.get("post") != "phone"), rows[0])
 
 
-def load_model(model_id: str, attn: str):
+def load_model(model_id: str, attn: str, device: str = "cuda:0"):
     import torch
     try:
         from qwen_tts import Qwen3TTSModel
     except ImportError as e:
         raise SystemExit(f"cannot import qwen_tts ({e}). Check the README for the import path: pip show qwen-tts")
-    kw = {"device_map": "cuda:0", "dtype": torch.bfloat16}
-    if attn != "default":
+    kw = {"device_map": device, "dtype": torch.bfloat16 if device.startswith("cuda") else torch.float32}
+    if attn != "default" and device.startswith("cuda"):
         kw["attn_implementation"] = attn
     try:
         return Qwen3TTSModel.from_pretrained(model_id, **kw)
@@ -95,6 +95,7 @@ def main():
     ap.add_argument("--out", default="voice_out")
     ap.add_argument("--attn", default="sdpa", help="'sdpa', 'flash_attention_2' (needs flash-attn) or 'default'")
     ap.add_argument("--force", action="store_true", help="regenerate files that already exist")
+    ap.add_argument("--device", default="cuda:0", help="'cuda:0' (default) or 'cpu' when the shared GPU is busy (slow, untested)")
     a = ap.parse_args()
 
     import torch
@@ -103,9 +104,9 @@ def main():
     out = Path(a.out)
     budget = {ln["id"]: ln["max_spoken_s"] for ln in pack["lines"]}
     timing, failures = [], []
-    print(f"{len(lines)} line(s), mode {a.mode}, GPU {torch.cuda.get_device_name(0)}")
+    print(f"{len(lines)} line(s), mode {a.mode}, device {a.device}" + (f" ({torch.cuda.get_device_name(0)})" if a.device.startswith("cuda") else ""))
 
-    design = load_model(VOICE_DESIGN, a.attn)
+    design = load_model(VOICE_DESIGN, a.attn, a.device)
     refs = {}
     for spk in sorted({ln["speaker"] for ln in lines}):  # reference clip per speaker (also the 'ref' listening sample)
         rl = reference_line(pack, spk)
@@ -134,8 +135,9 @@ def main():
 
     if a.mode in ("clone", "both"):
         del design
-        torch.cuda.empty_cache()
-        base = load_model(BASE, a.attn)
+        if a.device.startswith("cuda"):
+            torch.cuda.empty_cache()
+        base = load_model(BASE, a.attn, a.device)
         prompts = {spk: base.create_voice_clone_prompt(ref_audio=str(wav), ref_text=txt, x_vector_only_mode=False)
                    for spk, (wav, txt) in refs.items()}
         for ln in lines:
@@ -153,9 +155,9 @@ def main():
             timing.append({"id": ln["id"], "mode": "clone", "gen_s": round(time.time() - t0, 2), "spoken_s": round(sec, 2)})
             print(f"clone  {ln['id']:<14} {sec:4.1f}s (budget {budget[ln['id']]}s){'  OVERRUN' if sec > budget[ln['id']] else ''}")
 
-    peak = round(torch.cuda.max_memory_allocated() / 2**30, 2)
+    peak = round(torch.cuda.max_memory_allocated() / 2**30, 2) if a.device.startswith("cuda") else None
     (out / "timing.json").write_text(json.dumps({"peak_vram_gib": peak, "timing": timing, "failures": failures}, indent=2))
-    print(f"done: {len(timing)} generated, {len(failures)} failed, peak VRAM {peak} GiB. Copy {out}/ back to the Mac.")
+    print(f"done: {len(timing)} generated, {len(failures)} failed, peak VRAM {peak} GiB (None on CPU). Copy {out}/ back to the Mac.")
 
 
 if __name__ == "__main__":
