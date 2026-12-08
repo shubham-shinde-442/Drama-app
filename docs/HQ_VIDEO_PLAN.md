@@ -41,6 +41,8 @@ Status: **nothing here has been run.** Built from six research passes (official 
 - LUTs: build the look from `curves`/`colorbalance` (no licence), or a LUT whose page states commercial use (e.g. FreeVisuals 35mm: free commercial, no resale). Record in LICENSES.md.
 
 ## First GPU test session
+**Voices first (on nst-n7, about an hour, 8 GB-class job): `GPU_RUNBOOK_VOICES.md`.** The animatic voices are flat Kokoro placeholders, so Qwen3-TTS (designed voices with emotion instructions) is tested before the video tests, and the animatics are rebuilt with the winner before gate G3 is approved.
+
 Three shots: close-up face, wide shot with motion (s07), dark scene. One variable at a time: clip variants A-E; 480 vs 720; then SeedVR2 3B vs 7B vs FlashVSR vs Lanczos; with/without detailer pass, RIFE, grain; frame-0 colour delta vs the still; VAE round trip colour check; lip-sync bake-off on one talking close-up. Record time and VRAM; judge 100% crops on a phone and after a private upload. Owner judges quality; Claude cannot see video.
 
 ## Still unverified

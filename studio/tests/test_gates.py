@@ -284,3 +284,27 @@ def test_voice_pack_cli_writes_file(ep_dir, tmp_path, capsys):
     assert voice_pack.main([str(ep_dir), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["series"] == "room-12"
     assert voice_pack.main(["--check", str(out)]) == 2
+
+
+# ---------------------------------------------------------------- GPU voice test script (selection logic only)
+def _load_voice_script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("voice_test_qwen3", Path(__file__).resolve().parents[2] / "scripts" / "voice_test_qwen3.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_voice_script_selects_round_robin_and_builds_instruct():
+    m = _load_voice_script()
+    pack = {"characters": {"a": {"design": "Female, low voice."}, "b": {"design": "Male, tired."}},
+            "lines": [{"id": "1", "speaker": "a", "emotion": "cold fury", "post": None}, {"id": "2", "speaker": "a", "emotion": "", "post": None},
+                      {"id": "3", "speaker": "b", "emotion": "flat", "post": "phone"}, {"id": "4", "speaker": "b", "emotion": "calm", "post": None}]}
+    assert [l["id"] for l in m.select_lines(pack, limit=3)] == ["1", "3", "2"]
+    assert [l["id"] for l in m.select_lines(pack, ids=["4"])] == ["4"]
+    assert len(m.select_lines(pack)) == 4
+    assert m.instruct_for(pack, pack["lines"][0]) == "Female, low voice. Speak in a cold fury tone."
+    assert m.instruct_for(pack, pack["lines"][1]) == "Female, low voice."
+    assert m.reference_line(pack, "b")["id"] == "4"      # skips the phone-recording line
+    with pytest.raises(SystemExit):
+        m.select_lines(pack, ids=["nope"])
