@@ -9,9 +9,11 @@
 #   setup/gpu/sync.sh tunnel n6                               # localhost:8186 -> ComfyUI on n6 (n7: 8187)
 #
 # Never deletes files on either side (no --delete). Re-running resumes (rsync --partial).
-# Env: GPU_USER (default: your Mac user name), JUMP (default nst-cluster), DRY=1 for a dry run.
+# Env: GPU_USER (default: the User of the jump host in ~/.ssh/config, else your Mac user name),
+#      JUMP (default nst-cluster), NODE_PREFIX (default "nst-": n7 is reached as nst-n7), DRY=1 for a dry run.
 set -euo pipefail
 JUMP="${JUMP:-nst-cluster}"
+GPU_USER="${GPU_USER:-$(ssh -G "$JUMP" 2>/dev/null | awk '/^user /{print $2; exit}')}"
 GPU_USER="${GPU_USER:-$USER}"
 REMOTE_REPO="studio/repo"            # relative to the remote home folder
 
@@ -24,7 +26,7 @@ case "$host" in n6|n7) ;; *) echo "host must be n6 or n7"; exit 2 ;; esac
 RSYNC=(rsync -a --partial --human-readable --exclude '__pycache__/' --exclude '.DS_Store' \
        --exclude '*.part' --exclude '.*.tmp' -e "ssh -J $JUMP")
 [ "${DRY:-0}" = "1" ] && RSYNC+=(--dry-run --verbose)
-R="$GPU_USER@$host"
+R="$GPU_USER@${NODE_PREFIX-nst-}$host"
 
 ep_check() {
   ep="${1%/}"

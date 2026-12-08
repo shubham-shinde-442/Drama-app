@@ -6,7 +6,7 @@ You run these commands; Claude cannot log in (the machines need your password). 
 
 ## Once per machine (about 20-30 min, about 10 GB download)
 
-1. **Check the machine is free.** Log in: `ssh -J nst-cluster <you>@n6`. Run `nvidia-smi`. If someone else's job is using most of the 24 GB, wait or ask. Log out (`exit`).
+1. **Check the machine is free.** Log in: `ssh -J nst-cluster <user>@nst-n6` (n7 is `nst-n7`; the user is the one in your `~/.ssh/config` entry for `nst-cluster`). Run `nvidia-smi`. If someone else's job is using most of the 24 GB, wait or ask. Log out (`exit`).
 2. **Copy the code (on the Mac, repo folder):** `setup/gpu/sync.sh code n6`. Copies `studio/`, `pipeline/`, `setup/` (a few MB) to `~/studio/repo` on n6. You type the password (maybe twice: jump host and n6).
 3. **Install (on n6):** log in again, then `bash ~/studio/repo/setup/gpu/setup_node.sh`. It prints disk, GPU and RAM first, then installs, skipping anything already done:
    - `uv` 0.13.9 (a ~40 MB program that installs Python) into `~/.local/bin`

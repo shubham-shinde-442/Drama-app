@@ -6,7 +6,7 @@ Standard layout (no root): `~/studio` (code, ComfyUI, logs), `~/studio-venv` (Py
 Designed voices only. Never use a real person's recording as a reference.
 
 ## Phase 0: look first (read-only; on n7)
-    ssh -J nst-cluster <you>@n7        # password(s) for the jump host and n7
+    ssh -J nst-cluster shubham@nst-n7        # password(s) for the jump host and n7
     hostname; whoami; date
     nvidia-smi
     free -g
@@ -21,9 +21,9 @@ Check: GPU idle (nobody else's job in `nvidia-smi`); at least 30 GB free for thi
     cd /Users/newtonuser/testapp
     .venv/bin/python -m studio.voice_pack episodes/room-12/e01 episodes/room-12/e02 episodes/room-12/e03
     setup/gpu/sync.sh code n7
-    ssh -J nst-cluster <you>@n7 'mkdir -p ~/studio/voice_test && chmod 700 ~/studio'
-    scp -J nst-cluster out/voice_test/voice_pack.json scripts/voice_test_qwen3.py <you>@n7:~/studio/voice_test/
-`sync.sh code` copies `studio/`, `pipeline/` and `setup/` (a few MB) to `~/studio/repo`. If your user name on n7 differs from your Mac user, set `GPU_USER=<you>` first. `voice_pack.json` has 51 lines from episodes 1-3 and the four character voice descriptions; re-run the first command if the scripts change.
+    ssh -J nst-cluster shubham@nst-n7 'mkdir -p ~/studio/voice_test && chmod 700 ~/studio'
+    scp -J nst-cluster out/voice_test/voice_pack.json scripts/voice_test_qwen3.py shubham@nst-n7:~/studio/voice_test/
+`sync.sh code` copies `studio/`, `pipeline/` and `setup/` (a few MB) to `~/studio/repo`. `sync.sh` reads your user name (`shubham`) from the `nst-cluster` entry in `~/.ssh/config` and reaches the machine as `nst-n7`; override with `GPU_USER=` or `NODE_PREFIX=` if needed. `voice_pack.json` has 51 lines from episodes 1-3 and the four character voice descriptions; re-run the first command if the scripts change.
 
 ## Phase 2: base setup (on n7; about 10-20 min; the standard studio install)
     bash ~/studio/repo/setup/gpu/setup_node.sh
@@ -58,7 +58,7 @@ Time is unknown: take the seconds per line from the smoke test and multiply by a
 ## Phase 6: copy results back and check the timing (on the Mac)
     cd /Users/newtonuser/testapp
     mkdir -p out/voice_test
-    rsync -a --partial -e "ssh -J nst-cluster" <you>@n7:~/studio/voice_test/voice_out/ out/voice_test/gen_out/
+    rsync -a --partial -e "ssh -J nst-cluster" shubham@nst-n7:~/studio/voice_test/voice_out/ out/voice_test/gen_out/
     .venv/bin/python -m studio.voice_pack --check out/voice_test/voice_pack.json out/voice_test/gen_out/design
     .venv/bin/python -m studio.voice_pack --check out/voice_test/voice_pack.json out/voice_test/gen_out/clone
 `--check` lists lines whose real spoken length is longer than their shot allows. Expressive delivery is slower than Kokoro, so expect some overruns: those lines need a shorter line, a faster delivery, or a longer shot (up to 5.06 s). Also note from `timing.json`: seconds per line and peak VRAM, and paste both back.
