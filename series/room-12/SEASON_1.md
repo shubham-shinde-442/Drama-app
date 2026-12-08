@@ -1,5 +1,5 @@
 # ROOM 12, Season 1 outline v2 (20 episodes, 60–75 s each)
-Head writer, draft v2 of 2026-12-08 (v1 of 2026-12-06 is in git history). **Not approved by the owner (gate G1).** Story canon: `series/room-12/bible.json`. Audience: global, English first (burned-in English captions, other languages later).
+Head writer, draft v2 of 2026-12-08 (v1 of 2026-12-06 is in git history). **Spine approved by the owner on 2026-12-08 (gate G1: "go for it").** Story canon: `series/room-12/bible.json`. Audience: global, English first (burned-in English captions, other languages later).
 
 **Season question:** Who is Warden, and which of the three will he break first?
 **Answered in steps, never by a face:** ep 5 Mara knows the voice from childhood; ep 6 he plays the family friend; ep 19 he proves who he is to her with something only that friend would know (no name, title or institution is ever said); ep 10 he breaks Ellis first, in the open; the finale turns the three against him instead of breaking a second one.
@@ -13,9 +13,9 @@ Cliffhanger type in brackets. **No two consecutive episodes share a type.** Stat
 | Ep | Title | Where | Status | Logline | Cliffhanger (last 5 s) |
 |---|---|---|---|---|---|
 | 1 | Too Late | roof | IN APP; rewritten as `episodes/room-12/e01/episode.json` | On a rain-soaked rooftop, Mara confronts Ellis with a brass key he swore had burned, and her dead brother steps out of the stairwell. | [Voice] Ellis's phone buzzes; a calm voice: "Hello, Ellis. Is she there?" |
-| 2 | Say Your Side | stairwell | IN APP; Phase 0 draft `episodes/e02/shots.json`, to be rewritten to v3 | Jonah won't show his face; he kept Mara's voicemail from that night and will only talk if she plays her own side of it. | [Revelation] A phone on a step far below plays Mara's own voice from eight years ago: "I told someone where you are." |
-| 3 | The Key | stairwell, roof door | IN APP; not yet scripted | Mara hears the whole voicemail; under her words a man's voice murmurs "Good girl." Ellis recognises it and admits the key was never a hotel key. | [Arrival] Footsteps climb the stairwell; a key scrapes into the roof door lock from the other side. |
-| 4 | Locked Out | stairwell | NEXT | Someone with the same kind of key is trying to get in. Jonah hides; Ellis holds the door; Mara wedges it with the key. | [Loss] The key snaps off in the lock; the footsteps go silent. |
+| 2 | Say Your Side | roof, stairwell | IN APP (placeholder); scripted v3: `episodes/room-12/e02/episode.json` | Jonah won't show his face; he kept Mara's voicemail from that night and will only talk if she plays her own side of it. | [Revelation] A phone on a step far below plays Mara's own voice from eight years ago: "I told someone where you are." |
+| 3 | The Key | stairwell | IN APP (placeholder); scripted v3: `episodes/room-12/e03/episode.json` | Mara hears the whole voicemail; under her words a man's voice murmurs "Good girl." Ellis recognises it and admits the key was never a hotel key. | [Arrival] Footsteps climb the stairwell; a key turns in the lock of the landing door below them. |
+| 4 | Locked Out | stairwell | NEXT | Someone with the same kind of key is trying to get through the landing door below. Jonah hides; Ellis holds the door; Mara wedges it with the key. | [Loss] The key snaps off in the lock; the footsteps go silent. |
 | 5 | Two Voices | mara_flat (dry) | NEXT | In her flat, Mara lines up her rooftop recording with the old voicemail: the same calm voice, eight years apart. She knows it from childhood. | [Voice] Her own phone rings with the same voice: "You always did sound like your mother." |
 | 6 | Uncle's Advice ◆ | mara_flat (dry) | NEXT | Warden calls Mara warmly, offering to help find "whoever is pretending to be Jonah". She plays along and records him. | [Decision] ◆ He says: "Come alone tomorrow with the key, and I'll tell you why Ellis signed it." Mara's thumb hovers over Ellis's name and the call glow. Cut. |
 | 7 | The Report | stairwell | NEXT | Mara forces Ellis to admit he signed the report "accidental". He says he did it to keep Jonah alive and hidden. | [Revelation] Jonah, in the stairwell, listening: "You sold my fire for my life." |
@@ -48,14 +48,14 @@ Cliffhanger type in brackets. **No two consecutive episodes share a type.** Stat
 ## Setup / payoff table
 | Setup (where first shown) | Payoff |
 |---|---|
-| Brass key with tag "12" (ep 1, ep 3 insert) | Not a hotel key (ep 3); snaps in the lock (ep 4); same key in a photo (ep 16); Mara offers it as bait (ep 17); title card of the finale (ep 20) |
+| Brass key with tag "12" (ep 1, ep 3 insert) | Not a hotel key and only twelve were cut (ep 3; pays off in the ep 20 hook "never the only one with a key"); snaps in the lock (ep 4); same key in a photo (ep 16); Mara offers it as bait (ep 17); title card of the finale (ep 20) |
 | Voicemail from that night (ep 2) | "Good girl" voice (ep 3); matches the roof recording (ep 5); Warden uses the same words (ep 19) |
 | Red coat (ep 1) | Empty garment bag (ep 8); "wearing your coat" (ep 12); Mara wears it on the roof (ep 18) |
 | Ellis's pocket phone (ep 1) | Calls with Warden (ep 9, 13); records the meeting (ep 18); dies when power is cut (ep 18) |
-| Roof door lock and the stranger's key (ep 3–4) | Ellis told Warden the meeting time (ep 10) |
+| Landing door below and the stranger's key (ep 3–4) | Ellis told Warden the meeting time (ep 10) |
 | Jonah's hood and gloves (ep 1) | Face revealed (ep 15) |
 | Jonah's current phone "taken" (ep 8–9) | Explains the photo of Mara's door (ep 9–10); Mara avoids her flat (ep 17) |
-| Jonah's old phone (planted when Jonah first reaches into his jacket, ep 7) | Evidence photos (ep 15–16) |
+| Jonah's old phone, with a cracked corner (set on the step in ep 2; plays the voicemail) | Evidence photos (ep 15–16) |
 | Warden's calm voice (ep 1) | Calls (5, 6, 9, 13); in person (19); a new voice at the end (20) |
 
 ## Production notes
@@ -64,7 +64,7 @@ Cliffhanger type in brackets. **No two consecutive episodes share a type.** Stat
 - **Burn-scar design** for Jonah (episode 15) must be fictional and respectful; owner to approve the reference.
 - **Every cliffhanger** is a new problem, not a postponed answer. Cut on the question, never on the answer.
 - **Phone screens** are glow only; no readable text. The only text on a prop is "12" on the key tag.
-- **Open question for the owner:** the Phase 0 draft for ep 2 was written before the studio rules; ep 2 and 3 are in the app as placeholders and will be rebuilt through the studio.
+- **Scripts so far:** ep 1 (pilot), ep 2 and ep 3 are scripted in schema v3 and pass `python -m studio.preflight`. Eps 2 and 3 are still draft until the owner reads the animatic (gate G3).
 
 ## G1 audit (checked by the head writer on 2026-12-08; owner approval pending)
 - [x] Cast: Mara, Ellis, Jonah plus Warden's voice; hidden-character rules held (Jonah's face ep 15, Warden's face never).
@@ -73,4 +73,4 @@ Cliffhanger type in brackets. **No two consecutive episodes share a type.** Stat
 - [x] Locations: 5 in the bible, at most 2 per episode, the car shot inside the garage; the one-car-shot rule holds.
 - [x] The binge-point twist (ep 10) is also an answer to an earlier question (the stranger at the door in eps 3–4).
 - [ ] Still to check at script time: the 18–25 s twist window and the 90–130 word budget in each episode (run `python -m studio.preflight`).
-- [ ] Owner decision: Warden's identity step in ep 19 (a private childhood phrase, no name).
+- [x] Owner decision: Warden's identity step in ep 19 (a private childhood phrase, no name): approved with the spine.

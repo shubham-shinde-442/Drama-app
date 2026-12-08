@@ -99,3 +99,30 @@ def test_motion_prompts_say_what_stays_stable(ep):
     for s in ep["shots"]:
         assert "camera" in s["motion_prompt"].lower(), s["id"]
         assert "stay" in s["motion_prompt"].lower(), s["id"]
+
+
+# ------------------------------------------------------------- every scripted episode
+ROOM12 = REPO / "episodes" / "room-12"
+SCRIPTED = sorted(p.parent for p in ROOM12.glob("e*/episode.json"))
+HIDDEN = {"warden"}             # never shown, never a talk-shot speaker (bible world_rules)
+
+
+@pytest.mark.parametrize("ep_dir", SCRIPTED, ids=lambda p: p.name)
+def test_scripted_episode_passes_contract_and_preflight(ep_dir, bible):
+    from studio import preflight
+    episode = core.load_episode(ep_dir, with_bible=True)
+    rep = preflight.preflight(episode)
+    assert rep.errors == []
+    for s in episode["shots"]:
+        assert not HIDDEN & set(s["characters"]), f"{s['id']}: hidden character in frame"
+        assert not any(s["kind"] == "talk" and ln["speaker"] in HIDDEN for ln in s["dialogue"])
+    assert episode["shots"][0]["beat"] == "hook" and episode["shots"][-1]["beat"] == "cliffhanger"
+
+
+def test_cliffhanger_types_do_not_repeat_between_consecutive_episodes():
+    """Outline rule: no two consecutive episodes end on the same cliffhanger type (SEASON_1.md)."""
+    import re
+    rows = re.findall(r"^\| (\d+) \|.*?\[(\w+)\]", (REPO / "series" / "room-12" / "SEASON_1.md").read_text(), re.M)
+    types = {int(n): t for n, t in rows}
+    assert len(types) == 20
+    assert all(types[n] != types[n + 1] for n in range(1, 20))

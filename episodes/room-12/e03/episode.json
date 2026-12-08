@@ -1,0 +1,514 @@
+{
+  "schema": 3,
+  "series": "room-12",
+  "episode": 3,
+  "title": "The Key",
+  "logline": "Mara hears the whole voicemail; under her words a man's voice murmurs \"Good girl.\" Ellis recognises it and admits the key was never a hotel key.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "gen_width": 720,
+    "gen_height": 1280
+  },
+  "target_seconds": 62,
+  "notes": "Cliffhanger type: Arrival. Opens on ep 2's cliffhanger (the recording keeps playing). Reveal (the key is not a hotel key) lands at about 23.5 s; second reveal (twelve keys, his circle) at about 37 s. The stranger's key turns in the landing door BELOW them (not the roof door), so ep 4 is about holding that door. Payoff for ep 20's 'Warden was never the only one with a key'.",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "hook",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "extreme close-up insert, static",
+      "action": "The recording continues; a second voice murmurs under Mara's.",
+      "image_prompt": "Vertical extreme close-up of a small old phone glowing on a wet concrete step, a red wool coat sleeve at the edge of frame, no text on the screen, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The glow pulses with the crackle of the voices; raindrops hit the step. Camera static. The phone and the red sleeve stay the same; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Run, Jonah. Please run.",
+          "emotion": "young, terrified",
+          "start": 0.2,
+          "delivery": "phone"
+        },
+        {
+          "speaker": "warden",
+          "line": "Good girl.",
+          "emotion": "calm, warm, smiling",
+          "start": 2.0,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "static",
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s02",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "setup",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, slow push-in",
+      "action": "Mara freezes and asks who was with her.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, crouched by a phone on a concrete step, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Wide-eyed, shaken, cold phone glow on her face. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She stares at the phone and speaks in a whisper, her breath shaking; rain drips from her hair. The camera pushes in slowly. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Who is that? Who was with me?",
+          "emotion": "whispered, shaken",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s03",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "setup",
+      "characters": [
+        "jonah"
+      ],
+      "location": "stairwell",
+      "camera": "medium shot, low angle, static",
+      "action": "Jonah stands below in the shadow and points her to Ellis.",
+      "image_prompt": "Vertical low-angle medium shot of a thin hooded young man in a dark charcoal hooded jacket with the hood up, his face completely hidden in black shadow, black fingerless gloves, standing on a landing below, his hooded head turned toward the stairs above, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He lifts his hooded head toward the stairs above and holds still; the caged bulb flickers. Camera static. His face stays completely black and hidden.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "jonah",
+          "line": "Ask Ellis whose voice that is.",
+          "emotion": "hoarse, cold",
+          "start": 0.3,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s04",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "setup",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Ellis's face drains.",
+      "image_prompt": "Vertical close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. The colour leaving his face, eyes fixed on the phone below. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He swallows hard and speaks barely above a whisper, his eyes fixed downward. Camera static. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "I know that voice.",
+          "emotion": "whispered, hollow",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s05",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "setup",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Mara demands a name.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, looking up, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Jaw tight, eyes bright with anger. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She rises and looks up, speaking in a low demand; rain drips from her hair. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Who is he, Ellis?",
+          "emotion": "low, demanding",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s06",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "medium close-up, static",
+      "action": "Ellis refuses.",
+      "image_prompt": "Vertical medium close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. He shakes his head, ashamed, looking away from the lens. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He shakes his head slowly and speaks, then looks away down the stairs; the bulb flickers. Camera static. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "I can't. Not yet. Not here.",
+          "emotion": "strangled, ashamed",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s07",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "extreme close-up insert, static",
+      "action": "Mara draws out the brass key.",
+      "image_prompt": "Vertical extreme close-up of a woman's wet open palm in a red wool coat sleeve holding a small worn brass key on a short string with a stained cardboard tag marked 12 in black ink, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The fingers curl slightly around the key and uncurl; water drips from the tag. Camera static. The key, the tag and the number 12 stay sharp and unchanged.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "jonah",
+          "line": "Then tell her about the key.",
+          "emotion": "cold, flat",
+          "start": 0.3,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s08",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "reveal",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, slow push-in",
+      "action": "Ellis confesses what the key is not.",
+      "image_prompt": "Vertical close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Defeated, eyes on something in front of him. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He exhales and speaks flatly, his shoulders sinking; his eyes stay fixed on the key. The camera pushes in slowly. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "It was never a hotel key.",
+          "emotion": "flat, defeated",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "sting"
+    },
+    {
+      "id": "s09",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Mara asks what it opens.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Staring at the key in her hand, unsettled. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She stares at the key and speaks slowly; rain drips from her hair. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Then what does it open?",
+          "emotion": "slow, unsettled",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s10",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "medium close-up, static",
+      "action": "Ellis tells her what it is.",
+      "image_prompt": "Vertical medium close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Grim, speaking with great reluctance. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He speaks heavily, his eyes lifting to meet hers, then dropping; the bulb flickers. Camera static. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "A door only his friends can use.",
+          "emotion": "heavy, reluctant",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s11",
+      "kind": "talk",
+      "duration": 4.5,
+      "beat": "reveal",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "extreme close-up, slow push-in",
+      "action": "Ellis gives the number.",
+      "image_prompt": "Vertical extreme close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Wet eyes, tight mouth, cold white light on one side of his face. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He speaks slowly, each word heavy; a tear gathers in his eye. The camera pushes in slowly. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "Only twelve were ever cut. His circle holds them.",
+          "emotion": "grim, quiet",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "sting"
+    },
+    {
+      "id": "s12",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Mara turns on him.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Her eyes narrowing, grief turning to accusation. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She speaks coldly, her gaze locked up the stairs; rain drips from her hair. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "And you had one.",
+          "emotion": "cold, quiet",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s13",
+      "kind": "talk",
+      "duration": 4.0,
+      "beat": "turn",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Ellis admits it and her trust cracks.",
+      "image_prompt": "Vertical close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Ashamed, unable to meet the lens. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He speaks and his voice catches; his eyes drop. Camera static. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "I was given it. I swore it burned.",
+          "emotion": "ashamed, broken",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s14",
+      "kind": "silent",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "extreme close-up, static",
+      "action": "Mara's one beat of silence.",
+      "image_prompt": "Vertical extreme close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, eyes and the scar through her left eyebrow, wet lashes, cold white light, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "Her eyes glisten and she takes one slow breath; a tear slides down her cheek. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Eight years. And you knew.",
+          "emotion": "whispered, breaking",
+          "start": 0.3,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s15",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "jonah"
+      ],
+      "location": "stairwell",
+      "camera": "wide shot, static, low angle",
+      "action": "Jonah freezes and turns his hooded head toward the dark below.",
+      "image_prompt": "Vertical low-angle wide shot of a thin hooded young man in a dark charcoal hooded jacket with the hood up, his face completely hidden in black shadow, black fingerless gloves, standing very still on a landing, his hooded head tilted toward the dark stairwell below, a caged bulb flickering, in a concrete car park stairwell at night, bare concrete steps and landings, a painted steel railing spiralling down into darkness, one caged bulb per landing, rain blowing in from the open door above, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "He tilts his hooded head toward the dark below and goes rigid; the caged bulb flickers. Camera static. His face stays completely black and hidden.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "jonah",
+          "line": "Quiet. Listen.",
+          "emotion": "hissed, low",
+          "start": 0.3,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "rain",
+        "footsteps"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s16",
+      "kind": "silent",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "high-angle wide shot looking down, static",
+      "action": "Faint footsteps echo up the dark stairwell.",
+      "image_prompt": "Vertical high-angle wide shot looking down a spiral concrete stairwell into darkness, a caged bulb flickering on a landing far below, the red hem of a coat at the edge of frame, in a concrete car park stairwell at night, bare concrete steps and landings, a painted steel railing spiralling down into darkness, one caged bulb per landing, rain blowing in from the open door above, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The bulb flickers on the far landing as the shadows shift; rain drips from the railing. Camera static. The red coat hem at the edge of frame stays the same.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "jonah",
+          "line": "That's not the wind.",
+          "emotion": "whispered, tense",
+          "start": 0.4,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "footsteps",
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s17",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "ellis"
+      ],
+      "location": "stairwell",
+      "camera": "close-up, static",
+      "action": "Ellis whispers a warning.",
+      "image_prompt": "Vertical close-up of Ellis, a fictional man in his mid 40s with short cropped grey hair, short grey stubble, deep lines between his brows and tired grey-green eyes, wearing a charcoal suit, a white shirt open at the collar and an unbuttoned dark navy overcoat, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. Eyes darting down the stairs, afraid. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "His eyes dart down the stairs and he whispers; his breath fogs. Camera static. His face, grey stubble and navy overcoat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "ellis",
+          "line": "Someone is coming up.",
+          "emotion": "whispered, frightened",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "footsteps"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s18",
+      "kind": "silent",
+      "duration": 4.5,
+      "beat": "cliffhanger",
+      "characters": [
+        "mara"
+      ],
+      "location": "stairwell",
+      "camera": "extreme close-up insert, static, cut to black",
+      "action": "A key turns in the lock of the landing door below them.",
+      "image_prompt": "Vertical extreme close-up of a worn brass key sliding into the keyhole of a grey steel door in a concrete stairwell, dim cold light, rain-streaked concrete around the frame, in a concrete stairwell at night, steel railing spiralling down into darkness, a caged bulb, rain blowing in, cold white light with pink spill. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The brass key slides into the lock and begins to turn; the footsteps stop; the light dims toward black at the end. Camera static. The key and the steel door stay the same.",
+      "end_frame_prompt": "Almost black frame, only a faint glint of a brass key in a steel lock.",
+      "dialogue": [],
+      "sfx": [
+        "footsteps",
+        "click"
+      ],
+      "music": "sting"
+    }
+  ]
+}
