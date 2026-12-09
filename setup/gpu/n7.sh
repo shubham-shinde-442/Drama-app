@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# One-command driver for the GPU machine (default nst-n7), run ON THE MAC from anywhere in the repo.
+# It replaces copy-pasting commands: it checks the shared GPU is free, syncs the code, starts the job on
+# the machine, waits, and copies the results back. It only touches ~/studio on the GPU machine.
+#
+#   setup/gpu/n7.sh keys              # ONE TIME: install your Mac's SSH key so no password is needed afterwards
+#   setup/gpu/n7.sh status            # is the GPU free? who is using it? disk and RAM
+#   setup/gpu/n7.sh voices            # voice test, all Room 12 lines: check GPU, sync, run, wait, pull, check
+#   setup/gpu/n7.sh voices --wait     # same, but wait (up to 3 h) for someone else's job to leave the GPU
+#   setup/gpu/n7.sh logs              # last lines of the newest job log
+#   setup/gpu/n7.sh pull              # copy the voice results back and check them
+#   setup/gpu/n7.sh exec 'command'    # run any one command on the machine
+#
+# Env: NODE (default n7), GPU_USER (default: User of the jump host in ~/.ssh/config), JUMP (nst-cluster),
+#      MODE (clone|design|both, default clone), ARGS (extra args for the voice script, e.g. "--lines e01_s01_0"),
+#      MAX_USED_MIB (GPU counts as free below this, default 9000), FORCE=1 (start anyway), DRY=1 (print, do nothing).
+# Passwords are never stored: with keys installed there is no prompt; without them you type the password
+# once and the connection is reused for 30 minutes.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+JUMP="${JUMP:-nst-cluster}"
+NODE="${NODE:-n7}"
+GPU_USER="${GPU_USER:-$(ssh -G "$JUMP" 2>/dev/null | awk '/^user /{print $2; exit}')}"
+GPU_USER="${GPU_USER:-$USER}"
+R="$GPU_USER@${NODE_PREFIX-nst-}$NODE"
+MODE="${MODE:-clone}"
+ARGS="${ARGS:-}"
+MAX_USED_MIB="${MAX_USED_MIB:-9000}"
+SSH_OPTS="${SSH_OPTS:--o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-gpu-%C -o ControlPersist=30m -o ServerAliveInterval=30}"
+export SSH_OPTS GPU_USER JUMP
+VDIR="studio/voice_test"                        # relative to the remote home
+OUT="out/voice_test"
+PY=".venv/bin/python"
+
+run() { if [ "${DRY:-0}" = "1" ]; then printf 'DRY:'; printf ' %q' "$@"; echo; else "$@"; fi; }
+# shellcheck disable=SC2086
+remote() { run ssh -J "$JUMP" $SSH_OPTS "$R" "$@"; }
+say() { printf '\n== %s\n' "$*"; }
+
+gpu_used_mib() { remote 'nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits' | tr -d ' \r' | head -1; }
+
+cmd_status() {
+  say "$R"
+  remote 'hostname; nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu --format=csv,noheader
+          echo "GPU processes (owner, running time, memory):"
+          nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | while IFS=, read -r pid mem; do
+            printf "  %s %s %s\n" "$(ps -o user= -p "${pid// /}" 2>/dev/null)" "$(ps -o etime= -p "${pid// /}" 2>/dev/null)" "$mem"; done
+          df -h ~ | tail -1; free -g | sed -n 2p'
+}
+
+cmd_keys() {
+  say "Installing your Mac's SSH key (you type the password a few times, once)"
+  [ -f "$HOME/.ssh/id_ed25519.pub" ] || { echo "no ~/.ssh/id_ed25519.pub: run ssh-keygen -t ed25519 first"; exit 1; }
+  run ssh-copy-id -i "$HOME/.ssh/id_ed25519.pub" "$JUMP"
+  run ssh-copy-id -i "$HOME/.ssh/id_ed25519.pub" -o "ProxyJump=$JUMP" "$R"
+  echo "Done. Test: setup/gpu/n7.sh status   (no password should be asked)."
+  echo "To undo, remove the line for this key from ~/.ssh/authorized_keys on both machines."
+}
+
+ensure_free_gpu() {
+  local wait_s=0
+  while :; do
+    used="$(gpu_used_mib)"
+    [ "${DRY:-0}" = "1" ] && return 0
+    if [ "${used:-99999}" -lt "$MAX_USED_MIB" ]; then echo "GPU free enough (${used} MiB used)"; return 0; fi
+    [ "${FORCE:-0}" = "1" ] && { echo "GPU busy (${used} MiB used) but FORCE=1: starting anyway"; return 0; }
+    if [ "${WAIT:-0}" != "1" ]; then
+      echo "GPU is busy (${used} MiB used, limit ${MAX_USED_MIB}). Someone else's job is running; not starting."
+      echo "Run 'setup/gpu/n7.sh status', or use '--wait' to wait for it to finish."
+      exit 3
+    fi
+    [ "$wait_s" -ge 10800 ] && { echo "still busy after 3 h; giving up"; exit 3; }
+    echo "$(date +%H:%M) GPU busy (${used} MiB); checking again in 2 min"; sleep 120; wait_s=$((wait_s + 120))
+  done
+}
+
+job_running() { remote 'pgrep -u "$USER" -f "[v]oice_test_qwen3" >/dev/null && echo yes || echo no' | tail -1; }
+
+cmd_pull() {
+  say "Copy results back"
+  mkdir -p "$OUT"
+  # shellcheck disable=SC2086
+  run rsync -a --partial -e "ssh -J $JUMP $SSH_OPTS" "$R:~/$VDIR/voice_out/" "$OUT/gen_out/"
+  for m in design clone; do
+    [ -d "$OUT/gen_out/$m" ] || continue
+    say "timing check: $m"
+    "$PY" -m studio.voice_pack --check "$OUT/voice_pack.json" "$OUT/gen_out/$m" || true
+  done
+  [ -d "$OUT/gen_out/clone" ] && { say "shot lengths that would fit the clone voices (dry run)"; "$PY" -m studio.voice_pack --fit "$OUT/voice_pack.json" "$OUT/gen_out/clone" || true; }
+  echo "Listen in $OUT/gen_out/ ; tell Claude what you hear."
+}
+
+cmd_voices() {
+  for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
+  export WAIT="${WAIT:-0}"
+  say "1/6 Build the voice pack from the scripted episodes"
+  eps=(episodes/room-12/e*/)
+  run "$PY" -m studio.voice_pack "${eps[@]%/}" --out "$OUT/voice_pack.json"
+  say "2/6 Is the GPU free?"
+  ensure_free_gpu
+  say "3/6 Copy code and voice files"
+  run setup/gpu/sync.sh code "$NODE"
+  remote "mkdir -p ~/$VDIR && chmod 700 ~/studio"
+  # shellcheck disable=SC2086
+  run rsync -a -e "ssh -J $JUMP $SSH_OPTS" "$OUT/voice_pack.json" scripts/voice_test_qwen3.py "$R:~/$VDIR/"
+  say "4/6 Start the job on $R (keeps running if this window closes)"
+  remote "cd ~/$VDIR && source ~/studio/voice_env.sh && nohup ~/studio/voice-venv/bin/python voice_test_qwen3.py --pack voice_pack.json --mode $MODE $ARGS > run_\$(date +%Y%m%d_%H%M%S).log 2>&1 < /dev/null & echo started"
+  [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
+  say "5/6 Wait for it"
+  sleep 20
+  while [ "$(job_running)" = "yes" ]; do
+    n="$(remote "ls ~/$VDIR/voice_out/$([ "$MODE" = both ] && echo clone || echo "$MODE") 2>/dev/null | wc -l" | tail -1)"
+    echo "$(date +%H:%M) running, $n clips so far"; sleep 30
+  done
+  remote "cd ~/$VDIR && tail -5 \$(ls -t run_*.log | head -1)"
+  say "6/6 Results"
+  cmd_pull
+}
+
+case "${1:-}" in
+  keys)   cmd_keys ;;
+  status) cmd_status ;;
+  voices) shift; cmd_voices "$@" ;;
+  pull)   cmd_pull ;;
+  logs)   remote "cd ~/$VDIR && tail -40 \$(ls -t run_*.log | head -1)" ;;
+  exec)   shift; remote "$@" ;;
+  *)      sed -n '2,19p' "$0"; exit 2 ;;
+esac

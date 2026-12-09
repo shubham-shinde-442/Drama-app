@@ -5,6 +5,14 @@ Goal: hear whether Qwen3-TTS (Apache-2.0) gives the Room 12 characters expressiv
 Standard layout (no root): `~/studio` (code, ComfyUI, logs), `~/studio-venv` (Python for ComfyUI and the stages), `~/studio-cache` (downloaded models). The voice test adds `~/studio/voice-venv` and `~/studio/voice_test`. Paste the output of each phase back to Claude. n7 is shared: ask the admins for GPU time first, and do not start if someone else's job is on the GPU.
 Designed voices only. Never use a real person's recording as a reference.
 
+## Shortcut: one command from the Mac (use this instead of pasting the phases below)
+Run from the repo folder on the Mac:
+    setup/gpu/n7.sh keys        # ONE TIME: installs your Mac's SSH key (you type the password a few times); no passwords after that
+    setup/gpu/n7.sh status      # is the GPU free, who uses it
+    setup/gpu/n7.sh voices      # voice test on all Room 12 lines: checks the GPU is free, copies code, runs the job on n7, waits, copies results back, checks timings
+    setup/gpu/n7.sh voices --wait   # same, but waits (up to 3 h) while someone else's job holds the GPU
+Without `keys` you type the password once and the connection is reused for 30 minutes. The script never starts a job while another job holds more than 9 GB of the GPU (override: `FORCE=1`). `DRY=1 setup/gpu/n7.sh voices` prints every command without running it. First-time machine setup (Phases 2 and 3) is already done on n7; the phases below remain the manual route.
+
 ## Phase 0: look first (read-only; on n7)
     ssh -J nst-cluster shubham@nst-n7        # password(s) for the jump host and n7
     hostname; whoami; date

@@ -1,3 +1,3 @@
-# Room 12 voice references (CANDIDATES until the owner approves them)
+# Room 12 voice references (approved by the owner on 2026-12-09)
 Designed with Qwen3-TTS-12Hz-1.7B-VoiceDesign on nst-n7 (2026-12-09) from the voice descriptions in `../bible.json`; each clip speaks that character's first non-phone line of episodes 1-3 (Mara: "You swore it was an accident. Then why keep this?", Ellis: "Where did you find that?", Jonah: "Hello, Mara.", Warden: "Hello, Ellis. Is she there?"). Every spoken line is then re-spoken from these clips with the Qwen3-TTS Base clone mode. Synthetic voices only; never a real person's recording.
-Changing a reference changes that character's voice in every episode: re-run the voice test and the animatics afterwards. Owner approval of each reference is still to be recorded.
+Changing a reference changes that character's voice in every episode: re-run the voice test and the animatics afterwards. The owner approved the voices on 2026-12-09 ("approved", after watching animatic v2 with these voices).

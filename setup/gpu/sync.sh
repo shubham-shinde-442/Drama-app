@@ -10,11 +10,12 @@
 #
 # Never deletes files on either side (no --delete). Re-running resumes (rsync --partial).
 # Env: GPU_USER (default: the User of the jump host in ~/.ssh/config, else your Mac user name),
-#      JUMP (default nst-cluster), NODE_PREFIX (default "nst-": n7 is reached as nst-n7), DRY=1 for a dry run.
+#      SSH_OPTS (extra ssh options), JUMP (default nst-cluster), NODE_PREFIX (default "nst-": n7 is reached as nst-n7), DRY=1 for a dry run.
 set -euo pipefail
 JUMP="${JUMP:-nst-cluster}"
 GPU_USER="${GPU_USER:-$(ssh -G "$JUMP" 2>/dev/null | awk '/^user /{print $2; exit}')}"
 GPU_USER="${GPU_USER:-$USER}"
+SSH_OPTS="${SSH_OPTS:-}"            # e.g. a shared connection (setup/gpu/n7.sh sets this)
 REMOTE_REPO="studio/repo"            # relative to the remote home folder
 
 usage() { sed -n '2,13p' "$0"; exit 2; }
@@ -24,7 +25,7 @@ case "$host" in n6|n7) ;; *) echo "host must be n6 or n7"; exit 2 ;; esac
 [ -d studio ] && [ -d setup/gpu ] || { echo "run from the repo root"; exit 2; }
 
 RSYNC=(rsync -a --partial --human-readable --exclude '__pycache__/' --exclude '.DS_Store' \
-       --exclude '*.part' --exclude '.*.tmp' -e "ssh -J $JUMP")
+       --exclude '*.part' --exclude '.*.tmp' -e "ssh -J $JUMP $SSH_OPTS")
 [ "${DRY:-0}" = "1" ] && RSYNC+=(--dry-run --verbose)
 R="$GPU_USER@${NODE_PREFIX-nst-}$host"
 
@@ -36,12 +37,12 @@ ep_check() {
 
 case "$cmd" in
   code)
-    ssh -J "$JUMP" "$R" "mkdir -p ~/$REMOTE_REPO && chmod 700 ~/studio"
+    ssh -J "$JUMP" $SSH_OPTS "$R" "mkdir -p ~/$REMOTE_REPO && chmod 700 ~/studio"
     "${RSYNC[@]}" --relative studio/ pipeline/ setup/ "$R:$REMOTE_REPO/" ;;
   push)
     [ $# -ge 3 ] || usage; ep_check "$3"
     [ -f "$ep/episode.json" ] || { echo "$ep/episode.json not found"; exit 2; }
-    ssh -J "$JUMP" "$R" "mkdir -p ~/$REMOTE_REPO/$ep ~/$REMOTE_REPO/series/$series"
+    ssh -J "$JUMP" $SSH_OPTS "$R" "mkdir -p ~/$REMOTE_REPO/$ep ~/$REMOTE_REPO/series/$series"
     files=("$ep/")
     [ -d "series/$series" ] && files+=("series/$series/")
     "${RSYNC[@]}" --relative --exclude 'out/' "${files[@]}" "$R:$REMOTE_REPO/" ;;
@@ -58,6 +59,6 @@ case "$cmd" in
   tunnel)
     port=8186; [ "$host" = n7 ] && port=8187
     echo "ComfyUI on $host -> http://127.0.0.1:$port (Ctrl-C to close). Use --host $host in studio.run."
-    exec ssh -N -J "$JUMP" -L "127.0.0.1:$port:127.0.0.1:${COMFY_PORT:-8188}" "$R" ;;
+    exec ssh -N -J "$JUMP" $SSH_OPTS -L "127.0.0.1:$port:127.0.0.1:${COMFY_PORT:-8188}" "$R" ;;
   *) usage ;;
 esac

@@ -338,3 +338,29 @@ def test_apply_changes_edits_only_the_named_durations(ep_dir):
     after = json.loads((root / "episodes" / "room-12" / "e01" / "episode.json").read_text())
     assert after["shots"][0]["duration"] == 5.0 and len(done) == 1
     assert after["shots"][1:] == ep["shots"][1:]
+
+
+# ---------------------------------------------------------------- one-command GPU driver (dry run only: no network)
+def _n7(*args, **env):
+    import os, subprocess
+    root = Path(__file__).resolve().parents[2]
+    r = subprocess.run(["bash", str(root / "setup" / "gpu" / "n7.sh"), *args], capture_output=True, text=True,
+                       env={**os.environ, "DRY": "1", "GPU_USER": "tester", **env}, cwd=root)
+    r.stdout = r.stdout.replace("\\ ", " ")           # the dry run prints shell-escaped commands
+    return r
+
+
+def test_n7_driver_dry_run_plans_the_whole_voice_job_without_touching_the_network():
+    r = _n7("voices")
+    assert r.returncode == 0, r.stderr
+    out = r.stdout
+    for step in ("studio.voice_pack", "sync.sh code n7", "voice_test_qwen3.py", "--mode clone", "rsync -a", "DRY run: stopping here"):
+        assert step in out, step
+    assert "tester@nst-n7" in out
+    assert "ControlMaster=auto" in out                    # one password per session, not one per command
+
+
+def test_n7_driver_passes_mode_and_extra_args_and_rejects_unknown_commands():
+    r = _n7("voices", MODE="both", ARGS="--lines e01_s01_0")
+    assert "--mode both" in r.stdout and "--lines e01_s01_0" in r.stdout
+    assert _n7("nonsense").returncode == 2
