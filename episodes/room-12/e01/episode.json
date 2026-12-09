@@ -15,7 +15,7 @@
     {
       "id": "s01",
       "kind": "talk",
-      "duration": 4.5,
+      "duration": 5.0,
       "beat": "hook",
       "characters": [
         "mara"
@@ -123,7 +123,7 @@
     {
       "id": "s05",
       "kind": "talk",
-      "duration": 3.7,
+      "duration": 4.6,
       "beat": "turn",
       "characters": [
         "mara"
@@ -225,7 +225,7 @@
     {
       "id": "s09",
       "kind": "silent",
-      "duration": 3.0,
+      "duration": 3.1,
       "beat": "turn",
       "characters": [
         "mara"
@@ -253,7 +253,7 @@
     {
       "id": "s10",
       "kind": "talk",
-      "duration": 3.5,
+      "duration": 4.2,
       "beat": "turn",
       "characters": [
         "ellis"

@@ -24,9 +24,9 @@
         "black ankle boots"
       ],
       "voice": {
-        "engine": "tbd",
+        "engine": "qwen3-tts-voicedesign-ref+base-clone",
         "voice_id_or_prompt": "Female, early 30s, low-mid pitch, slightly husky, controlled and clipped when angry, cracks and drops to a near-whisper when hurt. Neutral international English accent. Speaks in short bursts with breaths between.",
-        "notes": "Designed voice, never cloned from a real person. Must handle cold anger and breaking-down within the same episode; audition 3 candidates on lines s01, s15 and s18 of the pilot."
+        "notes": "Designed voice, never cloned from a real person. Must handle cold anger and breaking-down within the same episode; audition 3 candidates on lines s01, s15 and s18 of the pilot. Voice engine chosen 2026-12-09 after the n7 listening test: Qwen3-TTS (Apache-2.0). A reference clip per character is designed with VoiceDesign from the description above (series/room-12/voices/<id>_ref.wav, candidate until the owner approves it), then every line is re-spoken from that clip with the 1.7B-Base clone mode. The owner preferred clone over per-line design (more natural, steadier length). Never clone a real person."
       },
       "refs": []
     },
@@ -47,9 +47,9 @@
         "no rings, no jewellery (story point: never add a ring)"
       ],
       "voice": {
-        "engine": "tbd",
+        "engine": "qwen3-tts-voicedesign-ref+base-clone",
         "voice_id_or_prompt": "Male, mid 40s, baritone, quiet and tired, slight gravel, slow measured pace; goes flat and very quiet when he lies.",
-        "notes": "Designed voice, never cloned. Should sound older and heavier than Jonah so the two male voices never blur."
+        "notes": "Designed voice, never cloned. Should sound older and heavier than Jonah so the two male voices never blur. Voice engine chosen 2026-12-09 after the n7 listening test: Qwen3-TTS (Apache-2.0). A reference clip per character is designed with VoiceDesign from the description above (series/room-12/voices/<id>_ref.wav, candidate until the owner approves it), then every line is re-spoken from that clip with the 1.7B-Base clone mode. The owner preferred clone over per-line design (more natural, steadier length). Never clone a real person."
       },
       "refs": []
     },
@@ -70,9 +70,9 @@
         "dark grey jeans, worn black sneakers"
       ],
       "voice": {
-        "engine": "tbd",
+        "engine": "qwen3-tts-voicedesign-ref+base-clone",
         "voice_id_or_prompt": "Male, late 20s, lighter tenor than Ellis, hoarse and slightly rasped as if from old smoke damage, speaks slowly, hurt rather than angry.",
-        "notes": "Designed voice, never cloned. The rasp is a story clue (smoke) and must be audible from his first line."
+        "notes": "Designed voice, never cloned. The rasp is a story clue (smoke) and must be audible from his first line. Voice engine chosen 2026-12-09 after the n7 listening test: Qwen3-TTS (Apache-2.0). A reference clip per character is designed with VoiceDesign from the description above (series/room-12/voices/<id>_ref.wav, candidate until the owner approves it), then every line is re-spoken from that clip with the 1.7B-Base clone mode. The owner preferred clone over per-line design (more natural, steadier length). Never clone a real person."
       },
       "refs": []
     },
@@ -89,9 +89,9 @@
       "age_range": "60-70",
       "wardrobe": ["polished black leather shoes (finale only)"],
       "voice": {
-        "engine": "tbd",
+        "engine": "qwen3-tts-voicedesign-ref+base-clone",
         "voice_id_or_prompt": "Male, 60s, calm, low, warm and fatherly, unhurried, smiles while he speaks; menace comes from the calm. Always processed as a phone or speaker voice (band-pass, slight compression).",
-        "notes": "Designed voice, never cloned. Warmth is the point: the audience should almost trust him."
+        "notes": "Designed voice, never cloned. Warmth is the point: the audience should almost trust him. Voice engine chosen 2026-12-09 after the n7 listening test: Qwen3-TTS (Apache-2.0). A reference clip per character is designed with VoiceDesign from the description above (series/room-12/voices/<id>_ref.wav, candidate until the owner approves it), then every line is re-spoken from that clip with the 1.7B-Base clone mode. The owner preferred clone over per-line design (more natural, steadier length). Never clone a real person."
       },
       "refs": []
     }

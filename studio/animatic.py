@@ -112,12 +112,25 @@ def card_png(path, ov, episode, shot, index, start, total, line):
     img.save(path)
 
 
-def synth_voices(episode, work, build, enabled: bool):
-    """Per line: (wav path or None, spoken length in s). Phone lines get the phone-line filter."""
+def synth_voices(episode, work, build, enabled: bool, voices_dir=None):
+    """Per line: (wav path or None, spoken length in s). Phone lines get the phone-line filter.
+
+    With `voices_dir`, lines are taken from `<voices_dir>/e<EP>_<shot>_<n>.wav` (Qwen3-TTS voice test output);
+    lines without a file there fall back to Kokoro.
+    """
     out = {}
     for s in episode["shots"]:
         for j, ln in enumerate(s.get("dialogue", [])):
             key = (s["id"], j)
+            ready = Path(voices_dir) / f"e{episode['episode']:02d}_{s['id']}_{j}.wav" if voices_dir else None
+            if ready and ready.is_file():
+                wav = ready
+                if ln.get("delivery") == "phone":
+                    fx = work / f"{s['id']}_{j}_phone.wav"
+                    build.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", build.AUDIO_FX["phone"], str(fx)])
+                    wav = fx
+                out[key] = (wav, build.probe_duration(wav))
+                continue
             if not enabled:
                 out[key] = (None, len(ln["line"].split()) / preflight.WORDS_PER_SEC)
                 continue
@@ -133,7 +146,7 @@ def synth_voices(episode, work, build, enabled: bool):
     return out
 
 
-def build_animatic(episode_dir, *, voices: bool = True) -> dict:
+def build_animatic(episode_dir, *, voices: bool = True, voices_dir=None) -> dict:
     paths = core.episode_paths(episode_dir)
     episode = core.load_episode(episode_dir)
     rep = preflight.preflight(episode)
@@ -151,7 +164,7 @@ def build_animatic(episode_dir, *, voices: bool = True) -> dict:
 
     with tempfile.TemporaryDirectory(prefix="animatic_") as tmp:
         work = Path(tmp)
-        vo = synth_voices(episode, work, build, voices)
+        vo = synth_voices(episode, work, build, voices, voices_dir)
         concat, timings, overruns, starts, clock = [], [], [], {}, 0.0
         for i, s in enumerate(shots):
             starts[s["id"]] = clock
@@ -197,7 +210,7 @@ def build_animatic(episode_dir, *, voices: bool = True) -> dict:
         build.mix_sound(muxed, final, total, {"rain": 0.3 if rainy > 0.5 else 0.0, "drone": 0.12}, events)
 
     meta = {"version": k, "file": final.name, "date": date.today().isoformat(), "episode_sha256": approvals.episode_hash(episode_dir),
-            "total_s": round(total, 2), "voices": "kokoro (temporary)" if voices else "none (captions only)",
+            "total_s": round(total, 2), "voices": (f"{voices_dir} (voice test files, Kokoro for any missing line)" if voices_dir else "kokoro (temporary)") if voices else "none (captions only)",
             "shots": timings, "overruns": overruns, "preflight_warnings": rep.warnings,
             "note": "Cards, not AI pictures. Temporary voices. Not approved until the owner records it."}
     (out_dir / "animatic.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -208,9 +221,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio.animatic", description=__doc__.splitlines()[0])
     ap.add_argument("episode", help="episodes/<series>/<ep> folder")
     ap.add_argument("--no-voice", action="store_true", help="captions and sound only, skip Kokoro")
+    ap.add_argument("--voices-dir", help="folder of <e01_s01_0>.wav files from the voice test (see studio.voice_pack)")
     a = ap.parse_args(argv)
     try:
-        meta = build_animatic(a.episode, voices=not a.no_voice)
+        meta = build_animatic(a.episode, voices=not a.no_voice, voices_dir=a.voices_dir)
     except core.StudioError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

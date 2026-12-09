@@ -308,3 +308,33 @@ def test_voice_script_selects_round_robin_and_builds_instruct():
     assert m.reference_line(pack, "b")["id"] == "4"      # skips the phone-recording line
     with pytest.raises(SystemExit):
         m.select_lines(pack, ids=["nope"])
+
+
+# ---------------------------------------------------------------- fit shot durations to real voices
+def test_fit_durations_lengthens_only_and_flags_lines_that_need_more_than_one_clip(tmp_path):
+    from studio import voice_pack
+    pack = {"series": "room-12", "lines": [
+        {"id": "e01_s01_0", "episode": 1, "shot": "s01", "start": 0.2, "shot_duration": 3.0, "text": "a"},
+        {"id": "e01_s02_0", "episode": 1, "shot": "s02", "start": 0.3, "shot_duration": 4.0, "text": "b"},
+        {"id": "e01_s03_0", "episode": 1, "shot": "s03", "start": 0.3, "shot_duration": 3.0, "text": "c"},
+        {"id": "e01_s04_0", "episode": 1, "shot": "s04", "start": 0.3, "shot_duration": 3.0, "text": "d"}]}
+    make_wav(tmp_path / "e01_s01_0.wav", 3.0)    # needs 0.2+3.0+0.3 = 3.5 -> lengthen to 3.5
+    make_wav(tmp_path / "e01_s02_0.wav", 1.0)    # fits 4.0: never shortened
+    make_wav(tmp_path / "e01_s03_0.wav", 5.5)    # needs 6.1 s: more than one Wan clip
+    res = voice_pack.fit_durations(pack, tmp_path)
+    assert res["changes"] == [{"episode": 1, "shot": "s01", "old": 3.0, "new": 3.5}]
+    assert [t["id"] for t in res["too_long"]] == ["e01_s03_0"]
+    assert res["missing"] == ["e01_s04_0"]
+
+
+def test_apply_changes_edits_only_the_named_durations(ep_dir):
+    from studio import voice_pack
+    root = ep_dir.parent.parent.parent
+    (root / "episodes" / "room-12" / "e01").mkdir(parents=True)
+    shutil.copy(FIX / "episode.json", root / "episodes" / "room-12" / "e01" / "episode.json")
+    ep = json.loads((FIX / "episode.json").read_text())
+    first = ep["shots"][0]
+    done = voice_pack.apply_changes("room-12", [{"episode": 1, "shot": first["id"], "old": first["duration"], "new": 5.0}], root)
+    after = json.loads((root / "episodes" / "room-12" / "e01" / "episode.json").read_text())
+    assert after["shots"][0]["duration"] == 5.0 and len(done) == 1
+    assert after["shots"][1:] == ep["shots"][1:]

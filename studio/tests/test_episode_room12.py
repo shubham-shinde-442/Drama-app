@@ -42,7 +42,7 @@ def test_bible_cast_and_locations(bible):
     assert 3 <= len(bible["locations"]) <= 5
     assert chars_by_id(bible)["warden"]["visibility"] == "voice_only"
     for c in bible["characters"]:
-        assert c["voice"]["engine"] == "tbd"
+        assert c["voice"]["engine"] == "qwen3-tts-voicedesign-ref+base-clone"  # chosen after the 2026-12-09 listening test
         assert "fictional" in c["look"].lower() or c["visibility"] == "voice_only"
 
 

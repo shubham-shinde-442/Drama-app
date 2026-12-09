@@ -71,13 +71,77 @@ def check_takes(pack: dict, folder) -> dict:
     return {"missing": missing, "overruns": overruns, "ok": [o["id"] for o in ok]}
 
 
+def fit_durations(pack: dict, folder, *, step: float = 0.1) -> dict:
+    """Shot durations that fit the real spoken lines (`<line id>.wav` in `folder`). Never shortens a shot.
+
+    Returns {"changes": [{episode, shot, old, new}], "too_long": [{id, needs_s, text}], "missing": [ids]}.
+    A line that would need more than one Wan clip (preflight.MAX_CLIP_S) is reported in `too_long`: shorten the line.
+    """
+    import math
+    folder, need, missing, too_long = Path(folder), {}, [], []
+    for ln in pack["lines"]:
+        f = folder / f"{ln['id']}.wav"
+        if not f.is_file():
+            missing.append(ln["id"])
+            continue
+        required = ln["start"] + wav_seconds(f) + preflight.TAIL_S
+        key = (ln["episode"], ln["shot"])
+        need[key] = max(need.get(key, 0.0), required)
+        if required > preflight.MAX_CLIP_S + 1e-9:
+            too_long.append({"id": ln["id"], "needs_s": round(required, 2), "text": ln["text"]})
+    shots = {(ln["episode"], ln["shot"]): ln["shot_duration"] for ln in pack["lines"]}
+    changes = []
+    for key, req in sorted(need.items()):
+        new = min(math.ceil(req / step - 1e-9) * step, preflight.MAX_CLIP_S)
+        new = round(new, 2)
+        if new > shots[key] + 1e-9 and req <= preflight.MAX_CLIP_S + 1e-9:
+            changes.append({"episode": key[0], "shot": key[1], "old": shots[key], "new": new})
+    return {"changes": changes, "too_long": too_long, "missing": missing}
+
+
+def apply_changes(series: str, changes: list, root=None) -> list:
+    """Write the new durations into episodes/<series>/eNN/episode.json (formatting kept: 2-space JSON)."""
+    root = Path(root) if root else Path(__file__).resolve().parent.parent
+    done = []
+    for ep in sorted({c["episode"] for c in changes}):
+        path = root / "episodes" / series / f"e{ep:02d}" / "episode.json"
+        data = core.read_json(path)
+        by = {s["id"]: s for s in data["shots"]}
+        for c in changes:
+            if c["episode"] == ep:
+                by[c["shot"]]["duration"] = c["new"]
+                done.append(f"e{ep:02d} {c['shot']}: {c['old']} -> {c['new']}")
+        core.atomic_write_json(path, data)
+    return done
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m studio.voice_pack", description=__doc__.splitlines()[0])
     ap.add_argument("paths", nargs="+", help="episode folders, or with --check: the pack file then the WAV folder")
     ap.add_argument("--out", default="out/voice_test/voice_pack.json")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--fit", action="store_true", help="propose shot durations that fit the real spoken lines: <pack> <wav folder>")
+    ap.add_argument("--apply", action="store_true", help="with --fit: write the new durations into the episode files")
     a = ap.parse_args(argv)
     try:
+        if a.fit:
+            if len(a.paths) != 2:
+                print("error: --fit needs <voice_pack.json> <wav folder>", file=sys.stderr)
+                return 2
+            pack = json.loads(Path(a.paths[0]).read_text())
+            res = fit_durations(pack, a.paths[1])
+            for c in res["changes"]:
+                print(f"e{c['episode']:02d} {c['shot']}: {c['old']} -> {c['new']} s")
+            for t in res["too_long"]:
+                print(f"TOO LONG {t['id']}: needs {t['needs_s']}s, more than one Wan clip: shorten \"{t['text']}\"")
+            for m in res["missing"]:
+                print(f"missing {m}.wav")
+            if a.apply and res["changes"]:
+                for line in apply_changes(pack["series"], res["changes"]):
+                    print("applied", line)
+            print(f"{len(res['changes'])} shot(s) to lengthen, {len(res['too_long'])} line(s) too long, {len(res['missing'])} missing"
+                  + ("" if a.apply else " (dry run; add --apply to write)"))
+            return 1 if res["too_long"] else 0
         if a.check:
             if len(a.paths) != 2:
                 print("error: --check needs <voice_pack.json> <wav folder>", file=sys.stderr)
