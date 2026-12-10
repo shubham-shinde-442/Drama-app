@@ -47,5 +47,11 @@ Status: **nothing here has been run.** Built from six research passes (official 
 
 Original plan: three shots: close-up face, wide shot with motion (s07), dark scene. One variable at a time: clip variants A-E; 480 vs 720; then SeedVR2 3B vs 7B vs FlashVSR vs Lanczos; with/without detailer pass, RIFE, grain; frame-0 colour delta vs the still; VAE round trip colour check; lip-sync bake-off on one talking close-up. Record time and VRAM; judge 100% crops on a phone and after a private upload. Owner judges quality; Claude cannot see video.
 
+## First measured run (2026-12-10, nst-n7, RTX PRO 4000 Blackwell 24 GB; `setup/gpu/n7.sh videotest`)
+Pilot shots s01, s11, s20: 9 Z-Image keyframes (832x1472), 6 Wan 2.2 I2V-A14B fp8 clips (480x832, 81 frames, 16 fps), no failures, ComfyUI v0.46.0 accepted all three workflows unchanged.
+- **Time:** keyframe about 9 s each (first one 15 s); `lora4` clip 72-75 s; `nolora` clip 645-704 s (about 9-10x slower). One full set of 3 shots took about 40 minutes.
+- **Claude's look at 3 frames per clip (owner judges motion, skin in motion and taste):** photoreal skin texture in the keyframe; the same face, coat and scarf at start, middle and end of every clip checked (s01); teeth and fingers intact at this size; the Mara scar from the prompt is not visible; expression runs much stronger than "cold fury, jaw tight" (grimace in lora4, snarl in nolora); the face may resemble a real person (reverse-image check needed).
+- **Not covered:** character references, identity across shots, motion quality, upscaling to 1080x1920, lip-sync.
+
 ## Still unverified
 Weights' HF/ModelScope pages for Wan; licences of the lightx2v and Slow-Mo-Fix LoRAs, SVI weights, SeedVR2/RIFE weights, camera LoRAs, TaoMate, several quantised repacks; whether a 4-step LoRA measurably costs skin pores; Z-Image Base vs Turbo skin; best detailer denoise; how much grain survives each platform; -14 LUFS target.
