@@ -390,3 +390,11 @@ def test_review_sheet_marks_outputs_made_before_input_tracking(ep_dir):
     page = review_sheet.build(ep_dir).read_text()
     assert page.count("OLD (inputs not tracked)") == 1
     assert "s03_lora4_v1.mp4 · <b style" in page
+
+
+def test_auto_path_uses_nolora_for_emotion_shots_and_lora4_for_the_rest():
+    jobs = {j.shot: j for j in motion.plan(PILOT, ["s01", "s03"], paths=("auto",), kinds=("silent", "talk"), auto_pick=True)}
+    assert jobs["s01"].params["path"] == "nolora" and jobs["s01"].outputs == ["s01_nolora_v1.mp4"]       # "cold fury" talk shot
+    assert jobs["s03"].params["path"] == "lora4"                                                         # silent insert, no on-screen emotion
+    both = motion.plan(PILOT, ["s01"], paths=("auto", "nolora"), kinds=("talk",), auto_pick=True)
+    assert len(both) == 1                                                                                # auto and nolora are the same job here

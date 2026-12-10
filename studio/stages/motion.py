@@ -3,7 +3,8 @@
   python -m studio.stages.motion --episode episodes/room-12/e01 --shots s01,s11 --paths lora4,nolora --auto-pick [--dry-run]
 
 Output: work/motion/sNN_<path>_vK.mp4 plus manifest.json; 480x832, 81 frames at 16 fps (5.06 s).
-Two sampler paths from the official ComfyUI template, same seed so they can be compared:
+Two sampler paths from the official ComfyUI template, same seed so they can be compared (--paths auto picks per shot:
+nolora for shots with an on-screen emotion note, lora4 for the rest; only nolora held the scripted expression in the s01 test):
   lora4   4 steps with the lightx2v 4-step LoRAs, cfg 1 (fast; known to slow motion; negative prompt has no effect)
   nolora  20 steps, cfg 3.5, no LoRA (about 9 min per clip on a 24 GB card according to the template notes)
 Normally the owner's pick (picks.json) chooses the keyframe. --auto-pick uses variant 1 and is for TESTS ONLY (unreviewed).
@@ -25,9 +26,16 @@ STAGE = "motion"
 MODEL = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06"     # fp8_scaled experts, repack head 2026-11-18 (Apache-2.0 on the card)
 SIZE = (480, 832)
 FRAMES = 81                                                     # 4n+1; 5.06 s at 16 fps
+AUTO = "auto"       # nolora for shots with an on-screen emotion note (they must hold the expression), lora4 for the rest
 PATHS = {"lora4": {"workflow": "motion_wan22_lora4", "steps": 4, "cfg": 1.0},
          "nolora": {"workflow": "motion_wan22_nolora", "steps": 20, "cfg": 3.5}}
 BASE_SEED = 7000
+
+
+def resolve_path(path: str, shot: dict) -> str:
+    """'auto' picks the sampler path per shot (decision 2026-12-10: only the 20-step path held the scripted expression)."""
+    from studio.stages.keyframes import shot_emotion
+    return ("nolora" if shot_emotion(shot) else "lora4") if path == AUTO else path
 
 
 def hold_expression(shot: dict) -> str:
@@ -45,7 +53,7 @@ def negative_prompt() -> str:
 def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), variants=1, auto_pick=False, force=False,
          strict=True, keyframes="zimage") -> list[core.GPUJob]:
     """Jobs for the motion stage. strict=False (dry runs) lists a shot without an owner pick instead of raising."""
-    bad = [p for p in paths if p not in PATHS]
+    bad = [p for p in paths if p not in PATHS and p != AUTO]
     if bad:
         raise core.StudioError(f"unknown path(s) {bad} (known: {', '.join(PATHS)})")
     episode = core.load_episode(episode_dir)
@@ -59,7 +67,7 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
             key_file = ep.work("keyframes") / (f"{s['id']}_qe_v1.png" if keyframes == "qe" else f"{s['id']}_v1.png")
         else:
             key_file = core.get_pick(episode_dir, "keyframes", s["id"], required=strict) or "<no owner pick yet>"
-        for p in paths:
+        for p in dict.fromkeys(resolve_path(x, s) for x in paths):
             for k in range(1, variants + 1):
                 tag = "_qe" if keyframes == "qe" else ""                  # the name says which keyframe family the clip came from
                 name, seed = f"{s['id']}_{p}{tag}_v{k}.mp4", BASE_SEED + 100 * order[s["id"]] + k   # same seed for every path: A/B
@@ -97,7 +105,7 @@ def main(argv=None) -> int:
     ap.add_argument("--episode", required=True)
     ap.add_argument("--shots")
     ap.add_argument("--variants", type=int, default=1, help="seeds per shot and path")
-    ap.add_argument("--paths", default="lora4", help="comma list of: " + ", ".join(PATHS))
+    ap.add_argument("--paths", default="lora4", help="comma list of: " + ", ".join(PATHS) + ", auto (nolora where the shot has an emotion note, else lora4)")
     ap.add_argument("--kinds", default="silent", help="shot kinds to animate: silent, talk or silent,talk (talk = test only)")
     ap.add_argument("--auto-pick", action="store_true", help="TEST ONLY: use keyframe variant 1 without owner review")
     ap.add_argument("--keyframes", choices=["zimage", "qe"], default="zimage", help="which keyframe family --auto-pick takes: sNN_v1.png or sNN_qe_v1.png")
