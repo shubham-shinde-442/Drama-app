@@ -2,8 +2,9 @@
 
   python -m studio.review_sheet episodes/room-12/e01        # writes episodes/room-12/e01/review/index.html, then: open it
 
-One block per shot: the keyframe variants (images), then the clips (muted looping video, phone-sized) with their
-sampler path, seed, time taken and the prompt that drove them. Files are linked, not copied. Judge skin texture,
+Top: the casting portraits (stage refs) per character. Then one block per shot: the keyframe variants (images; sNN_vK
+= Z-Image, sNN_qe_vK = Qwen-Image-Edit from the picked casting portrait), the clips (muted looping video, phone-sized) with their
+sampler path, seed, time taken and the prompt that drove them, and the 1080x1920 upscaled clips (stage upscale). Files are linked, not copied. Judge skin texture,
 motion and face consistency on this page, then record picks with studio.core.set_pick / picks.json.
 """
 from __future__ import annotations
@@ -34,8 +35,9 @@ def _meta(manifest: dict, shot: str, file: str) -> str:
 def build(episode_dir) -> Path:
     paths = core.episode_paths(episode_dir)
     episode = core.load_episode(episode_dir)
-    kf_dir, mo_dir = paths.work("keyframes"), paths.work("motion")
+    kf_dir, mo_dir, up_dir, rf_dir = paths.work("keyframes"), paths.work("motion"), paths.work("upscale"), paths.work("refs")
     kf_man, mo_man = core.read_manifest(episode_dir, "keyframes"), core.read_manifest(episode_dir, "motion")
+    picks = core.read_picks(episode_dir)
     out = paths.episode_dir / "review"
     out.mkdir(exist_ok=True)
     rel = lambda p: "../" + str(p.relative_to(paths.episode_dir))      # noqa: E731
@@ -43,20 +45,33 @@ def build(episode_dir) -> Path:
              f"<title>Review {html.escape(paths.series_id)} ep {episode['episode']}</title><style>{CSS}</style>",
              f"<h1>{html.escape(episode['title'])} — keyframes and clips (not approved until you pick)</h1>"]
     shown = 0
+    refs = sorted(rf_dir.glob("*.png")) if rf_dir.exists() else []
+    if refs:
+        shown += 1
+        parts.append("<h2>Casting portraits (pick one per character)</h2><div class=row>")
+        for f in refs:
+            cid = f.name.split("_v")[0]
+            chosen = " · <b>PICKED</b>" if picks.get("refs", {}).get(cid) == f.name else ""
+            parts.append(f"<div class=card><img src='{rel(f)}' loading=lazy><div class=meta>{f.name}{chosen}</div></div>")
+        parts.append("</div>")
     for s in episode["shots"]:
-        kfs = sorted(kf_dir.glob(f"{s['id']}_v*.png")) if kf_dir.exists() else []
+        kfs = sorted(kf_dir.glob(f"{s['id']}_*v*.png")) if kf_dir.exists() else []
         clips = sorted(mo_dir.glob(f"{s['id']}_*.mp4")) if mo_dir.exists() else []
-        if not kfs and not clips:
+        ups = sorted(up_dir.glob(f"{s['id']}_*.mp4")) if up_dir.exists() else []
+        if not kfs and not clips and not ups:
             continue
         shown += 1
         parts.append(f"<h2>{s['id']} · {s['kind']} · {s['beat']} · {s['duration']}s</h2><p>{html.escape(s['action'])}</p>"
                      f"<p><b>Motion prompt:</b> <code>{html.escape(s['motion_prompt'])}</code></p><div class=row>")
         for f in kfs:
-            parts.append(f"<div class=card><img src='{rel(f)}' loading=lazy><div class=meta>{f.name} · "
+            parts.append(f"<div class=card><img src='{rel(f)}' loading=lazy><div class=meta>{f.name}{' · <b>PICKED</b>' if picks.get('keyframes', {}).get(s['id']) == f.name else ''} · "
                          f"{html.escape(_meta(kf_man, s['id'], f.name))}</div></div>")
         for f in clips:
             parts.append(f"<div class=card><video src='{rel(f)}' controls loop muted playsinline preload=metadata></video>"
                          f"<div class=meta>{f.name} · {html.escape(_meta(mo_man, s['id'], f.name))}</div></div>")
+        for f in ups:
+            parts.append(f"<div class=card><video src='{rel(f)}' controls loop muted playsinline preload=metadata></video>"
+                         f"<div class=meta>UPSCALED 1080x1920 · {f.name}</div></div>")
         parts.append("</div>")
     if not shown:
         parts.append("<p>No keyframes or clips yet.</p>")

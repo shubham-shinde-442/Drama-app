@@ -8,6 +8,7 @@
 #   setup/gpu/n7.sh voices            # voice test, all Room 12 lines: check GPU, sync, run, wait, pull, check
 #   setup/gpu/n7.sh voices --wait     # same, but wait (up to 3 h) for someone else's job to leave the GPU
 #   setup/gpu/n7.sh videotest         # keyframes (Z-Image) + Wan 2.2 clips for 3 test shots; downloads ~58 GB the first time
+#   setup/gpu/n7.sh identitytest      # casting portraits -> same-face keyframes (Qwen-Image-Edit) -> clips -> 1080x1920 upscale (SeedVR2)
 #   setup/gpu/n7.sh logs              # last lines of the newest job log
 #   setup/gpu/n7.sh pull              # copy the voice results back and check them
 #   setup/gpu/n7.sh exec 'command'    # run any one command on the machine
@@ -16,6 +17,7 @@
 #      MODE (clone|design|both, default clone), ARGS (extra args for the voice script, e.g. "--lines e01_s01_0"),
 #      MAX_USED_MIB (GPU counts as free below this, default 9000; the video test needs 3000), FORCE=1 (start anyway),
 #      DRY=1 (print, do nothing). videotest: EP (episodes/room-12/e01), SHOTS (s01,s11,s20), VARIANTS (3), VPATHS (lora4,nolora).
+#      identitytest: EP, SHOTS (s01,s02,s11), VARIANTS (2).
 # Passwords are never stored: with keys installed there is no prompt; without them you type the password
 # once and the connection is reused for 30 minutes.
 set -euo pipefail
@@ -163,13 +165,56 @@ cmd_videotest() {
   echo "Open it:  open $EP/review/index.html   (judge skin, motion and faces; tell Claude what you see)"
 }
 
+cmd_identitytest() {
+  for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
+  export WAIT="${WAIT:-0}"
+  EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s02,s11}"; VARIANTS="${VARIANTS:-2}"
+  RW="~/studio/repo/$EP/work"
+  say "1/8 Is the GPU free? (about 22 GB needed)"
+  MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
+  say "2/8 Copy code and the episode"
+  run setup/gpu/sync.sh code "$NODE"
+  run setup/gpu/sync.sh push "$NODE" "$EP"
+  say "3/8 Models (Z-Image + Wan already there after the video test; Qwen-Image-Edit + SeedVR2 about 35 GB more)"
+  remote "mkdir -p ~/studio/logs && nohup bash -c 'bash ~/studio/repo/setup/gpu/models_video.sh all && bash ~/studio/repo/setup/gpu/models_video.sh identity' > ~/studio/logs/models_identity.log 2>&1 < /dev/null & echo started"
+  if [ "${DRY:-0}" != "1" ]; then
+    sleep 10
+    while [ "$(job_running_pat '[m]odels_video.sh')" = "yes" ]; do
+      echo "$(date +%H:%M) downloading: $(remote 'du -sh ~/studio/ComfyUI/models 2>/dev/null | cut -f1' | tail -1) in ComfyUI/models"; sleep 60
+    done
+    remote "tail -3 ~/studio/logs/models_identity.log"
+    [ "$(remote 'tail -1 ~/studio/logs/models_identity.log' | tail -1)" = "Done." ] || { echo "model download did not finish: run 'setup/gpu/n7.sh exec \"tail -30 ~/studio/logs/models_identity.log\"' and tell Claude"; exit 4; }
+  fi
+  say "4/8 Start ComfyUI (stopped again at the end)"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh"
+  trap 'remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true' EXIT
+  say "5/8 Run the chain in the background: refs, keyframes (same face), clips (lora4), upscale"
+  PYR="~/studio-venv/bin/python -m studio.stages"
+  remote "cd ~/studio/repo && nohup bash -c '$PYR.refs --episode $EP --variants 4 && $PYR.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS --engine qwenedit --auto-pick-refs && $PYR.motion --episode $EP --shots $SHOTS --paths lora4 --kinds silent,talk --auto-pick --keyframes qe && $PYR.upscale --episode $EP --shots $SHOTS --auto-pick lora4' > ~/studio/logs/identitytest.log 2>&1 < /dev/null & echo started"
+  [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
+  say "6/8 Wait"
+  sleep 20
+  while [ "$(job_running_pat '[s]tudio.stages')" = "yes" ]; do
+    echo "$(date +%H:%M) running: $(remote "ls $RW/refs/*.png 2>/dev/null | wc -l; ls $RW/keyframes/*_qe_*.png 2>/dev/null | wc -l; ls $RW/motion/*.mp4 2>/dev/null | wc -l; ls $RW/upscale/*.mp4 2>/dev/null | wc -l" | tr '\n' ' ') (portraits, keyframes, clips, upscaled so far)"; sleep 30
+  done
+  remote "tail -15 ~/studio/logs/identitytest.log"
+  say "7/8 Stop ComfyUI"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true
+  trap - EXIT
+  say "8/8 Copy results back and build the review page"
+  run setup/gpu/sync.sh pull "$NODE" "$EP"
+  "$PY" -m studio.review_sheet "$EP"
+  echo "Open it:  open $EP/review/index.html   (same face across shots? skin after upscaling? tell Claude what you see)"
+}
+
 case "${1:-}" in
   keys)   cmd_keys ;;
   status) cmd_status ;;
   voices) shift; cmd_voices "$@" ;;
   videotest) shift; cmd_videotest "$@" ;;
+  identitytest) shift; cmd_identitytest "$@" ;;
   pull)   cmd_pull ;;
   logs)   remote "cd ~/$VDIR && tail -40 \$(ls -t run_*.log | head -1)" ;;
   exec)   shift; remote "$@" ;;
-  *)      sed -n '2,22p' "$0"; exit 2 ;;
+  *)      sed -n '2,24p' "$0"; exit 2 ;;
 esac

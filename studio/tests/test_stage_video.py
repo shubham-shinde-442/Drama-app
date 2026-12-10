@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from studio import core
-from studio.stages import keyframes, motion
+from studio.stages import keyframes, motion, refs, upscale
 
 REPO = Path(__file__).resolve().parents[2]
 PILOT = REPO / "episodes" / "room-12" / "e01"
@@ -107,9 +107,10 @@ def test_every_substitute_key_matches_exactly_one_workflow_input():
 
 def test_workflows_only_use_core_nodes_and_models_the_download_script_installs():
     script = (REPO / "setup" / "gpu" / "models_video.sh").read_text()
-    installed = set(re.findall(r"/([\w.\-]+\.safetensors)\|", script))
+    installed = set(re.findall(r"[|/]([\w.\-]+\.safetensors)\|", script))
     needed = set()
-    for name in ("keyframes_zimage", "motion_wan22_lora4", "motion_wan22_nolora"):
+    for name in ("keyframes_zimage", "motion_wan22_lora4", "motion_wan22_nolora", "keyframes_qwenedit_1ref",
+                 "keyframes_qwenedit_2ref", "upscale_seedvr2"):
         for node in core.load_workflow(name).values():
             for key in ("unet_name", "clip_name", "vae_name", "lora_name"):
                 if key in node["inputs"]:
@@ -148,4 +149,98 @@ def test_n7_videotest_dry_run_plans_download_comfy_and_always_stops_comfy():
     assert r.returncode == 0, r.stderr
     for step in ("models_video.sh all", "start_comfy.sh", "studio.stages.keyframes", "--variants 3",
                  "studio.stages.motion", "--paths lora4,nolora", "--auto-pick", "start_comfy.sh stop"):
+        assert step in out, step
+
+
+# ---------------------------------------------------------------- refs, same-face keyframes, upscale, picks
+def test_refs_cover_visible_characters_only_and_use_the_bible_look():
+    jobs = refs.plan(PILOT, variants=2)
+    assert {j.shot for j in jobs} == {"mara", "ellis", "jonah"}               # warden is voice only
+    assert len(jobs) == 6 and len({j.seed for j in jobs}) == 6
+    mara = next(j for j in jobs if j.shot == "mara")
+    assert "Fictional woman" in mara.inputs["image_prompt"] and "red wool coat" in mara.inputs["image_prompt"]
+    assert [j.shot for j in refs.plan(PILOT, ["ellis"], variants=1)] == ["ellis"]
+
+
+def test_qwenedit_keyframes_use_one_or_two_references_per_shot():
+    by = {j.shot: j for j in keyframes.plan(PILOT, ["s01", "s02", "s11"], variants=1, engine="qwenedit", auto_pick_refs=True)}
+    assert by["s01"].workflow == "keyframes_qwenedit_1ref" and len(by["s01"].inputs["refs"]) == 1
+    assert by["s11"].workflow == "keyframes_qwenedit_2ref" and len(by["s11"].inputs["refs"]) == 2      # mara + jonah
+    assert by["s01"].outputs == ["s01_qe_v1.png"] and by["s01"].inputs["refs"][0].endswith("mara_v1.png")
+    assert by["s02"].inputs["refs"][0].endswith("ellis_v1.png")
+    assert by["s11"].params["substitute"]["@Prompt.prompt"].startswith("Image 1 shows Mara")
+
+
+def test_qwenedit_needs_a_picked_reference_unless_auto_pick(ep_dir):
+    with pytest.raises(core.StudioError, match="no reference picked"):
+        keyframes.plan(ep_dir, ["s01"], engine="qwenedit")
+    assert keyframes.plan(ep_dir, ["s01"], engine="qwenedit", strict=False) == []          # dry run: nothing to list yet
+    rd = core.episode_paths(ep_dir).work("refs")
+    rd.mkdir(parents=True)
+    (rd / "mara_v3.png").write_bytes(b"png")
+    core.set_pick(ep_dir, "refs", "mara", "mara_v3.png")
+    assert keyframes.plan(ep_dir, ["s01"], variants=1, engine="qwenedit")[0].inputs["refs"][0].endswith("mara_v3.png")
+
+
+def test_keyframes_unknown_engine_and_motion_can_use_qe_keyframes():
+    with pytest.raises(core.StudioError, match="unknown engine"):
+        keyframes.plan(PILOT, engine="sdxl")
+    job = motion.plan(PILOT, ["s11"], auto_pick=True, keyframes="qe")[0]
+    assert job.inputs["keyframe"].endswith("s11_qe_v1.png")
+
+
+def test_edit_instruction_names_the_references():
+    one = keyframes.edit_instruction(["Mara"], "a rooftop at night")
+    two = keyframes.edit_instruction(["Mara", "Jonah"], "a rooftop at night")
+    assert "Image 1 shows Mara" in one and "Image 2" not in one and "a rooftop at night" in one
+    assert "Image 2 shows Jonah" in two and "both people" in two
+
+
+def test_upscale_plan_auto_pick_pick_and_missing_pick(ep_dir):
+    job = upscale.plan(PILOT, ["s11"], auto_pick="lora4")[0]
+    assert job.inputs["clip"].endswith("work/motion/s11_lora4_v1.mp4") and job.params["size"] == [1080, 1920]
+    with pytest.raises(core.StudioError, match="no pick"):
+        upscale.plan(ep_dir, ["s03"])
+    assert upscale.run(ep_dir, ["s03"], dry_run=True)["jobs"][0]["note"] == "needs an owner pick of a clip"
+
+
+def test_substitute_accepts_nested_input_names():
+    wf = core.substitute(core.load_workflow("upscale_seedvr2"), {"@Size.resize_type.width": 1080, "@Size.resize_type.height": 1920})
+    node = next(n for n in wf.values() if n.get("_meta", {}).get("title") == "Size")
+    assert node["inputs"]["resize_type.width"] == 1080 and node["inputs"]["resize_type.height"] == 1920
+
+
+def test_pick_command_writes_and_lists_picks(ep_dir, capsys):
+    from studio import pick
+    rd = core.episode_paths(ep_dir).work("refs")
+    rd.mkdir(parents=True)
+    (rd / "mara_v2.png").write_bytes(b"png")
+    assert pick.main([str(ep_dir), "refs", "mara", "mara_v2.png"]) == 0
+    assert core.read_picks(ep_dir)["refs"]["mara"] == "mara_v2.png"
+    assert pick.main([str(ep_dir), "refs", "mara", "missing.png"]) == 1
+    capsys.readouterr()
+    assert pick.main([str(ep_dir), "--list"]) == 0 and "mara_v2.png" in capsys.readouterr().out
+
+
+def test_review_sheet_shows_portraits_picked_marks_and_upscaled_clips(ep_dir):
+    from studio import review_sheet
+    ep = core.episode_paths(ep_dir)
+    for stage, names in (("refs", ["mara_v1.png", "mara_v2.png"]), ("keyframes", ["s03_qe_v1.png"]), ("upscale", ["s03_v1.mp4"])):
+        d = ep.work(stage); d.mkdir(parents=True)
+        for n in names:
+            (d / n).write_bytes(b"x")
+    core.set_pick(ep_dir, "refs", "mara", "mara_v2.png")
+    page = review_sheet.build(ep_dir).read_text()
+    assert "Casting portraits" in page and "mara_v2.png · <b>PICKED</b>" in page and "mara_v1.png</div>" in page
+    assert "s03_qe_v1.png" in page and "UPSCALED 1080x1920" in page
+
+
+def test_n7_identitytest_dry_run_chains_all_four_stages_and_stops_comfy():
+    import os, subprocess
+    r = subprocess.run(["bash", str(REPO / "setup" / "gpu" / "n7.sh"), "identitytest"], capture_output=True, text=True, cwd=REPO,
+                       env={**os.environ, "DRY": "1", "GPU_USER": "tester"})
+    out = r.stdout.replace("\\ ", " ").replace("\\", "")
+    assert r.returncode == 0, r.stderr
+    for step in ("models_video.sh identity", "stages.refs", "stages.keyframes", "--engine qwenedit", "--auto-pick-refs",
+                 "stages.motion", "--keyframes qe", "stages.upscale", "--auto-pick lora4", "start_comfy.sh stop"):
         assert step in out, step

@@ -34,7 +34,7 @@ def negative_prompt() -> str:
 
 
 def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), variants=1, auto_pick=False, force=False,
-         strict=True) -> list[core.GPUJob]:
+         strict=True, keyframes="zimage") -> list[core.GPUJob]:
     """Jobs for the motion stage. strict=False (dry runs) lists a shot without an owner pick instead of raising."""
     bad = [p for p in paths if p not in PATHS]
     if bad:
@@ -47,7 +47,7 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
         if s["kind"] not in kinds:
             continue
         if auto_pick:
-            key_file = ep.work("keyframes") / f"{s['id']}_v1.png"
+            key_file = ep.work("keyframes") / (f"{s['id']}_qe_v1.png" if keyframes == "qe" else f"{s['id']}_v1.png")
         else:
             key_file = core.get_pick(episode_dir, "keyframes", s["id"], required=strict) or "<no owner pick yet>"
         for p in paths:
@@ -67,12 +67,14 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
     return jobs
 
 
-def run(episode_dir, shots=None, *, dry_run=False, force=False, variants=None, paths=None, kinds=None, auto_pick=None) -> dict:
+def run(episode_dir, shots=None, *, dry_run=False, force=False, variants=None, paths=None, kinds=None, auto_pick=None,
+        keyframes=None) -> dict:
     paths = tuple(paths or os.environ.get("STUDIO_MOTION_PATHS", "lora4").split(","))
     kinds = tuple(kinds or os.environ.get("STUDIO_MOTION_KINDS", "silent").split(","))
     auto_pick = os.environ.get("STUDIO_AUTO_PICK") == "1" if auto_pick is None else auto_pick
+    keyframes = keyframes or os.environ.get("STUDIO_MOTION_KEYFRAMES", "zimage")
     jobs = plan(episode_dir, shots, paths=paths, kinds=kinds, variants=variants or 1, auto_pick=auto_pick, force=force,
-                strict=not dry_run)
+                strict=not dry_run, keyframes=keyframes)
     if dry_run:
         return {"jobs": [j.to_dict() for j in jobs]}
     todo = [j for j in jobs if not j.skip]
@@ -112,12 +114,13 @@ def main(argv=None) -> int:
     ap.add_argument("--paths", default="lora4", help="comma list of: " + ", ".join(PATHS))
     ap.add_argument("--kinds", default="silent", help="shot kinds to animate: silent, talk or silent,talk (talk = test only)")
     ap.add_argument("--auto-pick", action="store_true", help="TEST ONLY: use keyframe variant 1 without owner review")
+    ap.add_argument("--keyframes", choices=["zimage", "qe"], default="zimage", help="which keyframe family --auto-pick takes: sNN_v1.png or sNN_qe_v1.png")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     try:
         res = run(a.episode, core.parse_shots_arg(a.shots), dry_run=a.dry_run, force=a.force, variants=a.variants,
-                  paths=a.paths.split(","), kinds=a.kinds.split(","), auto_pick=a.auto_pick)
+                  paths=a.paths.split(","), kinds=a.kinds.split(","), auto_pick=a.auto_pick, keyframes=a.keyframes)
     except core.StudioError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

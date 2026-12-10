@@ -326,11 +326,11 @@ def substitute(workflow: dict, values: dict) -> dict:
     """Return a copy of an API-format workflow with inputs replaced.
 
     Keys are '<node_id>.<input>' or '@<node title>.<input>' (title = _meta.title set in the
-    ComfyUI editor, which survives re-exports better than node ids). Every key must match
+    ComfyUI editor, which survives re-exports better than node ids; the input may itself contain dots). Every key must match
     exactly one existing input, otherwise ComfyError (a typo must not silently do nothing)."""
     wf = copy.deepcopy(workflow)
     for key, value in values.items():
-        target, _, inp = key.rpartition(".")
+        target, _, inp = key.partition(".")      # first dot: node titles have no dots, input names may (e.g. resize_type.width)
         if not target or not inp:
             raise ComfyError(f"substitute key '{key}' must look like '<node>.<input>'")
         if target.startswith("@"):

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Download the models for the keyframes (Z-Image-Turbo) and motion (Wan 2.2 I2V-A14B, fp8) stages into ComfyUI's
-# model folders. Run ON the GPU machine after setup_node.sh (about 58 GB in total):
-#     bash ~/studio/repo/setup/gpu/models_video.sh [zimage|wan|all]
+# Download the models for the keyframes (Z-Image-Turbo), motion (Wan 2.2 I2V-A14B, fp8), identity keyframes
+# (Qwen-Image-Edit-2511 fp8 + Lightning LoRA) and upscale (SeedVR2 3B fp8) stages into ComfyUI's model folders.
+# Run ON the GPU machine after setup_node.sh:
+#     bash ~/studio/repo/setup/gpu/models_video.sh [zimage|wan|all|qwenedit|seedvr2|identity]
+# all = zimage + wan (about 58 GB); identity = qwenedit + seedvr2 (about 35 GB).
 # Idempotent: a file that already has the expected size is skipped, a stopped download resumes. Never deletes anything.
 # File names and sizes come from the official ComfyUI workflow templates and the Hugging Face file listings
 # (read 2026-12-10); sizes are checked after each download. Repos are taken from `main`: the repo head is printed
@@ -28,8 +30,19 @@ WAN=(
   "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors|text_encoders|6735906897"
   "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/vae/wan_2.1_vae.safetensors|vae|253815318"
 )
+QWENEDIT=(
+  "Comfy-Org/Qwen-Image-Edit|split_files/diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors|diffusion_models|20533762817"
+  "Comfy-Org/Qwen-Image|split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors|text_encoders|9384670680"
+  "Comfy-Org/Qwen-Image|split_files/vae/qwen_image_vae.safetensors|vae|253806246"
+  "lightx2v/Qwen-Image-Edit-2511-Lightning|Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors|loras|849608296"
+)
+SEEDVR=(
+  "Comfy-Org/SeedVR2|diffusion_models/seedvr2_3b_fp8_e4m3fn.safetensors|diffusion_models|3392794232"
+  "Comfy-Org/SeedVR2|vae/seedvr2_ema_vae_fp16.safetensors|vae|501324814"
+)
 case "$WHAT" in zimage) LIST=("${ZIMAGE[@]}");; wan) LIST=("${WAN[@]}");; all) LIST=("${ZIMAGE[@]}" "${WAN[@]}");;
-  *) echo "usage: $0 [zimage|wan|all]"; exit 2;; esac
+  qwenedit) LIST=("${QWENEDIT[@]}");; seedvr2) LIST=("${SEEDVR[@]}");; identity) LIST=("${QWENEDIT[@]}" "${SEEDVR[@]}");;
+  *) echo "usage: $0 [zimage|wan|all|qwenedit|seedvr2|identity]"; exit 2;; esac
 [ -d "$M" ] || { echo "no $M: run setup_node.sh first"; exit 1; }
 
 need=0
@@ -53,9 +66,10 @@ for e in "${LIST[@]}"; do IFS='|' read -r repo path folder bytes <<<"$e"
 done
 
 echo "== repo heads (saved in $S/models.lock.txt)"
-"$V/bin/python" - <<'PY' | tee "$S/models.lock.txt"
+"$V/bin/python" - <<'PY' | tee -a "$S/models.lock.txt"
 from huggingface_hub import HfApi
-for repo in ("Comfy-Org/z_image_turbo", "Comfy-Org/Wan_2.2_ComfyUI_Repackaged"):
+for repo in ("Comfy-Org/z_image_turbo", "Comfy-Org/Wan_2.2_ComfyUI_Repackaged", "Comfy-Org/Qwen-Image-Edit", "Comfy-Org/Qwen-Image",
+             "lightx2v/Qwen-Image-Edit-2511-Lightning", "Comfy-Org/SeedVR2"):
     try:
         print(repo, HfApi().model_info(repo).sha)
     except Exception as e:
