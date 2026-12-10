@@ -32,13 +32,71 @@ def test_keyframes_dry_run_lists_variants_with_distinct_seeds():
     assert all(j["workflow"] == "keyframes_zimage" and j["stage"] == "keyframes" for j in res["jobs"])
 
 
-def test_keyframes_resume_skips_existing_and_force_redoes(ep_dir):
-    out = core.episode_paths(ep_dir).work("keyframes")
-    out.mkdir(parents=True)
-    (out / "s01_v1.png").write_bytes(b"png")
+def _finish(ep_dir, stage, job, content=b"x"):
+    """Pretend the job ran: write its output and a manifest entry carrying the job's fingerprint."""
+    from studio.stages import _comfy
+    d = core.episode_paths(ep_dir).work(stage)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / job.outputs[0]).write_bytes(content)
+    core.add_manifest_entry(ep_dir, stage, job.shot, core.manifest_entry(job.outputs[0], job.model, job.seed, {}, fingerprint=_comfy.fingerprint(job)))
+
+
+def test_keyframes_resume_skips_only_unchanged_outputs_and_force_redoes(ep_dir):
+    first = keyframes.plan(ep_dir, ["s01"], variants=2)[0]
+    assert not first.skip                                                       # nothing made yet
+    _finish(ep_dir, "keyframes", first)
     jobs = {j.outputs[0]: j for j in keyframes.plan(ep_dir, ["s01"], variants=2)}
     assert jobs["s01_v1.png"].skip and not jobs["s01_v2.png"].skip
     assert not {j.outputs[0]: j for j in keyframes.plan(ep_dir, ["s01"], variants=2, force=True)}["s01_v1.png"].skip
+
+
+def test_an_edited_prompt_makes_an_existing_output_stale(ep_dir):
+    _finish(ep_dir, "keyframes", keyframes.plan(ep_dir, ["s01"], variants=1)[0])
+    data = json.loads((ep_dir / "episode.json").read_text())
+    data["shots"][0]["image_prompt"] += " Rain on her face."
+    (ep_dir / "episode.json").write_text(json.dumps(data))
+    job = keyframes.plan(ep_dir, ["s01"], variants=1)[0]
+    assert not job.skip and "inputs changed" in job.note
+
+
+def test_a_file_that_exists_without_a_manifest_entry_is_not_trusted(ep_dir):
+    out = core.episode_paths(ep_dir).work("keyframes")
+    out.mkdir(parents=True)
+    (out / "s01_v1.png").write_bytes(b"png")
+    assert not keyframes.plan(ep_dir, ["s01"], variants=1)[0].skip
+
+
+def test_replacing_the_keyframe_makes_the_clip_stale_the_bug_the_identity_test_found(ep_dir):
+    kf = core.episode_paths(ep_dir).work("keyframes")
+    kf.mkdir(parents=True)
+    (kf / "s03_qe_v1.png").write_bytes(b"face A")
+    clip = motion.plan(ep_dir, ["s03"], auto_pick=True, keyframes="qe")[0]
+    assert clip.outputs == ["s03_lora4_qe_v1.mp4"]                            # the name says which keyframe family it came from
+    _finish(ep_dir, "motion", clip, b"mp4")
+    assert motion.plan(ep_dir, ["s03"], auto_pick=True, keyframes="qe")[0].skip
+    (kf / "s03_qe_v1.png").write_bytes(b"face B")                              # a different keyframe under the same name
+    assert not motion.plan(ep_dir, ["s03"], auto_pick=True, keyframes="qe")[0].skip
+
+
+def test_upscale_output_name_follows_the_clip_and_goes_stale_with_it(ep_dir):
+    md = core.episode_paths(ep_dir).work("motion")
+    md.mkdir(parents=True)
+    (md / "s03_lora4_qe_v1.mp4").write_bytes(b"clip A")
+    job = upscale.plan(ep_dir, ["s03"], auto_pick="lora4_qe")[0]
+    assert job.outputs == ["s03_lora4_qe_v1_up.mp4"]
+    _finish(ep_dir, "upscale", job, b"up")
+    assert upscale.plan(ep_dir, ["s03"], auto_pick="lora4_qe")[0].skip
+    (md / "s03_lora4_qe_v1.mp4").write_bytes(b"clip B")
+    assert not upscale.plan(ep_dir, ["s03"], auto_pick="lora4_qe")[0].skip
+
+
+def test_a_hidden_face_character_gets_a_hooded_figure_portrait_not_a_face():
+    bible = core.load_bible(REPO / "series" / "room-12" / "bible.json")
+    chars = {c["id"]: c for c in bible["characters"]}
+    jonah, mara = refs.prompt_for(chars["jonah"]), refs.prompt_for(chars["mara"])
+    assert refs.face_hidden(chars["jonah"]) and not refs.face_hidden(chars["mara"])
+    assert "completely hidden in black shadow" in jonah and "looking at the camera" not in jonah
+    assert "looking at the camera" in mara
 
 
 def test_keyframes_unknown_shot_is_a_clear_error():
@@ -187,6 +245,11 @@ def test_keyframes_unknown_engine_and_motion_can_use_qe_keyframes():
         keyframes.plan(PILOT, engine="sdxl")
     job = motion.plan(PILOT, ["s11"], auto_pick=True, keyframes="qe")[0]
     assert job.inputs["keyframe"].endswith("s11_qe_v1.png")
+
+
+def test_edit_instruction_states_the_framing():
+    text = keyframes.edit_instruction(["Mara"], "a rooftop", "close-up, slow push-in")
+    assert "close-up, slow push-in" in text and "not the framing of the reference images" in text
 
 
 def test_edit_instruction_names_the_references():

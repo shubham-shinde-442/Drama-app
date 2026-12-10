@@ -22,8 +22,16 @@ BASE_SEED = 500
 DEFAULT_VARIANTS = 4
 
 
+def face_hidden(char: dict) -> bool:
+    """A character whose face the story hides (the bible look says the face is in shadow) must NOT get a face portrait."""
+    return "shadow" in char["look"].lower()
+
+
 def prompt_for(char: dict) -> str:
     wardrobe = "; ".join(char.get("wardrobe") or [])
+    if face_hidden(char):
+        return (f"Vertical full-figure casting photograph, standing, seen from the front. {char['look']} Wearing: {wardrobe}. The hood is up and the "
+                "face is completely hidden in black shadow, no eyes, nose or mouth visible. Dim backlight, plain dark background, 35mm photo, fine grain.")
     return (f"Vertical medium close-up casting photograph. {char['look']} Wearing: {wardrobe}. Neutral expression, looking at the camera, "
             "soft even light, plain dark background, natural unretouched skin with visible pores, 35mm photo, fine grain.")
 
@@ -39,11 +47,11 @@ def plan(episode_dir, characters=None, *, variants=None, force=False) -> list[co
             name, seed = f"{c['id']}_v{k}.png", BASE_SEED + 100 * i + k
             jobs.append(core.GPUJob(
                 stage=STAGE, shot=c["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed, workflow=WORKFLOW,
-                est_vram_gb=16.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
-                inputs={"image_prompt": prompt_for(c)},
+                est_vram_gb=16.0, inputs={"image_prompt": prompt_for(c)},
                 params={"size": list(SIZE), "substitute": {
                     "@Prompt.text": prompt_for(c), "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Seed.seed": seed,
                     "@Save.filename_prefix": f"studio/{ep.series_id}_ref_{c['id']}_v{k}"}}))
+            _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
     return jobs
 
 

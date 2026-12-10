@@ -37,12 +37,13 @@ def seed_for(shot_index: int, variant: int) -> int:
     return BASE_SEED + 100 * shot_index + variant
 
 
-def edit_instruction(names: list[str], scene: str) -> str:
+def edit_instruction(names: list[str], scene: str, camera: str = "") -> str:
     """Instruction for Qwen-Image-Edit: keep the people from the reference images, draw the shot's scene."""
     who = " ".join(f"Image {i} shows {n}, the character reference." for i, n in enumerate(names, 1))
     keep = ("Keep the person in image 1 exactly: the same face, hair, skin, marks and clothing."
             if len(names) == 1 else "Keep both people exactly as in their reference images: the same faces, hair, skin, marks and clothing.")
-    return f"{who} {keep} Create this new scene as a photograph: {scene}"
+    framing = f" Use this framing, not the framing of the reference images: {camera}." if camera else ""
+    return f"{who} {keep}{framing} Create this new scene as a photograph: {scene}"
 
 
 def _plan_qwenedit(episode_dir, shots, variants, force, auto_pick_refs, strict) -> list[core.GPUJob]:
@@ -67,14 +68,15 @@ def _plan_qwenedit(episode_dir, shots, variants, force, auto_pick_refs, strict) 
         refs = refs[:2]
         for k in range(1, (variants or DEFAULT_VARIANTS) + 1):
             name, seed = f"{s['id']}_qe_v{k}.png", QE_BASE_SEED + 100 * order[s["id"]] + k
-            instr = edit_instruction([chars[c]["name"] for c, _ in refs], s["image_prompt"])
+            instr = edit_instruction([chars[c]["name"] for c, _ in refs], s["image_prompt"], s["camera"])
             jobs.append(core.GPUJob(
                 stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=QE_MODEL, seed=seed,
-                workflow=QE_WORKFLOWS[len(refs)], est_vram_gb=22.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
+                workflow=QE_WORKFLOWS[len(refs)], est_vram_gb=22.0,
                 inputs={"refs": [str(f) for _, f in refs], "auto_picked": auto_pick_refs},
                 params={"size": list(SIZE), "steps": 4, "cfg": 1.0, "engine": "qwenedit", "substitute": {
                     "@Prompt.prompt": instr, "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Seed.seed": seed,
                     "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_qe_v{k}"}}))
+            _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
     return jobs
 
 
@@ -92,12 +94,13 @@ def plan(episode_dir, shots=None, *, variants=None, force=False, engine="zimage"
             name, seed = f"{s['id']}_v{k}.png", seed_for(order[s["id"]], k)
             jobs.append(core.GPUJob(
                 stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed,
-                workflow=WORKFLOW, est_vram_gb=16.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
+                workflow=WORKFLOW, est_vram_gb=16.0,
                 inputs={"image_prompt": s["image_prompt"]},
                 params={"size": list(SIZE), "steps": 8, "cfg": 1, "sampler": "res_multistep", "shift": 3,
                         "substitute": {"@Prompt.text": s["image_prompt"], "@Size.width": SIZE[0], "@Size.height": SIZE[1],
                                        "@Seed.seed": seed,
                                        "@Save.filename_prefix": f"studio/{paths.series_id}_{episode['episode']:02d}_{s['id']}_v{k}"}}))
+            _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
     return jobs
 
 
@@ -110,27 +113,7 @@ def run(episode_dir, shots=None, *, dry_run=False, force=False, variants=None, e
     if engine == "qwenedit":
         refs_of = lambda j: {f"@Image {i}.image": f for i, f in enumerate(j.inputs["refs"], 1)}      # noqa: E731
         return _comfy.execute(episode_dir, STAGE, jobs, model=QE_MODEL, uploads=refs_of, timeout=1800)
-    todo = [j for j in jobs if not j.skip]
-    done, failed = [], []
-    if todo:
-        client = core.ComfyClient(core.comfy_url())
-        dest = core.episode_paths(episode_dir).work(STAGE)
-        for j in todo:
-            t0 = time.monotonic()
-            try:
-                wf = core.substitute(core.load_workflow(WORKFLOW), j.params["substitute"])
-                pid = core.job_prompt_id(core.episode_paths(episode_dir).series_id, STAGE, j.shot, j.outputs[0], j.seed)
-                client.run(wf, dest, prompt_id=pid, names=j.outputs, timeout=1800)
-            except (core.StudioError, TimeoutError) as e:
-                failed.append({"file": j.outputs[0], "error": str(e)})
-                print(f"FAILED {j.outputs[0]}: {e}", file=sys.stderr, flush=True)
-                continue
-            took = time.monotonic() - t0
-            core.add_manifest_entry(episode_dir, STAGE, j.shot, core.manifest_entry(
-                j.outputs[0], MODEL, j.seed, {k: v for k, v in j.params.items() if k != "substitute"}, took_s=took, host=j.host))
-            done.append(j.outputs[0])
-            print(f"keyframe {j.outputs[0]} done in {took:.0f}s", flush=True)
-    return {"done": done, "failed": failed, "skipped": [j.outputs[0] for j in jobs if j.skip]}
+    return _comfy.execute(episode_dir, STAGE, jobs, model=MODEL, timeout=1800)
 
 
 def main(argv=None) -> int:

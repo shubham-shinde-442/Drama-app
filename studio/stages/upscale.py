@@ -1,8 +1,8 @@
 """Stage upscale: SeedVR2 3B (fp8) video upscale of the picked clips to 1080x1920, in ComfyUI (a GPU box runs this).
 
-  python -m studio.stages.upscale --episode episodes/room-12/e01 --shots s01,s11 --auto-pick lora4 [--dry-run] [--force]
+  python -m studio.stages.upscale --episode episodes/room-12/e01 --shots s01,s11 --auto-pick lora4_qe [--dry-run] [--force]
 
-Input: the owner's pick per shot (picks.json, stage motion). --auto-pick <path> is for TESTS ONLY: it takes work/motion/sNN_<path>_v1.mp4
+Input: the owner's pick per shot (picks.json, stage motion). --auto-pick <name> is for TESTS ONLY: it takes work/motion/sNN_<name>_v1.mp4 (e.g. lora4 or lora4_qe)
 without review. Output: work/upscale/sNN_v1.mp4. Settings: the official ComfyUI template (1 step, cfg 1, euler/simple, colour match
 lab). Because 480x832 is not exactly 9:16, the frame is scaled to 1080x1920 with a centre crop (about 2.5% of the width is cut).
 Watch skin in the result: SeedVR2 can look waxy; the sharper alternative is the old 3B file, the smoother one the current file.
@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from studio import core
 from studio.stages import _comfy
@@ -34,15 +35,17 @@ def plan(episode_dir, shots=None, *, auto_pick=None, force=False, strict=True) -
             clip = ep.work("motion") / f"{s['id']}_{auto_pick}_v1.mp4"
         else:
             clip = core.get_pick(episode_dir, "motion", s["id"], required=strict) or "<no owner pick yet>"
-        name, seed = f"{s['id']}_v1.mp4", BASE_SEED + order[s["id"]]
+        name = (Path(str(clip)).stem + "_up.mp4") if str(clip).endswith(".mp4") else f"{s['id']}_up.mp4"   # bound to its input clip
+        seed = BASE_SEED + order[s["id"]]
         jobs.append(core.GPUJob(
             stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed, workflow=WORKFLOW,
-            est_vram_gb=20.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
+            est_vram_gb=20.0,
             inputs={"clip": str(clip), "auto_picked": bool(auto_pick)},
             note="" if str(clip).endswith(".mp4") else "needs an owner pick of a clip",
             params={"size": list(SIZE), "steps": 1, "color_correction": "lab", "substitute": {
                 "@Size.resize_type.width": SIZE[0], "@Size.resize_type.height": SIZE[1], "@Seed.seed": seed,
                 "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_up"}}))
+        _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
     return jobs
 
 

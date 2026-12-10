@@ -19,6 +19,7 @@ import sys
 import time
 
 from studio import core
+from studio.stages import _comfy
 
 STAGE = "motion"
 MODEL = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06"     # fp8_scaled experts, repack head 2026-11-18 (Apache-2.0 on the card)
@@ -52,10 +53,11 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
             key_file = core.get_pick(episode_dir, "keyframes", s["id"], required=strict) or "<no owner pick yet>"
         for p in paths:
             for k in range(1, variants + 1):
-                name, seed = f"{s['id']}_{p}_v{k}.mp4", BASE_SEED + 100 * order[s["id"]] + k   # same seed for every path: A/B
+                tag = "_qe" if keyframes == "qe" else ""                  # the name says which keyframe family the clip came from
+                name, seed = f"{s['id']}_{p}{tag}_v{k}.mp4", BASE_SEED + 100 * order[s["id"]] + k   # same seed for every path: A/B
                 jobs.append(core.GPUJob(
                     stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed,
-                    workflow=PATHS[p]["workflow"], est_vram_gb=22.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
+                    workflow=PATHS[p]["workflow"], est_vram_gb=22.0,
                     inputs={"keyframe": str(key_file), "motion_prompt": s["motion_prompt"], "auto_picked": auto_pick},
                     note="" if str(key_file).endswith(".png") else "needs an owner pick of a keyframe",
                     params={"path": p, "size": list(SIZE), "frames": FRAMES, "fps": 16, "steps": PATHS[p]["steps"],
@@ -63,7 +65,8 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
                             "substitute": {"@Prompt.text": s["motion_prompt"], "@Negative.text": negative_prompt(),
                                            "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": FRAMES,
                                            "@Seed.noise_seed": seed,
-                                           "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}_v{k}"}}))
+                                           "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}{tag}_v{k}"}}))
+                _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
     return jobs
 
 
@@ -77,33 +80,7 @@ def run(episode_dir, shots=None, *, dry_run=False, force=False, variants=None, p
                 strict=not dry_run, keyframes=keyframes)
     if dry_run:
         return {"jobs": [j.to_dict() for j in jobs]}
-    todo = [j for j in jobs if not j.skip]
-    done, failed = [], []
-    if todo:
-        client = core.ComfyClient(core.comfy_url())
-        ep = core.episode_paths(episode_dir)
-        for j in todo:
-            t0 = time.monotonic()
-            try:
-                key = j.inputs["keyframe"]
-                if not os.path.isfile(key):
-                    raise core.StudioError(f"keyframe {key} does not exist: run the keyframes stage first")
-                values = dict(j.params["substitute"])
-                values["@Start image.image"] = client.upload_image(key)
-                wf = core.substitute(core.load_workflow(j.workflow), values)
-                pid = core.job_prompt_id(ep.series_id, STAGE, j.shot, j.outputs[0], j.seed)
-                client.run(wf, ep.work(STAGE), prompt_id=pid, names=j.outputs, timeout=3600)
-            except (core.StudioError, TimeoutError) as e:
-                failed.append({"file": j.outputs[0], "error": str(e)})
-                print(f"FAILED {j.outputs[0]}: {e}", file=sys.stderr, flush=True)
-                continue
-            took = time.monotonic() - t0
-            core.add_manifest_entry(episode_dir, STAGE, j.shot, core.manifest_entry(
-                j.outputs[0], MODEL, j.seed, {k: v for k, v in j.params.items() if k != "substitute"}, took_s=took, host=j.host,
-                keyframe=os.path.basename(j.inputs["keyframe"]), auto_picked=j.inputs["auto_picked"]))
-            done.append(j.outputs[0])
-            print(f"clip {j.outputs[0]} done in {took:.0f}s", flush=True)
-    return {"done": done, "failed": failed, "skipped": [j.outputs[0] for j in jobs if j.skip]}
+    return _comfy.execute(episode_dir, STAGE, jobs, model=MODEL, uploads=lambda j: {"@Start image.image": j.inputs["keyframe"]}, timeout=3600)
 
 
 def main(argv=None) -> int:
