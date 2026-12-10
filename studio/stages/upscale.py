@@ -2,7 +2,8 @@
 
   python -m studio.stages.upscale --episode episodes/room-12/e01 --shots s01,s11 --auto-pick lora4_qe [--dry-run] [--force]
 
-Input: the owner's pick per shot (picks.json, stage motion). --auto-pick <name> is for TESTS ONLY: it takes work/motion/sNN_<name>_v1.mp4 (e.g. lora4 or lora4_qe)
+Input: the owner's pick per shot (picks.json, stage motion). --auto-pick <name> is for TESTS ONLY: it takes work/motion/sNN_<name>_v1.mp4 (e.g. lora4 or lora4_qe), or `latest` = the newest clip
+whose inputs are tracked (follows whatever sampler path `motion --paths auto` chose)
 without review. Output: work/upscale/sNN_v1.mp4. Settings: the official ComfyUI template (1 step, cfg 1, euler/simple, colour match
 lab). Because 480x832 is not exactly 9:16, the frame is scaled to 1080x1920 with a centre crop (about 2.5% of the width is cut).
 Watch skin in the result: SeedVR2 can look waxy; the sharper alternative is the old 3B file, the smoother one the current file.
@@ -31,7 +32,12 @@ def plan(episode_dir, shots=None, *, auto_pick=None, force=False, strict=True) -
     order = {s["id"]: i for i, s in enumerate(episode["shots"])}
     jobs = []
     for s in core.select_shots(episode, shots):
-        if auto_pick:
+        if auto_pick == "latest":
+            man = core.read_manifest(episode_dir, "motion")
+            tracked = [f for f in sorted(ep.work("motion").glob(f"{s['id']}_*.mp4"))
+                       if any(e.get("file") == f.name and e.get("fingerprint") for e in man.get(s["id"], []))]
+            clip = max(tracked, key=lambda f: f.stat().st_mtime) if tracked else "<no tracked clip yet>"
+        elif auto_pick:
             clip = ep.work("motion") / f"{s['id']}_{auto_pick}_v1.mp4"
         else:
             clip = core.get_pick(episode_dir, "motion", s["id"], required=strict) or "<no owner pick yet>"
@@ -41,7 +47,7 @@ def plan(episode_dir, shots=None, *, auto_pick=None, force=False, strict=True) -
             stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed, workflow=WORKFLOW,
             est_vram_gb=20.0,
             inputs={"clip": str(clip), "auto_picked": bool(auto_pick)},
-            note="" if str(clip).endswith(".mp4") else "needs an owner pick of a clip",
+            note="" if str(clip).endswith(".mp4") else ("needs an owner pick of a clip" if not auto_pick else "no tracked clip for this shot yet"),
             params={"size": list(SIZE), "steps": 1, "color_correction": "lab", "substitute": {
                 "@Size.resize_type.width": SIZE[0], "@Size.resize_type.height": SIZE[1], "@Seed.seed": seed,
                 "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_up"}}))

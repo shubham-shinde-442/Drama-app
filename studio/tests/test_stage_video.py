@@ -305,7 +305,7 @@ def test_n7_identitytest_dry_run_chains_all_four_stages_and_stops_comfy():
     out = r.stdout.replace("\\ ", " ").replace("\\", "")
     assert r.returncode == 0, r.stderr
     for step in ("models_video.sh identity", "stages.refs", "stages.keyframes", "--engine qwenedit", "--auto-pick-refs",
-                 "stages.motion", "--keyframes qe", "stages.upscale", "--auto-pick lora4", "start_comfy.sh stop"):
+                 "stages.motion", "--keyframes qe", "stages.upscale", "--auto-pick latest", "start_comfy.sh stop"):
         assert step in out, step
 
 
@@ -398,3 +398,16 @@ def test_auto_path_uses_nolora_for_emotion_shots_and_lora4_for_the_rest():
     assert jobs["s03"].params["path"] == "lora4"                                                         # silent insert, no on-screen emotion
     both = motion.plan(PILOT, ["s01"], paths=("auto", "nolora"), kinds=("talk",), auto_pick=True)
     assert len(both) == 1                                                                                # auto and nolora are the same job here
+
+
+def test_upscale_latest_follows_the_newest_tracked_clip(ep_dir):
+    import os
+    md = core.episode_paths(ep_dir).work("motion")
+    md.mkdir(parents=True)
+    for name, mtime, tracked in (("s03_lora4_qe_v1.mp4", 100, True), ("s03_nolora_qe_v1.mp4", 200, True), ("s03_old_v1.mp4", 300, False)):
+        (md / name).write_bytes(b"x")
+        os.utime(md / name, (mtime, mtime))
+        core.add_manifest_entry(ep_dir, "motion", "s03", core.manifest_entry(name, "m", 1, {}, **({"fingerprint": "f"} if tracked else {})))
+    job = upscale.plan(ep_dir, ["s03"], auto_pick="latest")[0]
+    assert job.inputs["clip"].endswith("s03_nolora_qe_v1.mp4") and job.outputs == ["s03_nolora_qe_v1_up.mp4"]     # newest TRACKED clip
+    assert upscale.plan(ep_dir, ["s05"], auto_pick="latest", strict=False)[0].note == "no tracked clip for this shot yet"

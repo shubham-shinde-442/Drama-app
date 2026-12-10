@@ -265,7 +265,7 @@ cmd_identitytest() {
   trap 'remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true' EXIT
   say "5/8 Run the chain in the background: refs, keyframes (same face), clips (lora4), upscale"
   PYR="~/studio-venv/bin/python -m studio.stages"
-  remote "cd ~/studio/repo && nohup bash -c '$PYR.refs --episode $EP --variants 4 && $PYR.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS --engine qwenedit --auto-pick-refs && $PYR.motion --episode $EP --shots $SHOTS --paths ${MPATHS:-auto} --kinds silent,talk --auto-pick --keyframes qe && $PYR.upscale --episode $EP --shots $SHOTS --auto-pick lora4_qe' > ~/studio/logs/identitytest.log 2>&1 < /dev/null & echo started"
+  remote "cd ~/studio/repo && nohup bash -c '$PYR.refs --episode $EP --variants 4 && $PYR.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS --engine qwenedit --auto-pick-refs && $PYR.motion --episode $EP --shots $SHOTS --paths ${MPATHS:-auto} --kinds silent,talk --auto-pick --keyframes qe && $PYR.upscale --episode $EP --shots $SHOTS --auto-pick latest' > ~/studio/logs/identitytest.log 2>&1 < /dev/null & echo started"
   [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
   say "6/8 Wait"
   sleep 20

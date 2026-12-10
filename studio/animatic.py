@@ -146,6 +146,32 @@ def synth_voices(episode, work, build, enabled: bool, voices_dir=None):
     return out
 
 
+def voice_track(shots, vo, starts, total, work, build) -> Path:
+    """One WAV of the whole episode: every spoken line delayed to its place on the timeline (off-screen lines a little quieter)."""
+    lines = [(starts[s["id"]] + ln["start"], vo[(s["id"], j)][0], ln.get("delivery"))
+             for s in shots for j, ln in enumerate(s.get("dialogue", [])) if vo[(s["id"], j)][0]]
+    out = Path(work) / "voice.wav"
+    if lines:
+        cmd = ["ffmpeg", "-y", "-loglevel", "error"]
+        for _, wav, _ in lines:
+            cmd += ["-i", str(wav)]
+        g = [f"[{n}]aformat=sample_rates=48000:channel_layouts=stereo,volume={0.8 if dl == 'offscreen' else 1.0},"
+             f"adelay={int(at * 1000)}|{int(at * 1000)}[v{n}]" for n, (at, _, dl) in enumerate(lines)]
+        g.append("".join(f"[v{n}]" for n in range(len(lines))) + f"amix=inputs={len(lines)}:duration=longest:normalize=0,"
+                 f"apad=whole_dur={total:.3f}[a]")
+        build.sh(cmd + ["-filter_complex", ";".join(g), "-map", "[a]", "-t", f"{total:.3f}", str(out)])
+    else:
+        build.sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={total:.3f}", str(out)])
+    return out
+
+
+def sound_plan(shots, starts, build):
+    """(timed sound effects, bed levels): sfx names the synthesiser knows, at the start of their shot; rain bed if most shots are rainy."""
+    events = [(starts[s["id"]] + 0.1, kind) for s in shots for kind in s.get("sfx", []) if kind in build.SFX]
+    rainy = sum("rain" in s.get("sfx", []) for s in shots) / len(shots)
+    return events, {"rain": 0.3 if rainy > 0.5 else 0.0, "drone": 0.12}
+
+
 def build_animatic(episode_dir, *, voices: bool = True, voices_dir=None) -> dict:
     paths = core.episode_paths(episode_dir)
     episode = core.load_episode(episode_dir)
@@ -185,29 +211,13 @@ def build_animatic(episode_dir, *, voices: bool = True, voices_dir=None) -> dict
         build.sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "cards.txt"),
                   "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", str(silent)])
 
-        # voice track: every line delayed to its place on the episode timeline
-        lines = [(starts[s["id"]] + ln["start"], vo[(s["id"], j)][0], ln.get("delivery"))
-                 for s in shots for j, ln in enumerate(s.get("dialogue", [])) if vo[(s["id"], j)][0]]
-        voice_track = work / "voice.wav"
-        if lines:
-            cmd = ["ffmpeg", "-y", "-loglevel", "error"]
-            for _, wav, _ in lines:
-                cmd += ["-i", str(wav)]
-            g = [f"[{n}]aformat=sample_rates=48000:channel_layouts=stereo,volume={0.8 if dl == 'offscreen' else 1.0},"
-                 f"adelay={int(at * 1000)}|{int(at * 1000)}[v{n}]" for n, (at, _, dl) in enumerate(lines)]
-            g.append("".join(f"[v{n}]" for n in range(len(lines))) + f"amix=inputs={len(lines)}:duration=longest:normalize=0,"
-                     f"apad=whole_dur={total:.3f}[a]")
-            build.sh(cmd + ["-filter_complex", ";".join(g), "-map", "[a]", "-t", f"{total:.3f}", str(voice_track)])
-        else:
-            build.sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={total:.3f}", str(voice_track)])
+        voice_wav = voice_track(shots, vo, starts, total, work, build)
         muxed = work / "muxed.mp4"
-        build.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(voice_track), "-map", "0:v", "-map", "1:a",
+        build.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), "-i", str(voice_wav), "-map", "0:v", "-map", "1:a",
                   "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(muxed)])
 
-        # sound effects (timed to the start of their shot) + a rain bed when most shots are rainy
-        events = [(starts[s["id"]] + 0.1, kind) for s in shots for kind in s.get("sfx", []) if kind in build.SFX]
-        rainy = sum("rain" in s.get("sfx", []) for s in shots) / len(shots)
-        build.mix_sound(muxed, final, total, {"rain": 0.3 if rainy > 0.5 else 0.0, "drone": 0.12}, events)
+        events, cfg = sound_plan(shots, starts, build)
+        build.mix_sound(muxed, final, total, cfg, events)
 
     meta = {"version": k, "file": final.name, "date": date.today().isoformat(), "episode_sha256": approvals.episode_hash(episode_dir),
             "total_s": round(total, 2), "voices": (f"{voices_dir} (voice test files, Kokoro for any missing line)" if voices_dir else "kokoro (temporary)") if voices else "none (captions only)",
