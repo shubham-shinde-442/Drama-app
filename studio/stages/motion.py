@@ -30,6 +30,14 @@ PATHS = {"lora4": {"workflow": "motion_wan22_lora4", "steps": 4, "cfg": 1.0},
 BASE_SEED = 7000
 
 
+def hold_expression(shot: dict) -> str:
+    """Clause appended to the motion prompt so the clip keeps the scripted emotion (the 4-step path ignores negative prompts,
+    so 'never smiles' has to be said in the positive prompt). '' when the shot has no on-screen emotion note."""
+    from studio.stages.keyframes import shot_emotion
+    emo = shot_emotion(shot)
+    return f" The speaking character's expression stays {emo} throughout and never turns into a smile or a laugh." if emo else ""
+
+
 def negative_prompt() -> str:
     return (core.WORKFLOWS_DIR / "wan_negative.txt").read_text(encoding="utf-8").strip()
 
@@ -58,11 +66,12 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
                 jobs.append(core.GPUJob(
                     stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed,
                     workflow=PATHS[p]["workflow"], est_vram_gb=22.0,
-                    inputs={"keyframe": str(key_file), "motion_prompt": s["motion_prompt"], "auto_picked": auto_pick},
+                    inputs={"keyframe": str(key_file), "motion_prompt": s["motion_prompt"] + hold_expression(s), "auto_picked": auto_pick},
                     note="" if str(key_file).endswith(".png") else "needs an owner pick of a keyframe",
                     params={"path": p, "size": list(SIZE), "frames": FRAMES, "fps": 16, "steps": PATHS[p]["steps"],
                             "cfg": PATHS[p]["cfg"], "shift": 5.0,
-                            "substitute": {"@Prompt.text": s["motion_prompt"], "@Negative.text": negative_prompt(),
+                            "substitute": {"@Prompt.text": s["motion_prompt"] + hold_expression(s), "@Negative.text": negative_prompt() + (
+                                               ", smiling, laughing, grinning, teeth" if hold_expression(s) else ""),
                                            "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": FRAMES,
                                            "@Seed.noise_seed": seed,
                                            "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}{tag}_v{k}"}}))

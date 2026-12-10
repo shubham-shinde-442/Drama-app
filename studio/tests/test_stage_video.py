@@ -354,3 +354,39 @@ def test_n7_usage_dry_run_and_cleanup_script_rejects_unknown_flags():
     assert "studio.usage" in _n7("usage").stdout
     r = subprocess.run(["bash", str(REPO / "setup" / "gpu" / "cleanup.sh"), "--bogus"], capture_output=True, text=True)
     assert r.returncode == 2 and "usage:" in r.stdout
+
+
+# ---------------------------------------------------------------- expression hold and OLD badges (identity test finding)
+def test_shot_emotion_comes_from_the_first_onscreen_line():
+    shot = {"kind": "talk", "dialogue": [{"speaker": "x", "line": "a", "emotion": "cold fury", "start": 0.2},
+                                          {"speaker": "y", "line": "b", "emotion": "calm", "start": 2.0, "delivery": "phone"}]}
+    assert keyframes.shot_emotion(shot) == "cold fury"
+    assert keyframes.shot_emotion({"kind": "silent", "dialogue": [{"speaker": "x", "line": "a", "emotion": "calm", "start": 0.1}]}) == ""
+    assert keyframes.shot_emotion({"kind": "silent"}) == ""
+
+
+def test_edit_instruction_tells_the_model_the_expression():
+    text = keyframes.edit_instruction(["Mara"], "a rooftop", "close-up", "cold fury")
+    assert "expression in this shot: cold fury" in text and "not smiling" in text
+    assert "expression" not in keyframes.edit_instruction(["Mara"], "a rooftop", "close-up")
+
+
+def test_motion_prompt_holds_the_expression_and_the_negative_forbids_smiles():
+    job = motion.plan(PILOT, ["s01"], kinds=("talk",), auto_pick=True)[0]                      # s01: "cold fury"
+    prompt = job.params["substitute"]["@Prompt.text"]
+    assert "stays cold fury throughout and never turns into a smile" in prompt and prompt.startswith("She speaks with cold fury")
+    assert "smiling" in job.params["substitute"]["@Negative.text"]
+    silent = motion.plan(PILOT, ["s03"], auto_pick=True)[0]
+    assert "never turns into a smile" not in silent.params["substitute"]["@Prompt.text"]
+
+
+def test_review_sheet_marks_outputs_made_before_input_tracking(ep_dir):
+    from studio import review_sheet
+    mo = core.episode_paths(ep_dir).work("motion")
+    mo.mkdir(parents=True)
+    (mo / "s03_lora4_v1.mp4").write_bytes(b"old"); (mo / "s03_lora4_qe_v1.mp4").write_bytes(b"new")
+    core.add_manifest_entry(ep_dir, "motion", "s03", core.manifest_entry("s03_lora4_v1.mp4", "m", 1, {}))                       # no fingerprint
+    core.add_manifest_entry(ep_dir, "motion", "s03", core.manifest_entry("s03_lora4_qe_v1.mp4", "m", 1, {}, fingerprint="abc"))
+    page = review_sheet.build(ep_dir).read_text()
+    assert page.count("OLD (inputs not tracked)") == 1
+    assert "s03_lora4_v1.mp4 · <b style" in page

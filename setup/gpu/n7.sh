@@ -20,7 +20,7 @@
 #      MODE (clone|design|both, default clone), ARGS (extra args for the voice script, e.g. "--lines e01_s01_0"),
 #      MAX_USED_MIB (GPU counts as free below this, default 9000; the video test needs 3000), FORCE=1 (start anyway),
 #      DRY=1 (print, do nothing). videotest: EP (episodes/room-12/e01), SHOTS (s01,s11,s20), VARIANTS (3), VPATHS (lora4,nolora).
-#      identitytest: EP, SHOTS (s01,s02,s11), VARIANTS (2).
+#      identitytest: EP, SHOTS (s01,s02,s11), VARIANTS (2), MPATHS (lora4; use lora4,nolora to compare).
 # Passwords are never stored: with keys installed there is no prompt; without them you type the password
 # once and the connection is reused for 30 minutes.
 set -euo pipefail
@@ -265,7 +265,7 @@ cmd_identitytest() {
   trap 'remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true' EXIT
   say "5/8 Run the chain in the background: refs, keyframes (same face), clips (lora4), upscale"
   PYR="~/studio-venv/bin/python -m studio.stages"
-  remote "cd ~/studio/repo && nohup bash -c '$PYR.refs --episode $EP --variants 4 && $PYR.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS --engine qwenedit --auto-pick-refs && $PYR.motion --episode $EP --shots $SHOTS --paths lora4 --kinds silent,talk --auto-pick --keyframes qe && $PYR.upscale --episode $EP --shots $SHOTS --auto-pick lora4_qe' > ~/studio/logs/identitytest.log 2>&1 < /dev/null & echo started"
+  remote "cd ~/studio/repo && nohup bash -c '$PYR.refs --episode $EP --variants 4 && $PYR.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS --engine qwenedit --auto-pick-refs && $PYR.motion --episode $EP --shots $SHOTS --paths ${MPATHS:-lora4} --kinds silent,talk --auto-pick --keyframes qe && $PYR.upscale --episode $EP --shots $SHOTS --auto-pick lora4_qe' > ~/studio/logs/identitytest.log 2>&1 < /dev/null & echo started"
   [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
   say "6/8 Wait"
   sleep 20

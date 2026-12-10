@@ -22,6 +22,15 @@ CSS = ("body{font-family:system-ui,sans-serif;background:#140a14;color:#f4e9f1;m
        ".meta{opacity:.75;margin:4px 0 10px}code{color:#ff8fb8}p{max-width:900px;line-height:1.4}")
 
 
+def _old(manifest: dict, shot: str, file: str) -> str:
+    """Badge for outputs whose manifest entry has no input fingerprint: they predate input tracking and may come from an
+    older keyframe or portrait (the identity test once showed a different woman in a 'same-face' clip this way)."""
+    for e in manifest.get(shot, []):
+        if e.get("file") == file:
+            return "" if e.get("fingerprint") else " · <b style='color:#ff8fb8'>OLD (inputs not tracked)</b>"
+    return " · <b style='color:#ff8fb8'>OLD (no record)</b>"
+
+
 def _meta(manifest: dict, shot: str, file: str) -> str:
     for e in manifest.get(shot, []):
         if e.get("file") == file:
@@ -37,6 +46,7 @@ def build(episode_dir) -> Path:
     episode = core.load_episode(episode_dir)
     kf_dir, mo_dir, up_dir, rf_dir = paths.work("keyframes"), paths.work("motion"), paths.work("upscale"), paths.work("refs")
     kf_man, mo_man = core.read_manifest(episode_dir, "keyframes"), core.read_manifest(episode_dir, "motion")
+    up_man = core.read_manifest(episode_dir, "upscale")
     picks = core.read_picks(episode_dir)
     out = paths.episode_dir / "review"
     out.mkdir(exist_ok=True)
@@ -64,14 +74,14 @@ def build(episode_dir) -> Path:
         parts.append(f"<h2>{s['id']} · {s['kind']} · {s['beat']} · {s['duration']}s</h2><p>{html.escape(s['action'])}</p>"
                      f"<p><b>Motion prompt:</b> <code>{html.escape(s['motion_prompt'])}</code></p><div class=row>")
         for f in kfs:
-            parts.append(f"<div class=card><img src='{rel(f)}' loading=lazy><div class=meta>{f.name}{' · <b>PICKED</b>' if picks.get('keyframes', {}).get(s['id']) == f.name else ''} · "
+            parts.append(f"<div class=card><img src='{rel(f)}' loading=lazy><div class=meta>{f.name}{' · <b>PICKED</b>' if picks.get('keyframes', {}).get(s['id']) == f.name else ''}{_old(kf_man, s['id'], f.name)} · "
                          f"{html.escape(_meta(kf_man, s['id'], f.name))}</div></div>")
         for f in clips:
             parts.append(f"<div class=card><video src='{rel(f)}' controls loop muted playsinline preload=metadata></video>"
-                         f"<div class=meta>{f.name} · {html.escape(_meta(mo_man, s['id'], f.name))}</div></div>")
+                         f"<div class=meta>{f.name}{_old(mo_man, s['id'], f.name)} · {html.escape(_meta(mo_man, s['id'], f.name))}</div></div>")
         for f in ups:
             parts.append(f"<div class=card><video src='{rel(f)}' controls loop muted playsinline preload=metadata></video>"
-                         f"<div class=meta>UPSCALED 1080x1920 · {f.name}</div></div>")
+                         f"<div class=meta>UPSCALED 1080x1920 · {f.name}{_old(up_man, s['id'], f.name)}</div></div>")
         parts.append("</div>")
     if not shown:
         parts.append("<p>No keyframes or clips yet.</p>")

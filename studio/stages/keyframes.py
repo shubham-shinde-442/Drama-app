@@ -37,13 +37,24 @@ def seed_for(shot_index: int, variant: int) -> int:
     return BASE_SEED + 100 * shot_index + variant
 
 
-def edit_instruction(names: list[str], scene: str, camera: str = "") -> str:
+def shot_emotion(shot: dict) -> str:
+    """The emotion note of the first on-screen spoken line (e.g. 'cold fury'), or '' if the shot has none."""
+    default = "onscreen" if shot["kind"] == "talk" else "offscreen"
+    for ln in shot.get("dialogue", []):
+        if ln.get("delivery", default) == "onscreen" and ln.get("emotion"):
+            return ln["emotion"]
+    return ""
+
+
+def edit_instruction(names: list[str], scene: str, camera: str = "", emotion: str = "") -> str:
     """Instruction for Qwen-Image-Edit: keep the people from the reference images, draw the shot's scene."""
     who = " ".join(f"Image {i} shows {n}, the character reference." for i, n in enumerate(names, 1))
     keep = ("Keep the person in image 1 exactly: the same face, hair, skin, marks and clothing."
             if len(names) == 1 else "Keep both people exactly as in their reference images: the same faces, hair, skin, marks and clothing.")
     framing = f" Use this framing, not the framing of the reference images: {camera}." if camera else ""
-    return f"{who} {keep}{framing} Create this new scene as a photograph: {scene}"
+    # the casting portraits are neutral: without this the keyframe copies a neutral face and the clip drifts into a smile
+    face = f" The character's expression in this shot: {emotion}; the mouth is closed or tight and is not smiling." if emotion else ""
+    return f"{who} {keep}{framing}{face} Create this new scene as a photograph: {scene}"
 
 
 def _plan_qwenedit(episode_dir, shots, variants, force, auto_pick_refs, strict) -> list[core.GPUJob]:
@@ -68,7 +79,7 @@ def _plan_qwenedit(episode_dir, shots, variants, force, auto_pick_refs, strict) 
         refs = refs[:2]
         for k in range(1, (variants or DEFAULT_VARIANTS) + 1):
             name, seed = f"{s['id']}_qe_v{k}.png", QE_BASE_SEED + 100 * order[s["id"]] + k
-            instr = edit_instruction([chars[c]["name"] for c, _ in refs], s["image_prompt"], s["camera"])
+            instr = edit_instruction([chars[c]["name"] for c, _ in refs], s["image_prompt"], s["camera"], shot_emotion(s))
             jobs.append(core.GPUJob(
                 stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=QE_MODEL, seed=seed,
                 workflow=QE_WORKFLOWS[len(refs)], est_vram_gb=22.0,
