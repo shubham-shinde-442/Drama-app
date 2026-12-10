@@ -63,6 +63,9 @@ need_setup() {
 }
 
 cmd_usage() {
+  if [ "${DRY:-0}" != "1" ] && [ "$(remote '[ -f ~/studio/repo/studio/usage.py ] && echo yes || echo no' | tail -1)" != "yes" ]; then
+    echo "(copying the newest code first, so the GPU-time report is there)"; run setup/gpu/sync.sh code "$NODE"
+  fi
   say "$R: disk we use"
   remote 'df -h ~ | tail -1
           echo "-- our top-level folders"; du -sh ~/studio ~/studio-venv ~/studio-cache 2>/dev/null
