@@ -7,13 +7,15 @@
 #   setup/gpu/n7.sh status            # is the GPU free? who is using it? disk and RAM
 #   setup/gpu/n7.sh voices            # voice test, all Room 12 lines: check GPU, sync, run, wait, pull, check
 #   setup/gpu/n7.sh voices --wait     # same, but wait (up to 3 h) for someone else's job to leave the GPU
+#   setup/gpu/n7.sh videotest         # keyframes (Z-Image) + Wan 2.2 clips for 3 test shots; downloads ~58 GB the first time
 #   setup/gpu/n7.sh logs              # last lines of the newest job log
 #   setup/gpu/n7.sh pull              # copy the voice results back and check them
 #   setup/gpu/n7.sh exec 'command'    # run any one command on the machine
 #
 # Env: NODE (default n7), GPU_USER (default: User of the jump host in ~/.ssh/config), JUMP (nst-cluster),
 #      MODE (clone|design|both, default clone), ARGS (extra args for the voice script, e.g. "--lines e01_s01_0"),
-#      MAX_USED_MIB (GPU counts as free below this, default 9000), FORCE=1 (start anyway), DRY=1 (print, do nothing).
+#      MAX_USED_MIB (GPU counts as free below this, default 9000; the video test needs 3000), FORCE=1 (start anyway),
+#      DRY=1 (print, do nothing). videotest: EP (episodes/room-12/e01), SHOTS (s01,s11,s20), VARIANTS (3), VPATHS (lora4,nolora).
 # Passwords are never stored: with keys installed there is no prompt; without them you type the password
 # once and the connection is reused for 30 minutes.
 set -euo pipefail
@@ -118,12 +120,56 @@ cmd_voices() {
   cmd_pull
 }
 
+job_running_pat() { remote "pgrep -u \"\$USER\" -f \"$1\" >/dev/null && echo yes || echo no" | tail -1; }
+
+cmd_videotest() {
+  for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
+  export WAIT="${WAIT:-0}"
+  EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s11,s20}"; VARIANTS="${VARIANTS:-3}"; VPATHS="${VPATHS:-lora4,nolora}"
+  RW="~/studio/repo/$EP/work"
+  say "1/8 Is the GPU free? (the video models need about 22 GB)"
+  MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
+  say "2/8 Copy code and the episode"
+  run setup/gpu/sync.sh code "$NODE"
+  run setup/gpu/sync.sh push "$NODE" "$EP"
+  say "3/8 Models (about 58 GB the first time; a stopped download resumes)"
+  remote "mkdir -p ~/studio/logs && nohup bash ~/studio/repo/setup/gpu/models_video.sh all > ~/studio/logs/models_video.log 2>&1 < /dev/null & echo started"
+  if [ "${DRY:-0}" != "1" ]; then
+    sleep 10
+    while [ "$(job_running_pat '[m]odels_video.sh')" = "yes" ]; do
+      echo "$(date +%H:%M) downloading: $(remote 'du -sh ~/studio/ComfyUI/models 2>/dev/null | cut -f1' | tail -1) in ComfyUI/models"; sleep 60
+    done
+    remote "tail -3 ~/studio/logs/models_video.log"
+    [ "$(remote 'tail -1 ~/studio/logs/models_video.log' | tail -1)" = "Done." ] || { echo "model download did not finish: run 'setup/gpu/n7.sh exec \"tail -30 ~/studio/logs/models_video.log\"' and tell Claude"; exit 4; }
+  fi
+  say "4/8 Start ComfyUI (it is stopped again at the end, so the GPU is not held)"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh"
+  trap 'remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true' EXIT
+  say "5/8 Run keyframes, then clips (background; keeps running if this window closes)"
+  remote "cd ~/studio/repo && nohup bash -c '~/studio-venv/bin/python -m studio.stages.keyframes --episode $EP --shots $SHOTS --variants $VARIANTS && ~/studio-venv/bin/python -m studio.stages.motion --episode $EP --shots $SHOTS --paths $VPATHS --kinds silent,talk --auto-pick' > ~/studio/logs/videotest.log 2>&1 < /dev/null & echo started"
+  [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
+  say "6/8 Wait"
+  sleep 20
+  while [ "$(job_running_pat '[s]tudio.stages')" = "yes" ]; do
+    echo "$(date +%H:%M) running: $(remote "ls $RW/keyframes/*.png 2>/dev/null | wc -l; ls $RW/motion/*.mp4 2>/dev/null | wc -l" | tr '\n' ' ') (keyframes, clips so far)"; sleep 30
+  done
+  remote "tail -15 ~/studio/logs/videotest.log"
+  say "7/8 Stop ComfyUI"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true
+  trap - EXIT
+  say "8/8 Copy results back and build the review page"
+  run setup/gpu/sync.sh pull "$NODE" "$EP"
+  "$PY" -m studio.review_sheet "$EP"
+  echo "Open it:  open $EP/review/index.html   (judge skin, motion and faces; tell Claude what you see)"
+}
+
 case "${1:-}" in
   keys)   cmd_keys ;;
   status) cmd_status ;;
   voices) shift; cmd_voices "$@" ;;
+  videotest) shift; cmd_videotest "$@" ;;
   pull)   cmd_pull ;;
   logs)   remote "cd ~/$VDIR && tail -40 \$(ls -t run_*.log | head -1)" ;;
   exec)   shift; remote "$@" ;;
-  *)      sed -n '2,19p' "$0"; exit 2 ;;
+  *)      sed -n '2,22p' "$0"; exit 2 ;;
 esac

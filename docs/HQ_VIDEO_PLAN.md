@@ -43,7 +43,9 @@ Status: **nothing here has been run.** Built from six research passes (official 
 ## First GPU test session
 **Voices first (on nst-n7, about an hour, 8 GB-class job): `GPU_RUNBOOK_VOICES.md`.** The animatic voices are flat Kokoro placeholders, so Qwen3-TTS (designed voices with emotion instructions) is tested before the video tests, and the animatics are rebuilt with the winner before gate G3 is approved.
 
-Three shots: close-up face, wide shot with motion (s07), dark scene. One variable at a time: clip variants A-E; 480 vs 720; then SeedVR2 3B vs 7B vs FlashVSR vs Lanczos; with/without detailer pass, RIFE, grain; frame-0 colour delta vs the still; VAE round trip colour check; lip-sync bake-off on one talking close-up. Record time and VRAM; judge 100% crops on a phone and after a private upload. Owner judges quality; Claude cannot see video.
+**One command, first real picture-and-video test: `setup/gpu/n7.sh videotest`** (3 pilot shots: s01 close-up face, s11 wide with motion, s20 dark; 3 Z-Image keyframe variants each, then Wan 2.2 I2V-A14B at 480x832 with the 4-step LoRA and without it on the same seed; ComfyUI is started and stopped by the script; results open in `episodes/room-12/e01/review/index.html`). Not tested yet; character references are not used, so identity across shots is not tested.
+
+Original plan: three shots: close-up face, wide shot with motion (s07), dark scene. One variable at a time: clip variants A-E; 480 vs 720; then SeedVR2 3B vs 7B vs FlashVSR vs Lanczos; with/without detailer pass, RIFE, grain; frame-0 colour delta vs the still; VAE round trip colour check; lip-sync bake-off on one talking close-up. Record time and VRAM; judge 100% crops on a phone and after a private upload. Owner judges quality; Claude cannot see video.
 
 ## Still unverified
 Weights' HF/ModelScope pages for Wan; licences of the lightx2v and Slow-Mo-Fix LoRAs, SVI weights, SeedVR2/RIFE weights, camera LoRAs, TaoMate, several quantised repacks; whether a 4-step LoRA measurably costs skin pores; Z-Image Base vs Turbo skin; best detailer denoise; how much grain survives each platform; -14 LUFS target.

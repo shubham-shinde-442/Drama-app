@@ -228,10 +228,10 @@ def test_comfy_unreachable_gives_clear_error():
 
 # ------------------------------------------------------------- run.py
 def test_run_dry_run_with_no_stages_built(ep_dir, capsys):
-    rc = run.main(["--episode", str(ep_dir), "--stages", "keyframes,voices", "--host", "n6", "--dry-run", "--json"])
+    rc = run.main(["--episode", str(ep_dir), "--stages", "voices,talk", "--host", "n6", "--dry-run", "--json"])
     out = json.loads(capsys.readouterr().out)
     assert rc == 0
-    assert [(r["stage"], r["status"]) for r in out] == [("keyframes", "stage not built"), ("voices", "stage not built")]
+    assert [(r["stage"], r["status"]) for r in out] == [("voices", "stage not built"), ("talk", "stage not built")]
 
 
 def test_run_rejects_bad_input(ep_dir):

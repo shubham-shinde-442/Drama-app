@@ -1,0 +1,133 @@
+"""Stage motion: Wan 2.2 image-to-video (A14B, fp8) in ComfyUI from the picked keyframe of each shot.
+
+  python -m studio.stages.motion --episode episodes/room-12/e01 --shots s01,s11 --paths lora4,nolora --auto-pick [--dry-run]
+
+Output: work/motion/sNN_<path>_vK.mp4 plus manifest.json; 480x832, 81 frames at 16 fps (5.06 s).
+Two sampler paths from the official ComfyUI template, same seed so they can be compared:
+  lora4   4 steps with the lightx2v 4-step LoRAs, cfg 1 (fast; known to slow motion; negative prompt has no effect)
+  nolora  20 steps, cfg 3.5, no LoRA (about 9 min per clip on a 24 GB card according to the template notes)
+Normally the owner's pick (picks.json) chooses the keyframe. --auto-pick uses variant 1 and is for TESTS ONLY (unreviewed).
+By default only `silent` shots are animated (talk shots belong to the talk stage); --kinds silent,talk overrides that for a test.
+Settings: shift 5, euler/simple, split at half the steps (template values); prompts per docs/HQ_VIDEO_PLAN.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+
+from studio import core
+
+STAGE = "motion"
+MODEL = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06"     # fp8_scaled experts, repack head 2026-11-18 (Apache-2.0 on the card)
+SIZE = (480, 832)
+FRAMES = 81                                                     # 4n+1; 5.06 s at 16 fps
+PATHS = {"lora4": {"workflow": "motion_wan22_lora4", "steps": 4, "cfg": 1.0},
+         "nolora": {"workflow": "motion_wan22_nolora", "steps": 20, "cfg": 3.5}}
+BASE_SEED = 7000
+
+
+def negative_prompt() -> str:
+    return (core.WORKFLOWS_DIR / "wan_negative.txt").read_text(encoding="utf-8").strip()
+
+
+def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), variants=1, auto_pick=False, force=False,
+         strict=True) -> list[core.GPUJob]:
+    """Jobs for the motion stage. strict=False (dry runs) lists a shot without an owner pick instead of raising."""
+    bad = [p for p in paths if p not in PATHS]
+    if bad:
+        raise core.StudioError(f"unknown path(s) {bad} (known: {', '.join(PATHS)})")
+    episode = core.load_episode(episode_dir)
+    ep = core.episode_paths(episode_dir)
+    order = {s["id"]: i for i, s in enumerate(episode["shots"])}
+    jobs = []
+    for s in core.select_shots(episode, shots):
+        if s["kind"] not in kinds:
+            continue
+        if auto_pick:
+            key_file = ep.work("keyframes") / f"{s['id']}_v1.png"
+        else:
+            key_file = core.get_pick(episode_dir, "keyframes", s["id"], required=strict) or "<no owner pick yet>"
+        for p in paths:
+            for k in range(1, variants + 1):
+                name, seed = f"{s['id']}_{p}_v{k}.mp4", BASE_SEED + 100 * order[s["id"]] + k   # same seed for every path: A/B
+                jobs.append(core.GPUJob(
+                    stage=STAGE, shot=s["id"], outputs=[name], host=core.current_host(), model=MODEL, seed=seed,
+                    workflow=PATHS[p]["workflow"], est_vram_gb=22.0, skip=core.output_done(episode_dir, STAGE, name, force=force),
+                    inputs={"keyframe": str(key_file), "motion_prompt": s["motion_prompt"], "auto_picked": auto_pick},
+                    note="" if str(key_file).endswith(".png") else "needs an owner pick of a keyframe",
+                    params={"path": p, "size": list(SIZE), "frames": FRAMES, "fps": 16, "steps": PATHS[p]["steps"],
+                            "cfg": PATHS[p]["cfg"], "shift": 5.0,
+                            "substitute": {"@Prompt.text": s["motion_prompt"], "@Negative.text": negative_prompt(),
+                                           "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": FRAMES,
+                                           "@Seed.noise_seed": seed,
+                                           "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}_v{k}"}}))
+    return jobs
+
+
+def run(episode_dir, shots=None, *, dry_run=False, force=False, variants=None, paths=None, kinds=None, auto_pick=None) -> dict:
+    paths = tuple(paths or os.environ.get("STUDIO_MOTION_PATHS", "lora4").split(","))
+    kinds = tuple(kinds or os.environ.get("STUDIO_MOTION_KINDS", "silent").split(","))
+    auto_pick = os.environ.get("STUDIO_AUTO_PICK") == "1" if auto_pick is None else auto_pick
+    jobs = plan(episode_dir, shots, paths=paths, kinds=kinds, variants=variants or 1, auto_pick=auto_pick, force=force,
+                strict=not dry_run)
+    if dry_run:
+        return {"jobs": [j.to_dict() for j in jobs]}
+    todo = [j for j in jobs if not j.skip]
+    done, failed = [], []
+    if todo:
+        client = core.ComfyClient(core.comfy_url())
+        ep = core.episode_paths(episode_dir)
+        for j in todo:
+            t0 = time.monotonic()
+            try:
+                key = j.inputs["keyframe"]
+                if not os.path.isfile(key):
+                    raise core.StudioError(f"keyframe {key} does not exist: run the keyframes stage first")
+                values = dict(j.params["substitute"])
+                values["@Start image.image"] = client.upload_image(key)
+                wf = core.substitute(core.load_workflow(j.workflow), values)
+                pid = core.job_prompt_id(ep.series_id, STAGE, j.shot, j.outputs[0], j.seed)
+                client.run(wf, ep.work(STAGE), prompt_id=pid, names=j.outputs, timeout=3600)
+            except (core.StudioError, TimeoutError) as e:
+                failed.append({"file": j.outputs[0], "error": str(e)})
+                print(f"FAILED {j.outputs[0]}: {e}", file=sys.stderr, flush=True)
+                continue
+            took = time.monotonic() - t0
+            core.add_manifest_entry(episode_dir, STAGE, j.shot, core.manifest_entry(
+                j.outputs[0], MODEL, j.seed, {k: v for k, v in j.params.items() if k != "substitute"}, took_s=took, host=j.host,
+                keyframe=os.path.basename(j.inputs["keyframe"]), auto_picked=j.inputs["auto_picked"]))
+            done.append(j.outputs[0])
+            print(f"clip {j.outputs[0]} done in {took:.0f}s", flush=True)
+    return {"done": done, "failed": failed, "skipped": [j.outputs[0] for j in jobs if j.skip]}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m studio.stages.motion", description=__doc__.splitlines()[0])
+    ap.add_argument("--episode", required=True)
+    ap.add_argument("--shots")
+    ap.add_argument("--variants", type=int, default=1, help="seeds per shot and path")
+    ap.add_argument("--paths", default="lora4", help="comma list of: " + ", ".join(PATHS))
+    ap.add_argument("--kinds", default="silent", help="shot kinds to animate: silent, talk or silent,talk (talk = test only)")
+    ap.add_argument("--auto-pick", action="store_true", help="TEST ONLY: use keyframe variant 1 without owner review")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        res = run(a.episode, core.parse_shots_arg(a.shots), dry_run=a.dry_run, force=a.force, variants=a.variants,
+                  paths=a.paths.split(","), kinds=a.kinds.split(","), auto_pick=a.auto_pick)
+    except core.StudioError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    if a.dry_run:
+        for j in res["jobs"]:
+            print(core.GPUJob(**j).describe())
+    else:
+        print(json.dumps(res, indent=2))
+    return 1 if res.get("failed") else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

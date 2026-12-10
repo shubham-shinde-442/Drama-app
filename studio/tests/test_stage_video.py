@@ -1,0 +1,151 @@
+"""keyframes + motion stages and their workflows/model list: no GPU, no ML libraries, no network."""
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+
+from studio import core
+from studio.stages import keyframes, motion
+
+REPO = Path(__file__).resolve().parents[2]
+PILOT = REPO / "episodes" / "room-12" / "e01"
+
+
+@pytest.fixture
+def ep_dir(tmp_path):
+    (tmp_path / "series" / "room-12").mkdir(parents=True)
+    shutil.copy(REPO / "series" / "room-12" / "bible.json", tmp_path / "series" / "room-12" / "bible.json")
+    ep = tmp_path / "episodes" / "room-12" / "e01"
+    ep.mkdir(parents=True)
+    shutil.copy(PILOT / "episode.json", ep / "episode.json")
+    return ep
+
+
+# ---------------------------------------------------------------- keyframes
+def test_keyframes_dry_run_lists_variants_with_distinct_seeds():
+    res = keyframes.run(PILOT, ["s01", "s11"], dry_run=True, variants=3)
+    names = [j["outputs"][0] for j in res["jobs"]]
+    assert names == ["s01_v1.png", "s01_v2.png", "s01_v3.png", "s11_v1.png", "s11_v2.png", "s11_v3.png"]
+    assert len({j["seed"] for j in res["jobs"]}) == 6
+    assert all(j["workflow"] == "keyframes_zimage" and j["stage"] == "keyframes" for j in res["jobs"])
+
+
+def test_keyframes_resume_skips_existing_and_force_redoes(ep_dir):
+    out = core.episode_paths(ep_dir).work("keyframes")
+    out.mkdir(parents=True)
+    (out / "s01_v1.png").write_bytes(b"png")
+    jobs = {j.outputs[0]: j for j in keyframes.plan(ep_dir, ["s01"], variants=2)}
+    assert jobs["s01_v1.png"].skip and not jobs["s01_v2.png"].skip
+    assert not {j.outputs[0]: j for j in keyframes.plan(ep_dir, ["s01"], variants=2, force=True)}["s01_v1.png"].skip
+
+
+def test_keyframes_unknown_shot_is_a_clear_error():
+    with pytest.raises(core.StudioError, match="unknown shot"):
+        keyframes.run(PILOT, ["s99"], dry_run=True)
+
+
+# ---------------------------------------------------------------- motion
+def test_motion_needs_an_owner_pick_unless_auto_pick(ep_dir):
+    with pytest.raises(core.StudioError, match="no pick"):
+        motion.plan(ep_dir, ["s03"])
+    jobs = motion.plan(ep_dir, ["s03"], auto_pick=True)
+    assert jobs[0].inputs["keyframe"].endswith("work/keyframes/s03_v1.png") and jobs[0].inputs["auto_picked"]
+
+
+def test_motion_dry_run_flags_a_missing_pick_instead_of_failing(ep_dir):
+    res = motion.run(ep_dir, ["s03"], dry_run=True)
+    assert res["jobs"][0]["note"] == "needs an owner pick of a keyframe"
+
+
+def test_studio_run_dry_run_lists_keyframes_and_motion_for_the_pilot(capsys):
+    from studio import run
+    assert run.main(["--episode", str(PILOT), "--stages", "keyframes,motion", "--shots", "s03", "--dry-run"]) == 0
+    out = capsys.readouterr().out
+    assert "s03_v1.png" in out and "s03_lora4_v1.mp4" in out
+    assert "keyframes  dry-run" in out and "motion     dry-run" in out
+
+
+def test_motion_uses_the_picked_keyframe(ep_dir):
+    kf = core.episode_paths(ep_dir).work("keyframes")
+    kf.mkdir(parents=True)
+    (kf / "s03_v2.png").write_bytes(b"png")
+    core.set_pick(ep_dir, "keyframes", "s03", "s03_v2.png")
+    assert motion.plan(ep_dir, ["s03"])[0].inputs["keyframe"].endswith("s03_v2.png")
+
+
+def test_motion_ab_paths_share_a_seed_and_follow_template_settings():
+    jobs = motion.plan(PILOT, ["s11"], paths=("lora4", "nolora"), auto_pick=True)
+    by = {j.params["path"]: j for j in jobs}
+    assert by["lora4"].seed == by["nolora"].seed
+    assert (by["lora4"].params["steps"], by["lora4"].params["cfg"]) == (4, 1.0)
+    assert (by["nolora"].params["steps"], by["nolora"].params["cfg"]) == (20, 3.5)
+    for j in jobs:
+        assert j.params["frames"] == 81 and (81 - 1) % 4 == 0 and j.params["size"] == [480, 832]
+
+
+def test_motion_only_animates_silent_shots_unless_asked():
+    assert all(j.shot not in ("s01", "s02") for j in motion.plan(PILOT, auto_pick=True))     # talk shots
+    assert {j.shot for j in motion.plan(PILOT, ["s01"], kinds=("silent", "talk"), auto_pick=True)} == {"s01"}
+
+
+def test_motion_rejects_unknown_path():
+    with pytest.raises(core.StudioError, match="unknown path"):
+        motion.plan(PILOT, paths=("fast",), auto_pick=True)
+
+
+# ---------------------------------------------------------------- workflows and models
+def test_every_substitute_key_matches_exactly_one_workflow_input():
+    for job in keyframes.plan(PILOT, ["s01"], variants=1):
+        core.substitute(core.load_workflow(job.workflow), job.params["substitute"])
+    for job in motion.plan(PILOT, ["s11"], paths=("lora4", "nolora"), auto_pick=True):
+        values = {**job.params["substitute"], "@Start image.image": "studio/s11_v1.png"}
+        wf = core.substitute(core.load_workflow(job.workflow), values)
+        assert "{{" not in json.dumps(wf), f"unsubstituted placeholder left in {job.workflow}"
+
+
+def test_workflows_only_use_core_nodes_and_models_the_download_script_installs():
+    script = (REPO / "setup" / "gpu" / "models_video.sh").read_text()
+    installed = set(re.findall(r"/([\w.\-]+\.safetensors)\|", script))
+    needed = set()
+    for name in ("keyframes_zimage", "motion_wan22_lora4", "motion_wan22_nolora"):
+        for node in core.load_workflow(name).values():
+            for key in ("unet_name", "clip_name", "vae_name", "lora_name"):
+                if key in node["inputs"]:
+                    needed.add(node["inputs"][key])
+    assert needed and needed <= installed, f"models missing from models_video.sh: {sorted(needed - installed)}"
+
+
+def test_wan_negative_prompt_file_is_not_empty():
+    assert len(motion.negative_prompt()) > 50
+
+
+# ---------------------------------------------------------------- review page and the n7 driver
+def test_review_sheet_links_keyframes_and_clips_with_their_metadata(ep_dir):
+    from studio import review_sheet
+    kf, mo = core.episode_paths(ep_dir).work("keyframes"), core.episode_paths(ep_dir).work("motion")
+    kf.mkdir(parents=True); mo.mkdir(parents=True)
+    (kf / "s03_v1.png").write_bytes(b"png"); (mo / "s03_lora4_v1.mp4").write_bytes(b"mp4")
+    core.add_manifest_entry(ep_dir, "motion", "s03", core.manifest_entry(
+        "s03_lora4_v1.mp4", motion.MODEL, 7301, {"path": "lora4", "steps": 4, "cfg": 1.0}, took_s=71.2))
+    page = review_sheet.build(ep_dir).read_text()
+    assert "work/keyframes/s03_v1.png" in page and "work/motion/s03_lora4_v1.mp4" in page
+    assert "seed 7301" in page and "lora4" in page and "71.2s" in page
+    assert "s05" not in page                                           # shots without outputs are left out
+
+
+def test_review_sheet_without_outputs_says_so(ep_dir):
+    from studio import review_sheet
+    assert "No keyframes or clips yet" in review_sheet.build(ep_dir).read_text()
+
+
+def test_n7_videotest_dry_run_plans_download_comfy_and_always_stops_comfy():
+    import os, subprocess
+    r = subprocess.run(["bash", str(REPO / "setup" / "gpu" / "n7.sh"), "videotest"], capture_output=True, text=True, cwd=REPO,
+                       env={**os.environ, "DRY": "1", "GPU_USER": "tester"})
+    out = r.stdout.replace("\\ ", " ").replace("\\", "")
+    assert r.returncode == 0, r.stderr
+    for step in ("models_video.sh all", "start_comfy.sh", "studio.stages.keyframes", "--variants 3",
+                 "studio.stages.motion", "--paths lora4,nolora", "--auto-pick", "start_comfy.sh stop"):
+        assert step in out, step
