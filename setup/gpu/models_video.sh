@@ -47,8 +47,8 @@ case "$WHAT" in zimage) LIST=("${ZIMAGE[@]}");; wan) LIST=("${WAN[@]}");; all) L
 
 need=0
 for e in "${LIST[@]}"; do IFS='|' read -r repo path folder bytes <<<"$e"
-  f="$M/$folder/$(basename "$path")"
-  [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" = "$bytes" ] || need=$((need + bytes))
+  f="$M/$folder/$(basename "$path")"; kept="$C/models_keep/$folder/$(basename "$path")"
+  [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" = "$bytes" ] || [ "$(stat -c %s "$kept" 2>/dev/null || echo 0)" = "$bytes" ] || need=$((need + bytes))
 done
 avail=$(df --output=avail -B1 "$HOME" | tail -1)
 echo "to download: $((need / 1000000000)) GB; free: $((avail / 1000000000)) GB"
@@ -57,6 +57,8 @@ echo "to download: $((need / 1000000000)) GB; free: $((avail / 1000000000)) GB"
 for e in "${LIST[@]}"; do IFS='|' read -r repo path folder bytes <<<"$e"
   name="$(basename "$path")"; dest="$M/$folder/$name"; mkdir -p "$M/$folder"
   if [ "$(stat -c %s "$dest" 2>/dev/null || echo 0)" = "$bytes" ]; then echo "ok (already there) $folder/$name"; continue; fi
+  kept="$C/models_keep/$folder/$name"     # put back a file kept by cleanup.sh --keep-models (instant, same disk)
+  if [ "$(stat -c %s "$kept" 2>/dev/null || echo 0)" = "$bytes" ]; then mv "$kept" "$dest"; echo "restored $folder/$name from models_keep"; continue; fi
   echo "== $repo : $path"
   "$HF" download "$repo" "$path" --local-dir "$C/dl/$repo"
   got="$(stat -c %s "$C/dl/$repo/$path")"

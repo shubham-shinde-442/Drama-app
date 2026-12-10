@@ -5,6 +5,9 @@
 #
 #   setup/gpu/n7.sh keys              # ONE TIME: install your Mac's SSH key so no password is needed afterwards
 #   setup/gpu/n7.sh status            # is the GPU free? who is using it? disk and RAM
+#   setup/gpu/n7.sh usage             # disk we use (per folder), GPU time our stages recorded, what is left on the machine
+#   setup/gpu/n7.sh setup             # bring-up on a clean machine (or after cleanup): code, Python 3.12, PyTorch, ComfyUI, voice venv
+#   setup/gpu/n7.sh cleanup [--keep-models]   # copy results to the Mac, then DELETE everything we put on n7 (asks first)
 #   setup/gpu/n7.sh voices            # voice test, all Room 12 lines: check GPU, sync, run, wait, pull, check
 #   setup/gpu/n7.sh voices --wait     # same, but wait (up to 3 h) for someone else's job to leave the GPU
 #   setup/gpu/n7.sh videotest         # keyframes (Z-Image) + Wan 2.2 clips for 3 test shots; downloads ~58 GB the first time
@@ -53,6 +56,65 @@ cmd_status() {
           df -h ~ | tail -1; free -g | sed -n 2p'
 }
 
+need_setup() {
+  [ "${DRY:-0}" = "1" ] && return 0
+  [ "$(remote '[ -x ~/studio-venv/bin/python ] && [ -x ~/studio/voice-venv/bin/python ] && echo yes || echo no' | tail -1)" = "yes" ] \
+    || { echo "The studio environment is not on $R (never set up, or removed by cleanup). Run: setup/gpu/n7.sh setup"; exit 5; }
+}
+
+cmd_usage() {
+  say "$R: disk we use"
+  remote 'df -h ~ | tail -1
+          echo "-- our top-level folders"; du -sh ~/studio ~/studio-venv ~/studio-cache 2>/dev/null
+          echo "-- inside ~/studio"; du -sh ~/studio/ComfyUI/models ~/studio/voice-venv ~/studio/python ~/studio/ComfyUI ~/studio/repo ~/studio/io ~/studio/voice_test 2>/dev/null
+          echo "-- ComfyUI model folders"; du -sh ~/studio/ComfyUI/models/* 2>/dev/null
+          echo "-- inside ~/studio-cache"; du -sh ~/studio-cache/hf ~/studio-cache/uv ~/studio-cache/dl ~/studio-cache/models_keep 2>/dev/null
+          echo "-- older sessions (not ours to delete)"; du -sh ~/gen-* ~/gen2-* 2>/dev/null
+          echo "-- GPU now"; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader
+          echo "-- GPU time our stages recorded"; cd ~/studio/repo 2>/dev/null && python3 -m studio.usage . --voice ~/studio/voice_test/voice_out 2>/dev/null || echo "(nothing recorded)"'
+}
+
+cmd_setup() {
+  say "1/3 Copy the code"
+  run setup/gpu/sync.sh code "$NODE"
+  say "2/3 Base install: uv, Python 3.12, PyTorch cu130, ComfyUI (about 10-20 min; background)"
+  remote "mkdir -p ~/studio/logs && nohup bash ~/studio/repo/setup/gpu/setup_node.sh > ~/studio/setup.log 2>&1 < /dev/null & echo started"
+  if [ "${DRY:-0}" != "1" ]; then
+    sleep 10
+    while [ "$(job_running_pat '[s]etup_node.sh')" = "yes" ]; do echo "$(date +%H:%M) installing ($(remote 'du -sh ~/studio-venv 2>/dev/null | cut -f1' | tail -1) in the venv)"; sleep 30; done
+    remote "tail -4 ~/studio/setup.log"
+    [ "$(remote 'tail -1 ~/studio/setup.log' | tail -1 | cut -c1-5)" = "Done." ] || { echo "base install did not finish: setup/gpu/n7.sh exec 'tail -40 ~/studio/setup.log'"; exit 4; }
+  fi
+  say "3/3 Voice environment (separate venv, about 5-10 min; the voice models download on the first voice run)"
+  remote "nohup bash ~/studio/repo/setup/gpu/voice_setup.sh > ~/studio/voice_setup.log 2>&1 < /dev/null & echo started"
+  if [ "${DRY:-0}" != "1" ]; then
+    sleep 10
+    while [ "$(job_running_pat '[v]oice_setup.sh')" = "yes" ]; do echo "$(date +%H:%M) installing"; sleep 20; done
+    remote "tail -8 ~/studio/voice_setup.log"
+    [ "$(remote 'tail -1 ~/studio/voice_setup.log' | tail -1)" = "VOICE SETUP DONE" ] || { echo "voice setup did not finish: setup/gpu/n7.sh exec 'tail -40 ~/studio/voice_setup.log'"; exit 4; }
+  fi
+  echo "Ready. Next: setup/gpu/n7.sh voices | videotest | identitytest   (models download on first use)."
+}
+
+cmd_cleanup() {
+  KEEP=""; for a in "$@"; do [ "$a" = "--keep-models" ] && KEEP="--keep-models"; done
+  say "1/4 What is on $R now"
+  cmd_usage
+  say "2/4 Copy everything worth keeping to the Mac (episodes: ${EPS:-episodes/room-12/e01}; the voice test files)"
+  for e in ${EPS:-episodes/room-12/e01}; do run setup/gpu/sync.sh pull "$NODE" "$e" || echo "(nothing to pull for $e)"; done
+  pull_voice_files || echo "(no voice results to pull)"
+  say "3/4 Confirm"
+  echo "This DELETES ~/studio, ~/studio-venv and ~/studio-cache on $R${KEEP:+ except the big model files (kept in ~/studio-cache/models_keep)}."
+  echo "Not touched: older ~/gen-* and ~/gen2-* folders. Results are already copied to this Mac (check the lines above)."
+  if [ "${DRY:-0}" != "1" ] && [ "${YES:-0}" != "1" ]; then
+    read -r -p "Type yes to delete: " ans; [ "$ans" = "yes" ] || { echo "cancelled, nothing deleted"; return 0; }
+  fi
+  say "4/4 Delete"
+  remote "bash ~/studio/repo/setup/gpu/cleanup.sh --yes $KEEP"
+  remote 'ls ~; df -h ~ | tail -1'
+  echo "Wiped. To load things again later: setup/gpu/n7.sh setup, then voices | videotest | identitytest."
+}
+
 cmd_keys() {
   say "Installing your Mac's SSH key (you type the password a few times, once)"
   [ -f "$HOME/.ssh/id_ed25519.pub" ] || { echo "no ~/.ssh/id_ed25519.pub: run ssh-keygen -t ed25519 first"; exit 1; }
@@ -81,11 +143,15 @@ ensure_free_gpu() {
 
 job_running() { remote 'pgrep -u "$USER" -f "[v]oice_test_qwen3" >/dev/null && echo yes || echo no' | tail -1; }
 
-cmd_pull() {
-  say "Copy results back"
+pull_voice_files() {
   mkdir -p "$OUT"
   # shellcheck disable=SC2086
   run rsync -a --partial -e "ssh -J $JUMP $SSH_OPTS" "$R:~/$VDIR/voice_out/" "$OUT/gen_out/"
+}
+
+cmd_pull() {
+  say "Copy results back"
+  pull_voice_files
   for m in design clone; do
     [ -d "$OUT/gen_out/$m" ] || continue
     say "timing check: $m"
@@ -96,8 +162,10 @@ cmd_pull() {
 }
 
 cmd_voices() {
+  # environment must exist (setup/gpu/n7.sh setup)
   for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
   export WAIT="${WAIT:-0}"
+  need_setup
   say "1/6 Build the voice pack from the scripted episodes"
   eps=(episodes/room-12/e*/)
   run "$PY" -m studio.voice_pack "${eps[@]%/}" --out "$OUT/voice_pack.json"
@@ -125,10 +193,12 @@ cmd_voices() {
 job_running_pat() { remote "pgrep -u \"\$USER\" -f \"$1\" >/dev/null && echo yes || echo no" | tail -1; }
 
 cmd_videotest() {
+  # environment must exist (setup/gpu/n7.sh setup)
   for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
   export WAIT="${WAIT:-0}"
   EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s11,s20}"; VARIANTS="${VARIANTS:-3}"; VPATHS="${VPATHS:-lora4,nolora}"
   RW="~/studio/repo/$EP/work"
+  need_setup
   say "1/8 Is the GPU free? (the video models need about 22 GB)"
   MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
   say "2/8 Copy code and the episode"
@@ -166,10 +236,12 @@ cmd_videotest() {
 }
 
 cmd_identitytest() {
+  # environment must exist (setup/gpu/n7.sh setup)
   for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
   export WAIT="${WAIT:-0}"
   EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s02,s11}"; VARIANTS="${VARIANTS:-2}"
   RW="~/studio/repo/$EP/work"
+  need_setup
   say "1/8 Is the GPU free? (about 22 GB needed)"
   MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
   say "2/8 Copy code and the episode"
@@ -210,11 +282,14 @@ cmd_identitytest() {
 case "${1:-}" in
   keys)   cmd_keys ;;
   status) cmd_status ;;
+  usage)  cmd_usage ;;
+  setup)  cmd_setup ;;
+  cleanup) shift; cmd_cleanup "$@" ;;
   voices) shift; cmd_voices "$@" ;;
   videotest) shift; cmd_videotest "$@" ;;
   identitytest) shift; cmd_identitytest "$@" ;;
   pull)   cmd_pull ;;
   logs)   remote "cd ~/$VDIR && tail -40 \$(ls -t run_*.log | head -1)" ;;
   exec)   shift; remote "$@" ;;
-  *)      sed -n '2,24p' "$0"; exit 2 ;;
+  *)      sed -n '2,27p' "$0"; exit 2 ;;
 esac

@@ -65,3 +65,11 @@ Software ~6 GB. Models depend on the stages chosen (Phase 0: FLUX ~34 GB, Wan 2.
 
 **Two machines, no shared disk**
 - `rsync -e "ssh -J nst-cluster"` is plain OpenSSH ProxyJump — belief (standard behaviour, not re-read). macOS ships `openrsync` (protocol 29); the flags used (`-a --partial --relative --exclude --dry-run`) were accepted locally — verified (local test, 2026-12-06). Jobs are idempotent: stages skip existing non-empty outputs, ComfyUI jobs use deterministic prompt ids, manifests/picks are written atomically.
+
+## Measure, wipe and reload with one command each (from the Mac, 2026-12-10)
+    setup/gpu/n7.sh usage                    # disk per folder, GPU time our stages recorded, what else is on the machine
+    setup/gpu/n7.sh cleanup                  # copies results to the Mac, then deletes ~/studio, ~/studio-venv, ~/studio-cache (asks you first)
+    setup/gpu/n7.sh cleanup --keep-models    # same, but the big model files stay in ~/studio-cache/models_keep (reload is then instant)
+    setup/gpu/n7.sh setup                    # bring-up on a clean machine: code, uv, Python 3.12, PyTorch cu130, ComfyUI, voice venv
+Then `voices`, `videotest` or `identitytest`: they download the models they need on first use and refuse to start if `setup` has not been run.
+Old `~/gen-*` and `~/gen2-*` folders are never touched; delete them yourself after `du -sh`.

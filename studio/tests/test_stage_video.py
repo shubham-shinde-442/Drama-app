@@ -244,3 +244,50 @@ def test_n7_identitytest_dry_run_chains_all_four_stages_and_stops_comfy():
     for step in ("models_video.sh identity", "stages.refs", "stages.keyframes", "--engine qwenedit", "--auto-pick-refs",
                  "stages.motion", "--keyframes qe", "stages.upscale", "--auto-pick lora4", "start_comfy.sh stop"):
         assert step in out, step
+
+
+# ---------------------------------------------------------------- usage, setup, cleanup
+def _n7(*args, **env):
+    import os, subprocess
+    r = subprocess.run(["bash", str(REPO / "setup" / "gpu" / "n7.sh"), *args], capture_output=True, text=True, cwd=REPO,
+                       env={**os.environ, "DRY": "1", "GPU_USER": "tester", **env})
+    r.stdout = r.stdout.replace("\\ ", " ").replace("\\", "")
+    return r
+
+
+def test_usage_sums_recorded_generation_time(tmp_path):
+    from studio import usage
+    ep = tmp_path / "episodes" / "room-12" / "e01" / "work"
+    for stage, took in (("keyframes", [9, 9]), ("motion", [75, 645])):
+        (ep / stage).mkdir(parents=True)
+        (ep / stage / "manifest.json").write_text(json.dumps({"s01": [{"file": f"f{i}", "took_s": t} for i, t in enumerate(took)]}))
+    vo = tmp_path / "voice_out"
+    vo.mkdir()
+    (vo / "timing.json").write_text(json.dumps({"peak_vram_gib": 4.2, "timing": [{"gen_s": 1.5}, {"gen_s": 2.5}]}))
+    res = usage.collect(tmp_path, vo)
+    assert res["keyframes"] == {"outputs": 2, "seconds": 18.0}
+    assert res["motion"]["seconds"] == 720.0
+    assert res["voices (test)"]["seconds"] == 4.0 and res["voices (test)"]["peak_vram_gib"] == 4.2
+
+
+def test_n7_setup_dry_run_installs_base_then_voice_environment():
+    r = _n7("setup")
+    assert r.returncode == 0, r.stderr
+    for step in ("sync.sh code n7", "setup_node.sh", "voice_setup.sh"):
+        assert step in r.stdout, step
+
+
+def test_n7_cleanup_dry_run_pulls_first_then_deletes_and_can_keep_models():
+    r = _n7("cleanup", "--keep-models")
+    assert r.returncode == 0, r.stderr
+    pulled, deleted = r.stdout.index("sync.sh pull n7"), r.stdout.index("cleanup.sh --yes --keep-models")
+    assert pulled < deleted                                                       # results are copied before anything is deleted
+    assert "older ~/gen-* and ~/gen2-* folders" in r.stdout
+    assert "cleanup.sh --yes" in _n7("cleanup").stdout and "--keep-models" not in _n7("cleanup").stdout.split("== 4/4")[1]
+
+
+def test_n7_usage_dry_run_and_cleanup_script_rejects_unknown_flags():
+    import subprocess
+    assert "studio.usage" in _n7("usage").stdout
+    r = subprocess.run(["bash", str(REPO / "setup" / "gpu" / "cleanup.sh"), "--bogus"], capture_output=True, text=True)
+    assert r.returncode == 2 and "usage:" in r.stdout
