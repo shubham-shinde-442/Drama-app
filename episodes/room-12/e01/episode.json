@@ -11,7 +11,7 @@
     "gen_width": 720,
     "gen_height": 1280
   },
-  "target_seconds": 90,
+  "target_seconds": 85,
   "notes": "v2 (2026-12-11): rebuilt after the market study (VibeShort, 21 dramas: median shot 1.7 s, first cut ~2 s, ~115 s episodes, quiet faces, first-person narration). Faster cuts, short insert shots, Mara narrates in first person (offscreen lines: mouth hidden), faces kept calm, no readable text in picture. The 20-shot v1 is frozen as studio/tests/fixtures/pilot_v1_episode.json (and in git history).",
   "shots": [
     {
@@ -44,7 +44,7 @@
     {
       "id": "s02",
       "kind": "silent",
-      "duration": 1.8,
+      "duration": 1.5,
       "beat": "setup",
       "characters": [
         "mara"
@@ -64,7 +64,7 @@
     {
       "id": "s03",
       "kind": "talk",
-      "duration": 3.0,
+      "duration": 2.9,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -91,7 +91,7 @@
     {
       "id": "s04",
       "kind": "silent",
-      "duration": 1.6,
+      "duration": 1.3,
       "beat": "setup",
       "characters": [
         "mara"
@@ -111,7 +111,7 @@
     {
       "id": "s05",
       "kind": "silent",
-      "duration": 2.9,
+      "duration": 4.8,
       "beat": "setup",
       "characters": [
         "mara",
@@ -119,14 +119,14 @@
       ],
       "location": "roof",
       "camera": "wide shot, slow push-in",
-      "action": "Narration: Mara and Ellis face each other across the empty roof.",
+      "action": "Narration: Mara and Ellis face each other across the empty roof; she names the fire and her brother.",
       "image_prompt": "Vertical wide shot of two figures facing each other across an empty concrete car park roof, a woman in a red wool coat and a man in a dark navy overcoat, on the top deck of an empty concrete car park at night in heavy rain, wet asphalt with puddles, a low concrete parapet, distant city lights as soft bokeh, hot pink neon glow rising from below the parapet. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
       "motion_prompt": "The two figures stand still; rain falls and puddles ripple. The camera pushes in very slowly. The red coat and the navy overcoat stay the same.",
       "end_frame_prompt": null,
       "dialogue": [
         {
           "speaker": "mara",
-          "line": "Tonight, I found Jonah's coat.",
+          "line": "Eight years ago, fire took my brother. Tonight, his coat.",
           "emotion": "quiet, flat",
           "start": 0.2,
           "delivery": "offscreen"
@@ -141,7 +141,7 @@
     {
       "id": "s06",
       "kind": "silent",
-      "duration": 1.8,
+      "duration": 1.5,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -161,7 +161,7 @@
     {
       "id": "s07",
       "kind": "talk",
-      "duration": 2.7,
+      "duration": 3.1,
       "beat": "setup",
       "characters": [
         "mara"
@@ -175,7 +175,7 @@
       "dialogue": [
         {
           "speaker": "mara",
-          "line": "Hidden in your garage.",
+          "line": "Jonah's coat. Hidden in your garage.",
           "emotion": "accusing, low",
           "start": 0.3
         }
@@ -188,7 +188,7 @@
     {
       "id": "s08",
       "kind": "silent",
-      "duration": 1.5,
+      "duration": 1.3,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -208,7 +208,7 @@
     {
       "id": "s09",
       "kind": "talk",
-      "duration": 3.9,
+      "duration": 3.5,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -235,7 +235,7 @@
     {
       "id": "s10",
       "kind": "silent",
-      "duration": 1.4,
+      "duration": 1.2,
       "beat": "setup",
       "characters": [
         "mara"
@@ -255,7 +255,7 @@
     {
       "id": "s11",
       "kind": "talk",
-      "duration": 2.7,
+      "duration": 2.5,
       "beat": "turn",
       "characters": [
         "mara"
@@ -282,7 +282,7 @@
     {
       "id": "s12",
       "kind": "silent",
-      "duration": 2.0,
+      "duration": 1.8,
       "beat": "turn",
       "characters": [
         "ellis"
@@ -303,7 +303,7 @@
     {
       "id": "s13",
       "kind": "silent",
-      "duration": 3.5,
+      "duration": 3.3,
       "beat": "turn",
       "characters": [
         "mara"
@@ -331,7 +331,7 @@
     {
       "id": "s14",
       "kind": "talk",
-      "duration": 3.4,
+      "duration": 3.3,
       "beat": "reveal",
       "characters": [
         "ellis"
@@ -358,7 +358,7 @@
     {
       "id": "s15",
       "kind": "talk",
-      "duration": 3.0,
+      "duration": 2.9,
       "beat": "reveal",
       "characters": [
         "mara"
@@ -414,7 +414,7 @@
     {
       "id": "s17",
       "kind": "talk",
-      "duration": 3.7,
+      "duration": 3.4,
       "beat": "turn",
       "characters": [
         "ellis"
@@ -442,7 +442,7 @@
     {
       "id": "s18",
       "kind": "silent",
-      "duration": 1.8,
+      "duration": 1.5,
       "beat": "reveal",
       "characters": [
         "jonah"
@@ -463,7 +463,7 @@
     {
       "id": "s19",
       "kind": "silent",
-      "duration": 2.4,
+      "duration": 2.0,
       "beat": "reveal",
       "characters": [
         "jonah"
@@ -540,7 +540,7 @@
     {
       "id": "s22",
       "kind": "silent",
-      "duration": 1.4,
+      "duration": 1.2,
       "beat": "reveal",
       "characters": [
         "jonah"
@@ -560,7 +560,7 @@
     {
       "id": "s23",
       "kind": "silent",
-      "duration": 3.4,
+      "duration": 3.0,
       "beat": "turn",
       "characters": [
         "jonah"
@@ -589,7 +589,7 @@
     {
       "id": "s24",
       "kind": "silent",
-      "duration": 1.4,
+      "duration": 1.2,
       "beat": "turn",
       "characters": [
         "mara"
@@ -609,7 +609,7 @@
     {
       "id": "s25",
       "kind": "silent",
-      "duration": 3.2,
+      "duration": 3.8,
       "beat": "turn",
       "characters": [
         "mara"
@@ -623,7 +623,7 @@
       "dialogue": [
         {
           "speaker": "mara",
-          "line": "I only meant to save him.",
+          "line": "I called for help. Just to save him.",
           "emotion": "hollow, regretful",
           "start": 0.2,
           "delivery": "offscreen"
@@ -638,7 +638,7 @@
     {
       "id": "s26",
       "kind": "talk",
-      "duration": 3.0,
+      "duration": 2.7,
       "beat": "turn",
       "characters": [
         "mara"
@@ -665,7 +665,7 @@
     {
       "id": "s27",
       "kind": "silent",
-      "duration": 1.6,
+      "duration": 1.3,
       "beat": "reveal",
       "characters": [
         "mara"
@@ -686,7 +686,7 @@
     {
       "id": "s28",
       "kind": "talk",
-      "duration": 3.5,
+      "duration": 3.2,
       "beat": "reveal",
       "characters": [
         "ellis"
@@ -700,7 +700,7 @@
       "dialogue": [
         {
           "speaker": "ellis",
-          "line": "She called him first. Then me.",
+          "line": "She called Warden first. Then me.",
           "emotion": "low, final",
           "start": 0.3
         }
@@ -713,7 +713,7 @@
     {
       "id": "s29",
       "kind": "silent",
-      "duration": 1.5,
+      "duration": 1.3,
       "beat": "reveal",
       "characters": [
         "jonah"
@@ -733,7 +733,7 @@
     {
       "id": "s30",
       "kind": "talk",
-      "duration": 3.0,
+      "duration": 2.8,
       "beat": "turn",
       "characters": [
         "mara"
@@ -760,7 +760,7 @@
     {
       "id": "s31",
       "kind": "silent",
-      "duration": 1.4,
+      "duration": 1.2,
       "beat": "turn",
       "characters": [
         "mara"
@@ -780,7 +780,7 @@
     {
       "id": "s32",
       "kind": "silent",
-      "duration": 2.6,
+      "duration": 2.4,
       "beat": "turn",
       "characters": [
         "mara"
@@ -808,7 +808,7 @@
     {
       "id": "s33",
       "kind": "silent",
-      "duration": 2.2,
+      "duration": 1.8,
       "beat": "cliffhanger",
       "characters": [
         "ellis"
@@ -829,7 +829,7 @@
     {
       "id": "s34",
       "kind": "silent",
-      "duration": 1.4,
+      "duration": 1.2,
       "beat": "cliffhanger",
       "characters": [
         "mara"
@@ -849,7 +849,7 @@
     {
       "id": "s35",
       "kind": "silent",
-      "duration": 3.0,
+      "duration": 2.6,
       "beat": "cliffhanger",
       "characters": [
         "ellis"
@@ -869,7 +869,7 @@
     {
       "id": "s36",
       "kind": "silent",
-      "duration": 3.8,
+      "duration": 3.5,
       "beat": "cliffhanger",
       "characters": [
         "ellis"
