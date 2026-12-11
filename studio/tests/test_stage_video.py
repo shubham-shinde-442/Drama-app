@@ -154,7 +154,7 @@ def test_motion_ab_paths_share_a_seed_and_follow_template_settings():
     assert (by["lora4"].params["steps"], by["lora4"].params["cfg"]) == (4, 1.0)
     assert (by["nolora"].params["steps"], by["nolora"].params["cfg"]) == (20, 3.5)
     for j in jobs:
-        assert j.params["frames"] == 81 and (81 - 1) % 4 == 0 and j.params["size"] == [480, 832]
+        assert j.params["frames"] == motion.frames_for(3.5) and (j.params["frames"] - 1) % 4 == 0 and j.params["size"] == [480, 832]
 
 
 def test_motion_only_animates_silent_shots_unless_asked():
@@ -434,3 +434,10 @@ def test_n7_wait_loops_treat_an_empty_reply_as_still_running_not_finished():
     assert 'echo "${r:-unknown}"' in text                                  # a dropped connection is "unknown"
     assert '= "yes" ]; do' not in text                                     # no loop may end just because the answer was not "yes"
     assert text.count('!= "no" ]') >= 5
+
+
+def test_clip_length_follows_the_shot_and_stays_a_valid_wan_length():
+    assert [motion.frames_for(d) for d in (1.2, 2.0, 3.0, 4.6, 5.0)] == [33, 41, 57, 81, 81]
+    assert all((motion.frames_for(d / 10) - 1) % 4 == 0 for d in range(12, 51))     # Wan needs 4n+1 frames
+    job = motion.plan(PILOT, ["s03"], auto_pick=True)[0]                              # s03 is a 3.2 s insert in the frozen pilot
+    assert job.params["frames"] == job.params["substitute"]["@Size.length"] == motion.frames_for(3.2)

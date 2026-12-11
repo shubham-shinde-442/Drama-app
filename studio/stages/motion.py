@@ -25,7 +25,16 @@ from studio.stages import _comfy
 STAGE = "motion"
 MODEL = "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06"     # fp8_scaled experts, repack head 2026-11-18 (Apache-2.0 on the card)
 SIZE = (480, 832)
-FRAMES = 81                                                     # 4n+1; 5.06 s at 16 fps
+FRAMES = 81                                                     # 4n+1; 5.06 s at 16 fps (the longest clip)
+MIN_FRAMES, PAD_S = 33, 0.5                                     # shortest clip 2.06 s; spare seconds kept past the cut for trimming
+
+
+def frames_for(duration: float) -> int:
+    """Wan needs 4n+1 frames. Generate only what the shot needs (plus PAD_S): time is roughly linear in frames,
+    and the upscale then works on the shorter clip too. The assembler trims or holds the last frame to the shot length."""
+    need = -(-int((duration + PAD_S) * 16 * 1000) // 1000)              # ceil to whole frames without float noise
+    n = -(-(need - 1) // 4) * 4 + 1
+    return max(MIN_FRAMES, min(FRAMES, n))
 AUTO = "auto"       # nolora for shots with an on-screen emotion note (they must hold the expression), lora4 for the rest
 PATHS = {"lora4": {"workflow": "motion_wan22_lora4", "steps": 4, "cfg": 1.0},
          "nolora": {"workflow": "motion_wan22_nolora", "steps": 20, "cfg": 3.5}}
@@ -77,11 +86,11 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
                     workflow=PATHS[p]["workflow"], est_vram_gb=22.0,
                     inputs={"keyframe": str(key_file), "motion_prompt": s["motion_prompt"] + hold_expression(s), "auto_picked": auto_pick},
                     note="" if str(key_file).endswith(".png") else "needs an owner pick of a keyframe",
-                    params={"path": p, "size": list(SIZE), "frames": FRAMES, "fps": 16, "steps": PATHS[p]["steps"],
+                    params={"path": p, "size": list(SIZE), "frames": frames_for(s["duration"]), "fps": 16, "steps": PATHS[p]["steps"],
                             "cfg": PATHS[p]["cfg"], "shift": 5.0,
                             "substitute": {"@Prompt.text": s["motion_prompt"] + hold_expression(s), "@Negative.text": negative_prompt() + (
                                                ", smiling, laughing, grinning, teeth, exaggerated expression, theatrical acting, grimace, wide eyes, crying, shouting" if hold_expression(s) else ""),
-                                           "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": FRAMES,
+                                           "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": frames_for(s["duration"]),
                                            "@Seed.noise_seed": seed,
                                            "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}{tag}_v{k}"}}))
                 _comfy.mark_fresh(episode_dir, STAGE, jobs[-1], force=force)
