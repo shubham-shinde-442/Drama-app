@@ -225,6 +225,50 @@
   ],
   "s20": [
     {
+      "file": "s20_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4901,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "3c6b11b3f4078676",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s20_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4902,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "5726b7509fa5ca53",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
       "file": "s20_v1.png",
       "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
       "seed": 2901,
@@ -293,10 +337,10 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 15.19,
+      "took_s": 21.02,
       "score": null,
       "host": "local",
-      "fingerprint": "eb554f6926bc8675",
+      "fingerprint": "810d3344457cb7fe",
       "refs": [
         "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
       ],
@@ -315,10 +359,746 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
+      "took_s": 15.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "b6b8bd4cc556d063",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s03": [
+    {
+      "file": "s03_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3201,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 21.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "cb3e0409d92311e4",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s03_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3202,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
       "took_s": 15.01,
       "score": null,
       "host": "local",
-      "fingerprint": "7548f322547b35a1",
+      "fingerprint": "442579183c9a6bf9",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s04": [
+    {
+      "file": "s04_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3301,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "dbd50838e212e8b2",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s04_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3302,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "893079183349e652",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s05": [
+    {
+      "file": "s05_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3401,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.14,
+      "score": null,
+      "host": "local",
+      "fingerprint": "f43b1bf072e49663",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s05_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3402,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "ad649597cb3151cd",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s06": [
+    {
+      "file": "s06_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3501,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.09,
+      "score": null,
+      "host": "local",
+      "fingerprint": "c17dd6618f25b450",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s06_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3502,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "22d51820f24c022b",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s07": [
+    {
+      "file": "s07_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3601,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "0b967416d8b674ef",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s07_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3602,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "c66751641313e690",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s08": [
+    {
+      "file": "s08_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3701,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "5d9ea176b47ba365",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s08_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3702,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "dcbbbf5bee46c6bb",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s09": [
+    {
+      "file": "s09_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3801,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "d934e6d604cfb89d",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s09_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3802,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "6f0ec945cac7b7e6",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s10": [
+    {
+      "file": "s10_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3901,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "ace300201d3baf55",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s10_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 3902,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "78beb5cbddf9cd83",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s12": [
+    {
+      "file": "s12_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4101,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.23,
+      "score": null,
+      "host": "local",
+      "fingerprint": "8492b75b7f37f441",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/jonah_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s12_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4102,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "201bc3324606d4c8",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/jonah_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s13": [
+    {
+      "file": "s13_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4201,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "862fff9f165d08f0",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s13_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4202,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "a4b089fe7552e88c",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s14": [
+    {
+      "file": "s14_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4301,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "b12dd32df38c8035",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/jonah_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s14_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4302,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "7ac8ef60048d80cc",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/jonah_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s15": [
+    {
+      "file": "s15_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4401,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "24e3fe7e94fb6b92",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s15_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4402,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "023ed9462667b02d",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s16": [
+    {
+      "file": "s16_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4501,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "a07a6473a463ee90",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s16_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4502,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "55f5be3b45445ffa",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s17": [
+    {
+      "file": "s17_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4601,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "1dbc9de6459e9acc",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s17_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4602,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "ad5265d3b2a36649",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s18": [
+    {
+      "file": "s18_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4701,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "154408b1e8161b51",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s18_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4702,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "476a353c42e6f8c6",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s19": [
+    {
+      "file": "s19_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4801,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.15,
+      "score": null,
+      "host": "local",
+      "fingerprint": "1a663642312e43de",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    },
+    {
+      "file": "s19_qe_v2.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 4802,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 15.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "d00d3bdd0f0f4fcf",
       "refs": [
         "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
       ],

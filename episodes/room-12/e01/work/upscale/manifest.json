@@ -20,6 +20,25 @@
       "auto_picked": true
     },
     {
+      "file": "s01_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 42,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "adb3e3fbf476099b",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s01_nolora_qe_v1.mp4",
+      "auto_picked": true
+    },
+    {
       "file": "s01_v1.mp4",
       "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
       "seed": 42,
@@ -56,6 +75,25 @@
       "host": "local",
       "fingerprint": "3d4848847d89d748",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s02_lora4_qe_v1.mp4",
+      "auto_picked": true
+    },
+    {
+      "file": "s02_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 43,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "eea7035c5f5e45c3",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s02_nolora_qe_v1.mp4",
       "auto_picked": true
     },
     {
@@ -113,6 +151,363 @@
       "score": null,
       "host": "local",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s11_lora4_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s03": [
+    {
+      "file": "s03_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 44,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 108.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "0fc1b63eb99e3855",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s03_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s04": [
+    {
+      "file": "s04_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 45,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "816a5f4315a2b770",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s04_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s05": [
+    {
+      "file": "s05_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 46,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "555befd21500d675",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s05_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s06": [
+    {
+      "file": "s06_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 47,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.04,
+      "score": null,
+      "host": "local",
+      "fingerprint": "11fa20c12c22528b",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s06_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s07": [
+    {
+      "file": "s07_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 48,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "9b8e8f1689a6a79d",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s07_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s08": [
+    {
+      "file": "s08_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 49,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.04,
+      "score": null,
+      "host": "local",
+      "fingerprint": "b1108fae58f1658b",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s08_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s09": [
+    {
+      "file": "s09_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 50,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "535685c89da5a57f",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s09_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s10": [
+    {
+      "file": "s10_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 51,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.04,
+      "score": null,
+      "host": "local",
+      "fingerprint": "916e7f29f8897a64",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s10_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s12": [
+    {
+      "file": "s12_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 53,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "adbd7ea068dcefee",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s12_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s13": [
+    {
+      "file": "s13_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 54,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "89a04b5711f7a858",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s13_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s14": [
+    {
+      "file": "s14_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 55,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.09,
+      "score": null,
+      "host": "local",
+      "fingerprint": "65ff55c0ee850c95",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s14_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s15": [
+    {
+      "file": "s15_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 56,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.05,
+      "score": null,
+      "host": "local",
+      "fingerprint": "664708d0e491dd3a",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s15_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s16": [
+    {
+      "file": "s16_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 57,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.04,
+      "score": null,
+      "host": "local",
+      "fingerprint": "c1cc8d506ff90eb9",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s16_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s17": [
+    {
+      "file": "s17_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 58,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.07,
+      "score": null,
+      "host": "local",
+      "fingerprint": "9f14a78285a9183d",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s17_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s18": [
+    {
+      "file": "s18_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 59,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.06,
+      "score": null,
+      "host": "local",
+      "fingerprint": "ec24c6fe708d208a",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s18_nolora_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s19": [
+    {
+      "file": "s19_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 60,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.07,
+      "score": null,
+      "host": "local",
+      "fingerprint": "5d5a87d35deae59d",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s19_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s20": [
+    {
+      "file": "s20_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 61,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 105.09,
+      "score": null,
+      "host": "local",
+      "fingerprint": "b9566a77a1c99cbe",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s20_lora4_qe_v1.mp4",
       "auto_picked": true
     }
   ]

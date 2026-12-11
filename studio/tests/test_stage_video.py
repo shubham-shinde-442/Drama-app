@@ -374,8 +374,10 @@ def test_edit_instruction_tells_the_model_the_expression():
 def test_motion_prompt_holds_the_expression_and_the_negative_forbids_smiles():
     job = motion.plan(PILOT, ["s01"], kinds=("talk",), auto_pick=True)[0]                      # s01: "cold fury"
     prompt = job.params["substitute"]["@Prompt.text"]
-    assert "stays cold fury throughout and never turns into a smile" in prompt and prompt.startswith("She speaks with cold fury")
-    assert "smiling" in job.params["substitute"]["@Negative.text"]
+    assert "stays cold fury throughout, shown subtly" in prompt and "never turns into a smile" in prompt
+    assert prompt.startswith("She speaks with cold fury")
+    negative = job.params["substitute"]["@Negative.text"]
+    assert "smiling" in negative and "exaggerated expression" in negative
     silent = motion.plan(PILOT, ["s03"], auto_pick=True)[0]
     assert "never turns into a smile" not in silent.params["substitute"]["@Prompt.text"]
 

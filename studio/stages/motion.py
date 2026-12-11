@@ -43,7 +43,8 @@ def hold_expression(shot: dict) -> str:
     so 'never smiles' has to be said in the positive prompt). '' when the shot has no on-screen emotion note."""
     from studio.stages.keyframes import shot_emotion
     emo = shot_emotion(shot)
-    return f" The speaking character's expression stays {emo} throughout and never turns into a smile or a laugh." if emo else ""
+    return (f" The speaking character's expression stays {emo} throughout, shown subtly: a restrained, naturalistic performance with a"
+            f" nearly still face, small eye and brow movements, no exaggerated acting, and it never turns into a smile or a laugh.") if emo else ""
 
 
 def negative_prompt() -> str:
@@ -79,7 +80,7 @@ def plan(episode_dir, shots=None, *, paths=("lora4",), kinds=("silent",), varian
                     params={"path": p, "size": list(SIZE), "frames": FRAMES, "fps": 16, "steps": PATHS[p]["steps"],
                             "cfg": PATHS[p]["cfg"], "shift": 5.0,
                             "substitute": {"@Prompt.text": s["motion_prompt"] + hold_expression(s), "@Negative.text": negative_prompt() + (
-                                               ", smiling, laughing, grinning, teeth" if hold_expression(s) else ""),
+                                               ", smiling, laughing, grinning, teeth, exaggerated expression, theatrical acting, grimace, wide eyes, crying, shouting" if hold_expression(s) else ""),
                                            "@Size.width": SIZE[0], "@Size.height": SIZE[1], "@Size.length": FRAMES,
                                            "@Seed.noise_seed": seed,
                                            "@Save.filename_prefix": f"studio/{ep.series_id}_{episode['episode']:02d}_{s['id']}_{p}{tag}_v{k}"}}))

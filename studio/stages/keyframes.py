@@ -53,7 +53,7 @@ def edit_instruction(names: list[str], scene: str, camera: str = "", emotion: st
             if len(names) == 1 else "Keep both people exactly as in their reference images: the same faces, hair, skin, marks and clothing.")
     framing = f" Use this framing, not the framing of the reference images: {camera}." if camera else ""
     # the casting portraits are neutral: without this the keyframe copies a neutral face and the clip drifts into a smile
-    face = f" The character's expression in this shot: {emotion}; the mouth is closed or tight and is not smiling." if emotion else ""
+    face = f" The character's expression in this shot: {emotion}, shown subtly and realistically, with a nearly neutral face and no exaggerated acting; the mouth is closed or tight and is not smiling." if emotion else ""
     return f"{who} {keep}{framing}{face} Create this new scene as a photograph: {scene}"
 
 
