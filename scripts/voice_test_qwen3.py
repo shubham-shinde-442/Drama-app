@@ -82,6 +82,17 @@ LEGACY_REF_TEXT = {"mara": "You swore it was an accident. Then why keep this?", 
                    "jonah": "Hello, Mara.", "warden": "Hello, Ellis. Is she there?"}
 
 
+def clone_line(base, ln: dict, prompt):
+    """Speak one line; cap the length so a bad take stops after a few seconds instead of running for minutes.
+    The cap is about 12.5 codec tokens per second of (budget x 2 + 3 s). If this qwen-tts version rejects the
+    argument, fall back to an uncapped call and the run still works."""
+    cap_s = max(ln.get("max_spoken_s", 3.0), 1.0) * 2 + 3
+    try:
+        return base.generate_voice_clone(text=ln["text"], language="English", voice_clone_prompt=prompt, max_new_tokens=int(cap_s * 12.5))
+    except TypeError:
+        return base.generate_voice_clone(text=ln["text"], language="English", voice_clone_prompt=prompt)
+
+
 def is_fresh(wav, text) -> bool:
     """A take is reused only when the text it was spoken from is unchanged (a rewritten line keeps its id)."""
     side = wav.with_suffix(".txt")
@@ -165,7 +176,7 @@ def main():
                 continue
             t0 = time.time()
             try:
-                wavs, sr = base.generate_voice_clone(text=ln["text"], language="English", voice_clone_prompt=prompts[ln["speaker"]])
+                wavs, sr = clone_line(base, ln, prompts[ln["speaker"]])
                 sec = save(f, wavs, sr)
                 f.with_suffix(".txt").write_text(key, encoding="utf-8")
             except Exception as e:
