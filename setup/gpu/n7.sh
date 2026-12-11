@@ -84,7 +84,7 @@ cmd_setup() {
   remote "mkdir -p ~/studio/logs && nohup bash ~/studio/repo/setup/gpu/setup_node.sh > ~/studio/setup.log 2>&1 < /dev/null & echo started"
   if [ "${DRY:-0}" != "1" ]; then
     sleep 10
-    while [ "$(job_running_pat '[s]etup_node.sh')" = "yes" ]; do echo "$(date +%H:%M) installing ($(remote 'du -sh ~/studio-venv 2>/dev/null | cut -f1' | tail -1) in the venv)"; sleep 30; done
+    while [ "$(job_running_pat '[s]etup_node.sh')" != "no" ]; do echo "$(date +%H:%M) installing ($(remote 'du -sh ~/studio-venv 2>/dev/null | cut -f1' | tail -1) in the venv)"; sleep 30; done
     remote "tail -4 ~/studio/setup.log"
     [ "$(remote 'tail -1 ~/studio/setup.log' | tail -1 | cut -c1-5)" = "Done." ] || { echo "base install did not finish: setup/gpu/n7.sh exec 'tail -40 ~/studio/setup.log'"; exit 4; }
   fi
@@ -92,7 +92,7 @@ cmd_setup() {
   remote "nohup bash ~/studio/repo/setup/gpu/voice_setup.sh > ~/studio/voice_setup.log 2>&1 < /dev/null & echo started"
   if [ "${DRY:-0}" != "1" ]; then
     sleep 10
-    while [ "$(job_running_pat '[v]oice_setup.sh')" = "yes" ]; do echo "$(date +%H:%M) installing"; sleep 20; done
+    while [ "$(job_running_pat '[v]oice_setup.sh')" != "no" ]; do echo "$(date +%H:%M) installing"; sleep 20; done
     remote "tail -8 ~/studio/voice_setup.log"
     [ "$(remote 'tail -1 ~/studio/voice_setup.log' | tail -1)" = "VOICE SETUP DONE" ] || { echo "voice setup did not finish: setup/gpu/n7.sh exec 'tail -40 ~/studio/voice_setup.log'"; exit 4; }
   fi
@@ -144,7 +144,8 @@ ensure_free_gpu() {
   done
 }
 
-job_running() { remote 'pgrep -u "$USER" -f "[v]oice_test_qwen3" >/dev/null && echo yes || echo no' | tail -1; }
+# yes / no / unknown: an empty reply (dropped connection) is "unknown", never "finished": the loops below keep waiting on anything but "no"
+job_running() { local r; r="$(remote 'pgrep -u "$USER" -f "[v]oice_test_qwen3" >/dev/null && echo yes || echo no' | tail -1)"; echo "${r:-unknown}"; }
 
 pull_voice_files() {
   mkdir -p "$OUT"
@@ -184,7 +185,7 @@ cmd_voices() {
   [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
   say "5/6 Wait for it"
   sleep 20
-  while [ "$(job_running)" = "yes" ]; do
+  while [ "$(job_running)" != "no" ]; do
     n="$(remote "ls ~/$VDIR/voice_out/$([ "$MODE" = both ] && echo clone || echo "$MODE") 2>/dev/null | wc -l" | tail -1)"
     echo "$(date +%H:%M) running, $n clips so far"; sleep 30
   done
@@ -193,7 +194,7 @@ cmd_voices() {
   cmd_pull
 }
 
-job_running_pat() { remote "pgrep -u \"\$USER\" -f \"$1\" >/dev/null && echo yes || echo no" | tail -1; }
+job_running_pat() { local r; r="$(remote "pgrep -u \"\$USER\" -f \"$1\" >/dev/null && echo yes || echo no" | tail -1)"; echo "${r:-unknown}"; }
 
 cmd_videotest() {
   # environment must exist (setup/gpu/n7.sh setup)
@@ -211,7 +212,7 @@ cmd_videotest() {
   remote "mkdir -p ~/studio/logs && nohup bash ~/studio/repo/setup/gpu/models_video.sh all > ~/studio/logs/models_video.log 2>&1 < /dev/null & echo started"
   if [ "${DRY:-0}" != "1" ]; then
     sleep 10
-    while [ "$(job_running_pat '[m]odels_video.sh')" = "yes" ]; do
+    while [ "$(job_running_pat '[m]odels_video.sh')" != "no" ]; do
       echo "$(date +%H:%M) downloading: $(remote 'du -sh ~/studio/ComfyUI/models 2>/dev/null | cut -f1' | tail -1) in ComfyUI/models"; sleep 60
     done
     remote "tail -3 ~/studio/logs/models_video.log"
@@ -225,7 +226,7 @@ cmd_videotest() {
   [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
   say "6/8 Wait"
   sleep 20
-  while [ "$(job_running_pat '[s]tudio.stages')" = "yes" ]; do
+  while [ "$(job_running_pat '[s]tudio.stages')" != "no" ]; do
     echo "$(date +%H:%M) running: $(remote "ls $RW/keyframes/*.png 2>/dev/null | wc -l; ls $RW/motion/*.mp4 2>/dev/null | wc -l" | tr '\n' ' ') (keyframes, clips so far)"; sleep 30
   done
   remote "tail -15 ~/studio/logs/videotest.log"
@@ -254,7 +255,7 @@ cmd_identitytest() {
   remote "mkdir -p ~/studio/logs && nohup bash -c 'bash ~/studio/repo/setup/gpu/models_video.sh all && bash ~/studio/repo/setup/gpu/models_video.sh identity' > ~/studio/logs/models_identity.log 2>&1 < /dev/null & echo started"
   if [ "${DRY:-0}" != "1" ]; then
     sleep 10
-    while [ "$(job_running_pat '[m]odels_video.sh')" = "yes" ]; do
+    while [ "$(job_running_pat '[m]odels_video.sh')" != "no" ]; do
       echo "$(date +%H:%M) downloading: $(remote 'du -sh ~/studio/ComfyUI/models 2>/dev/null | cut -f1' | tail -1) in ComfyUI/models"; sleep 60
     done
     remote "tail -3 ~/studio/logs/models_identity.log"
@@ -269,7 +270,7 @@ cmd_identitytest() {
   [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
   say "6/8 Wait"
   sleep 20
-  while [ "$(job_running_pat '[s]tudio.stages')" = "yes" ]; do
+  while [ "$(job_running_pat '[s]tudio.stages')" != "no" ]; do
     echo "$(date +%H:%M) running: $(remote "ls $RW/refs/*.png 2>/dev/null | wc -l; ls $RW/keyframes/*_qe_*.png 2>/dev/null | wc -l; ls $RW/motion/*.mp4 2>/dev/null | wc -l; ls $RW/upscale/*.mp4 2>/dev/null | wc -l" | tr '\n' ' ') (portraits, keyframes, clips, upscaled so far)"; sleep 30
   done
   remote "tail -15 ~/studio/logs/identitytest.log"

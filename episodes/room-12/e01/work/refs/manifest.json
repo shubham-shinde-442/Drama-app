@@ -1,0 +1,188 @@
+{
+  "mara": [
+    {
+      "file": "mara_v1.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 501,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 12.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "71c1ecd31c363c62"
+    },
+    {
+      "file": "mara_v2.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 502,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "8aebd4094bf68149"
+    },
+    {
+      "file": "mara_v3.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 503,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "a1c3d646684421ce"
+    },
+    {
+      "file": "mara_v4.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 504,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "622e5d144b2d857d"
+    }
+  ],
+  "ellis": [
+    {
+      "file": "ellis_v1.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 601,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.18,
+      "score": null,
+      "host": "local",
+      "fingerprint": "090519e8771c77a2"
+    },
+    {
+      "file": "ellis_v2.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 602,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "18308c0522c986dd"
+    },
+    {
+      "file": "ellis_v3.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 603,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "fe7c090f46bd2662"
+    },
+    {
+      "file": "ellis_v4.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 604,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "643218763a699525"
+    }
+  ],
+  "jonah": [
+    {
+      "file": "jonah_v1.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 701,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "ba9d46c89e0a2c25"
+    },
+    {
+      "file": "jonah_v2.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 702,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "1ac79fc74f4718cc"
+    },
+    {
+      "file": "jonah_v3.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 703,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "0dad1129acd3bfb4"
+    },
+    {
+      "file": "jonah_v4.png",
+      "model": "Comfy-Org/z_image_turbo@6fc90a3b1b65",
+      "seed": 704,
+      "params": {
+        "size": [
+          832,
+          1472
+        ]
+      },
+      "took_s": 9.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "a064ef3f5bf6b7ba"
+    }
+  ]
+}

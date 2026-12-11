@@ -411,3 +411,10 @@ def test_upscale_latest_follows_the_newest_tracked_clip(ep_dir):
     job = upscale.plan(ep_dir, ["s03"], auto_pick="latest")[0]
     assert job.inputs["clip"].endswith("s03_nolora_qe_v1.mp4") and job.outputs == ["s03_nolora_qe_v1_up.mp4"]     # newest TRACKED clip
     assert upscale.plan(ep_dir, ["s05"], auto_pick="latest", strict=False)[0].note == "no tracked clip for this shot yet"
+
+
+def test_n7_wait_loops_treat_an_empty_reply_as_still_running_not_finished():
+    text = (REPO / "setup" / "gpu" / "n7.sh").read_text()
+    assert 'echo "${r:-unknown}"' in text                                  # a dropped connection is "unknown"
+    assert '= "yes" ]; do' not in text                                     # no loop may end just because the answer was not "yes"
+    assert text.count('!= "no" ]') >= 5

@@ -12,3 +12,7 @@ native/.claude/
 dist/
 .venv-studio/
 episodes/*/*/animatic/
+episodes/*/*/work/**/*.png
+episodes/*/*/work/**/*.mp4
+episodes/*/*/work/**/*.wav
+episodes/*/*/review/

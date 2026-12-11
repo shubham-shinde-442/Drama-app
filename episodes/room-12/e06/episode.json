@@ -1,0 +1,509 @@
+{
+  "schema": 3,
+  "series": "room-12",
+  "episode": 6,
+  "title": "Uncle's Advice",
+  "logline": "Warden calls Mara warmly, offering to help find 'whoever is pretending to be Jonah'. She plays along and records him.",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "gen_width": 720,
+    "gen_height": 1280
+  },
+  "target_seconds": 62,
+  "notes": "Cliffhanger type: Decision. Warden never named; voice only on the phone (delivery 'phone'). Twist (he knows she was on a roof, and about the key) lands at about 22 s. Mara records the call (payoff: evidence in ep 17-20). The invitation (come alone tomorrow with the key) sets up ep 9-10 and 17.",
+  "shots": [
+    {
+      "id": "s01",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "hook",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up, static",
+      "action": "The calm voice greets her; her thumb has already started the recording.",
+      "image_prompt": "Vertical extreme close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, a phone held at her ear glowing cold, eyes wide, a tiny red record glow in the corner of the screen, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She breathes slowly with the phone at her ear; the red glow blinks once. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Hello, Mara. Did I wake you?",
+          "emotion": "calm, warm, smiling",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s02",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "setup",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "Mara plays dumb.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Wary, controlled, phone at her ear. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She speaks evenly with the phone at her ear; her eyes stay cold. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Who is this?",
+          "emotion": "flat, guarded",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s03",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "setup",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "Warden chuckles through the phone.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, lying on a kitchen table on speaker, soft glow pulsing with a voice, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The glow pulses gently with the voice. Camera static. The phone stays in place; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Oh, sweetheart. You know exactly who.",
+          "emotion": "warm, amused",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "static"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s04",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "setup",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "Mara asks why he is calling.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Controlled calm over barely hidden fear. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She speaks quietly and steadily; a muscle moves in her cheek. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "It's late. Why are you calling?",
+          "emotion": "careful, quiet",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s05",
+      "kind": "silent",
+      "duration": 4.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "wide shot, static",
+      "action": "The lamp sways as his voice fills the small kitchen.",
+      "image_prompt": "Vertical wide shot of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf standing very still in a small kitchen, a phone glowing on the table, the pendant lamp swaying, in a small rented flat at night, a narrow kitchen with a small table, one warm pendant lamp, rain streaks on a dark window, the city's pink neon reflected on the glass, sparse and lived-in.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She stands motionless; the pendant lamp sways slowly; rain runs down the window. Camera static. The red coat stays the same.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Because someone is pretending to be Jonah.",
+          "emotion": "gentle, concerned",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain",
+        "wind"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s06",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "She plays along: Jonah is dead.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Eyes steady, hiding everything she knows. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She lowers her eyes and speaks softly, acting the grieving sister. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Pretending? Jonah died. I buried him.",
+          "emotion": "soft, acted",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s07",
+      "kind": "silent",
+      "duration": 4.0,
+      "beat": "reveal",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "His voice slips: he knows where she was tonight.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, lying on a kitchen table, a faint red record glow, the glow pulsing with a voice, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The red record glow blinks steadily beside the pulsing white glow. Camera static. The phone stays in place; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Exactly. Don't trust anyone on that roof.",
+          "emotion": "warm, unhurried",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "sting"
+    },
+    {
+      "id": "s08",
+      "kind": "talk",
+      "duration": 4.0,
+      "beat": "reveal",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, slow push-in",
+      "action": "Mara catches him.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Her eyes sharpen as she catches the slip, trying not to show it. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "Her eyes sharpen and she speaks quietly, a flicker of cold alarm crossing her face. The camera pushes in slowly. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "I never said anything about a roof.",
+          "emotion": "cold, quiet",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s09",
+      "kind": "silent",
+      "duration": 4.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "A pause. Then he smiles through the phone.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, on a kitchen table, the white glow still, a faint red record glow blinking, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The white glow stays perfectly still for a moment, then pulses once. Camera static. The phone stays in place; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "A man in my position hears things, dear.",
+          "emotion": "calm, smiling",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s10",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "She backs off and acts tired.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. A thin forced smile, eyes still cold. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She exhales and speaks as if weary, her mouth forming a thin smile that does not reach her eyes. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Of course. Forgive me. I'm tired.",
+          "emotion": "weary, acted",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s11",
+      "kind": "silent",
+      "duration": 4.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "medium shot, static",
+      "action": "He knows about the key too.",
+      "image_prompt": "Vertical medium shot of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf at a small kitchen table, one hand flat over a small brass key in front of her, the phone glowing beside it, in a small rented flat at night, a narrow kitchen with a small table, one warm pendant lamp, rain streaks on a dark window, the city's pink neon reflected on the glass, sparse and lived-in.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "Her hand moves slowly to cover the key; the lamp sways. Camera static. The key, the hand and the red coat stay the same.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Rest. But keep that little brass key safe.",
+          "emotion": "warm, fatherly",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s12",
+      "kind": "talk",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "She asks what he wants her to do.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Fear held under a mask of calm. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "She swallows and speaks quietly; her eyes flick to the key. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "What do you want me to do?",
+          "emotion": "quiet, careful",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s13",
+      "kind": "silent",
+      "duration": 3.5,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "His invitation: come alone.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, on a kitchen table, white glow pulsing slowly with a voice, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The glow pulses slowly with the voice. Camera static. The phone stays in place; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Come alone tomorrow. Bring the key.",
+          "emotion": "gentle, firm",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s14",
+      "kind": "silent",
+      "duration": 4.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "The bait: he will explain why Ellis signed.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, on a kitchen table, white glow pulsing, a wet hand clenching on the table beside it, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The glow pulses and the hand beside it tightens into a fist. Camera static. The phone and the hand stay the same; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "Then I'll tell you why Ellis signed it.",
+          "emotion": "soft, teasing",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "sting"
+    },
+    {
+      "id": "s15",
+      "kind": "silent",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "He ends the call with a promise.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, the white glow dimming to dark, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The glow dims to dark and the red record glow blinks once more. Camera static. The phone stays in place; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "warden",
+          "line": "I'll find you, sweetheart.",
+          "emotion": "warm, certain",
+          "start": 0.3,
+          "delivery": "phone"
+        }
+      ],
+      "sfx": [
+        "beep"
+      ],
+      "music": "tension_rise"
+    },
+    {
+      "id": "s16",
+      "kind": "silent",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static",
+      "action": "Mara stops the recording.",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, a wet thumb pressing the stop control, the red glow going out, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The thumb presses and the red glow goes out. Camera static. The phone and the thumb stay the same; no text appears.",
+      "end_frame_prompt": null,
+      "dialogue": [],
+      "sfx": [
+        "beep",
+        "click"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s17",
+      "kind": "talk",
+      "duration": 3.0,
+      "beat": "turn",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "close-up, static",
+      "action": "She asks the question that hurts.",
+      "image_prompt": "Vertical close-up of Mara, a fictional woman in her early 30s with straight dark brown shoulder-length hair parted on the left, a thin pale scar through her left eyebrow, faint freckles, wearing a red wool coat with the collar turned up and a black scarf, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected. Pain and suspicion breaking through at last. Face fully visible and sharp, mouth unobstructed, lips slightly parted. 35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "Her mask drops and she speaks in a raw whisper; her eyes shine. Camera static. Her face and red coat stay the same throughout.",
+      "end_frame_prompt": null,
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Ellis. What did you do?",
+          "emotion": "raw, whispered",
+          "start": 0.3
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "tension_low"
+    },
+    {
+      "id": "s18",
+      "kind": "silent",
+      "duration": 4.5,
+      "beat": "cliffhanger",
+      "characters": [
+        "mara"
+      ],
+      "location": "mara_flat",
+      "camera": "extreme close-up insert, static, cut to black",
+      "action": "Her thumb hovers over Ellis's name. Tell him, or go alone?",
+      "image_prompt": "Vertical extreme close-up of a phone glowing with a soft cold white light and no readable text on its screen, a plain grey circle contact avatar on the screen, a wet thumb hovering over it and trembling, in a small flat kitchen at night, one warm pendant lamp, rain on a dark window with pink neon reflected.  35mm film still, anamorphic, shallow depth of field, plum-black shadows, hot pink rim light, cold white key light, fine grain.",
+      "motion_prompt": "The thumb hovers over the grey circle and trembles; the glow dims toward black at the end. Camera static. The phone and the thumb stay the same; no text appears.",
+      "end_frame_prompt": "Almost black frame, only a faint cold phone glow and the outline of a thumb.",
+      "dialogue": [
+        {
+          "speaker": "mara",
+          "line": "Tell him... or go alone.",
+          "emotion": "whispered, torn",
+          "start": 0.5,
+          "delivery": "offscreen"
+        }
+      ],
+      "sfx": [
+        "rain"
+      ],
+      "music": "sting"
+    }
+  ]
+}
