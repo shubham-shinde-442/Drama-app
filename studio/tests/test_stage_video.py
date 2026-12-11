@@ -10,7 +10,21 @@ from studio import core
 from studio.stages import keyframes, motion, refs, upscale
 
 REPO = Path(__file__).resolve().parents[2]
-PILOT = REPO / "episodes" / "room-12" / "e01"
+FROZEN = REPO / "studio" / "tests" / "fixtures" / "pilot_v1_episode.json"      # the 20-shot pilot (v1), frozen so these tests do not follow script rewrites
+
+
+def _frozen_pilot():
+    import tempfile
+    root = Path(tempfile.mkdtemp(prefix="studio-pilot-"))
+    (root / "series" / "room-12").mkdir(parents=True)
+    shutil.copy(REPO / "series" / "room-12" / "bible.json", root / "series" / "room-12" / "bible.json")
+    ep = root / "episodes" / "room-12" / "e01"
+    ep.mkdir(parents=True)
+    shutil.copy(FROZEN, ep / "episode.json")
+    return ep
+
+
+PILOT = _frozen_pilot()
 
 
 @pytest.fixture
