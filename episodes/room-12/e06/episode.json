@@ -72,7 +72,7 @@
     {
       "id": "s03",
       "kind": "silent",
-      "duration": 3.5,
+      "duration": 4.2,
       "beat": "setup",
       "characters": [
         "mara"
@@ -156,7 +156,7 @@
     {
       "id": "s06",
       "kind": "talk",
-      "duration": 3.5,
+      "duration": 4.1,
       "beat": "turn",
       "characters": [
         "mara"
@@ -293,7 +293,7 @@
     {
       "id": "s11",
       "kind": "silent",
-      "duration": 4.0,
+      "duration": 4.2,
       "beat": "turn",
       "characters": [
         "mara"

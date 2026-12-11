@@ -75,7 +75,7 @@
     {
       "id": "s03",
       "kind": "talk",
-      "duration": 3.5,
+      "duration": 3.7,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -159,7 +159,7 @@
     {
       "id": "s06",
       "kind": "silent",
-      "duration": 2.5,
+      "duration": 2.6,
       "beat": "turn",
       "characters": [
         "mara"
@@ -326,7 +326,7 @@
     {
       "id": "s12",
       "kind": "talk",
-      "duration": 3.5,
+      "duration": 3.8,
       "beat": "turn",
       "characters": [
         "ellis"
@@ -354,7 +354,7 @@
     {
       "id": "s13",
       "kind": "silent",
-      "duration": 4.0,
+      "duration": 4.3,
       "beat": "turn",
       "characters": [
         "jonah"
@@ -469,7 +469,7 @@
     {
       "id": "s17",
       "kind": "silent",
-      "duration": 4.0,
+      "duration": 4.7,
       "beat": "turn",
       "characters": [
         "ellis"

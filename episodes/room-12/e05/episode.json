@@ -17,7 +17,7 @@
     {
       "id": "s01",
       "kind": "silent",
-      "duration": 3.5,
+      "duration": 3.8,
       "beat": "hook",
       "characters": [
         "mara"
@@ -350,7 +350,7 @@
     {
       "id": "s13",
       "kind": "talk",
-      "duration": 3.0,
+      "duration": 3.9,
       "beat": "turn",
       "characters": [
         "mara"
