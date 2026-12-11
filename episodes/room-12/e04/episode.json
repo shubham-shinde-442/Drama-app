@@ -11,13 +11,13 @@
     "gen_width": 720,
     "gen_height": 1280
   },
-  "target_seconds": 58,
+  "target_seconds": 64,
   "notes": "Cliffhanger type: Loss (the other key snaps; the footsteps stop; he is still there). The stranger's key snaps, not Mara's: she keeps hers. Plants: Ellis's hand on his phone (payoff ep 10), 'only three people knew' (payoff ep 10), Jonah overhears (ep 7). Twist (only three people knew) lands at about 23 s.",
   "shots": [
     {
       "id": "s01",
       "kind": "silent",
-      "duration": 3.0,
+      "duration": 3.6,
       "beat": "hook",
       "characters": [
         "ellis"
@@ -75,7 +75,7 @@
     {
       "id": "s03",
       "kind": "talk",
-      "duration": 3.7,
+      "duration": 4.4,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -130,7 +130,7 @@
     {
       "id": "s05",
       "kind": "silent",
-      "duration": 3.0,
+      "duration": 3.7,
       "beat": "setup",
       "characters": [
         "ellis"
@@ -382,7 +382,7 @@
     {
       "id": "s14",
       "kind": "silent",
-      "duration": 3.0,
+      "duration": 3.1,
       "beat": "turn",
       "characters": [
         "mara"
@@ -469,7 +469,7 @@
     {
       "id": "s17",
       "kind": "silent",
-      "duration": 4.7,
+      "duration": 5.0,
       "beat": "turn",
       "characters": [
         "ellis"
