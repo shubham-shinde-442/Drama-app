@@ -103,6 +103,7 @@ def main():
     ap.add_argument("--mode", choices=["design", "clone", "both"], default="both")
     ap.add_argument("--limit", type=int, help="smoke test: only this many lines, spread across speakers")
     ap.add_argument("--lines", help="comma-separated line ids")
+    ap.add_argument("--speakers", help="comma-separated character ids: only their lines (e.g. mara)")
     ap.add_argument("--out", default="voice_out")
     ap.add_argument("--attn", default="sdpa", help="'sdpa', 'flash_attention_2' (needs flash-attn) or 'default'")
     ap.add_argument("--force", action="store_true", help="regenerate files that already exist")
@@ -112,6 +113,8 @@ def main():
     import torch
     pack = json.loads(Path(a.pack).read_text())
     lines = select_lines(pack, a.limit, a.lines.split(",") if a.lines else None)
+    if a.speakers:
+        lines = [ln for ln in lines if ln["speaker"] in a.speakers.split(",")]
     out = Path(a.out)
     budget = {ln["id"]: ln["max_spoken_s"] for ln in pack["lines"]}
     timing, failures = [], []
