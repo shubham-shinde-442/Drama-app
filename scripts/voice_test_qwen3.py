@@ -77,6 +77,12 @@ def load_model(model_id: str, attn: str, device: str = "cuda:0"):
         return Qwen3TTSModel.from_pretrained(model_id, **kw)
 
 
+def is_fresh(wav, text) -> bool:
+    """A take is reused only when the text it was spoken from is unchanged (a rewritten line keeps its id)."""
+    side = wav.with_suffix(".txt")
+    return wav.exists() and side.exists() and side.read_text(encoding="utf-8") == text
+
+
 def save(path: Path, wavs, sr) -> float:
     import numpy as np
     import soundfile as sf
@@ -120,12 +126,13 @@ def main():
     if a.mode in ("design", "both"):
         for ln in lines:
             f = out / "design" / f"{ln['id']}.wav"
-            if f.exists() and not a.force:
+            if is_fresh(f, ln["text"]) and not a.force:
                 continue
             t0 = time.time()
             try:
                 wavs, sr = design.generate_voice_design(text=ln["text"], language="English", instruct=instruct_for(pack, ln))
                 sec = save(f, wavs, sr)
+                f.with_suffix(".txt").write_text(ln["text"], encoding="utf-8")
             except Exception as e:
                 failures.append({"id": ln["id"], "mode": "design", "error": repr(e)})
                 print(f"FAILED design {ln['id']}: {e!r}", file=sys.stderr)
@@ -142,12 +149,13 @@ def main():
                    for spk, (wav, txt) in refs.items()}
         for ln in lines:
             f = out / "clone" / f"{ln['id']}.wav"
-            if f.exists() and not a.force:
+            if is_fresh(f, ln["text"]) and not a.force:
                 continue
             t0 = time.time()
             try:
                 wavs, sr = base.generate_voice_clone(text=ln["text"], language="English", voice_clone_prompt=prompts[ln["speaker"]])
                 sec = save(f, wavs, sr)
+                f.with_suffix(".txt").write_text(ln["text"], encoding="utf-8")
             except Exception as e:
                 failures.append({"id": ln["id"], "mode": "clone", "error": repr(e)})
                 print(f"FAILED clone {ln['id']}: {e!r}", file=sys.stderr)
