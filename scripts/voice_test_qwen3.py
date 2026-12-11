@@ -77,6 +77,11 @@ def load_model(model_id: str, attn: str, device: str = "cuda:0"):
         return Qwen3TTSModel.from_pretrained(model_id, **kw)
 
 
+# Reference clips made before the sidecar files existed (2026-12-09): the words each one speaks (see series/room-12/voices/README.md)
+LEGACY_REF_TEXT = {"mara": "You swore it was an accident. Then why keep this?", "ellis": "Where did you find that?",
+                   "jonah": "Hello, Mara.", "warden": "Hello, Ellis. Is she there?"}
+
+
 def is_fresh(wav, text) -> bool:
     """A take is reused only when the text it was spoken from is unchanged (a rewritten line keeps its id)."""
     side = wav.with_suffix(".txt")
@@ -117,11 +122,14 @@ def main():
     for spk in sorted({ln["speaker"] for ln in lines}):  # reference clip per speaker (also the 'ref' listening sample)
         rl = reference_line(pack, spk)
         wav = out / "ref" / f"{spk}.wav"
+        side = wav.with_suffix(".txt")                       # the words the clip really speaks: the clone needs exactly these
         if a.force or not wav.exists():
             wavs, sr = design.generate_voice_design(text=rl["text"], language="English", instruct=instruct_for(pack, rl))
             save(wav, wavs, sr)
-        refs[spk] = (wav, rl["text"])
-        print(f"ref {spk}: {rl['text']!r}")
+            side.write_text(rl["text"], encoding="utf-8")
+        ref_text = side.read_text(encoding="utf-8") if side.exists() else LEGACY_REF_TEXT.get(spk, rl["text"])
+        refs[spk] = (wav, ref_text)
+        print(f"ref {spk}: {ref_text!r}")
 
     if a.mode in ("design", "both"):
         for ln in lines:
@@ -149,13 +157,14 @@ def main():
                    for spk, (wav, txt) in refs.items()}
         for ln in lines:
             f = out / "clone" / f"{ln['id']}.wav"
-            if is_fresh(f, ln["text"]) and not a.force:
+            key = f"{ln['text']}\n@ref: {refs[ln['speaker']][1]}"            # a take is stale if its line or its reference words changed
+            if is_fresh(f, key) and not a.force:
                 continue
             t0 = time.time()
             try:
                 wavs, sr = base.generate_voice_clone(text=ln["text"], language="English", voice_clone_prompt=prompts[ln["speaker"]])
                 sec = save(f, wavs, sr)
-                f.with_suffix(".txt").write_text(ln["text"], encoding="utf-8")
+                f.with_suffix(".txt").write_text(key, encoding="utf-8")
             except Exception as e:
                 failures.append({"id": ln["id"], "mode": "clone", "error": repr(e)})
                 print(f"FAILED clone {ln['id']}: {e!r}", file=sys.stderr)
