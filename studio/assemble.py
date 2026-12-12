@@ -46,7 +46,7 @@ def _tracked(manifest: dict, shot: str, name: str) -> bool:
     return any(e.get("file") == name and e.get("fingerprint") for e in manifest.get(shot, []))
 
 
-def pick_sources(episode_dir, shots: list[dict], *, auto_pick: bool = False) -> dict:
+def pick_sources(episode_dir, shots: list[dict], *, auto_pick: bool = False, no_upscale: bool = False) -> dict:
     """{shot id: {'mode': 'upscale'|'motion'|'keyframe'|'placeholder', 'file': Path|None, 'chosen_by': 'owner'|'auto'|None}}."""
     ep = core.episode_paths(episode_dir)
     picks = core.read_picks(episode_dir)
@@ -54,6 +54,8 @@ def pick_sources(episode_dir, shots: list[dict], *, auto_pick: bool = False) -> 
     for s in shots:
         sid, found = s["id"], None
         for stage, mode in (("upscale", "upscale"), ("motion", "motion"), ("keyframes", "keyframe")):
+            if no_upscale and stage == "upscale":
+                continue
             name = picks.get(stage, {}).get(sid)
             if name and (ep.work(stage) / name).is_file():
                 found = {"mode": mode, "file": ep.work(stage) / name, "chosen_by": "owner"}
@@ -61,6 +63,8 @@ def pick_sources(episode_dir, shots: list[dict], *, auto_pick: bool = False) -> 
         if not found and auto_pick:
             for stage, mode, pats in (("upscale", "upscale", (f"{sid}_*_up.mp4",)), ("motion", "motion", (f"{sid}_*.mp4",)),
                                       ("keyframes", "keyframe", (f"{sid}_qe_v1.png", f"{sid}_v1.png"))):
+                if no_upscale and stage == "upscale":
+                    continue
                 man = core.read_manifest(episode_dir, stage)
                 cands = [f for pat in pats for f in sorted(ep.work(stage).glob(pat)) if _tracked(man, sid, f.name)]
                 if cands:
@@ -85,13 +89,13 @@ def _png_text(path, lines, size, y, build_ov, box=True):
 
 def assemble(episode_dir, *, voices_dir=None, voices: bool = True, auto_pick: bool = False, captions: str = "none", size=(1080, 1920),
              fps: int = 30, fps_mode: str = "blend", grain: int = 10, crf: int = 20, max_mbps: float = 8.0, lufs: float = -14.0, grade: str = "film",
-             sound: bool = True, end_card: bool = True, publishable: bool = False) -> dict:
+             sound: bool = True, end_card: bool = True, publishable: bool = False, no_upscale: bool = False) -> dict:
     ep = core.episode_paths(episode_dir)
     episode = core.load_episode(episode_dir)
     build, ov = animatic._load_pipeline()
     W, H = size
     shots = episode["shots"]
-    sources = pick_sources(episode_dir, shots, auto_pick=auto_pick)
+    sources = pick_sources(episode_dir, shots, auto_pick=auto_pick, no_upscale=no_upscale)
     ep.out.mkdir(parents=True, exist_ok=True)
     stem = f"{ep.series_id}_e{episode['episode']:02d}"
     final = ep.out / f"{stem}.mp4"
@@ -109,7 +113,7 @@ def assemble(episode_dir, *, voices_dir=None, voices: bool = True, auto_pick: bo
             if src["mode"] in ("upscale", "motion"):
                 conv = f"framerate=fps={fps}" if fps_mode == "blend" else f"fps={fps}"
                 cmd += ["-i", str(src["file"])]
-                vf = (f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{conv},"
+                vf = (f"[0:v]scale={W}:{H}:flags=lanczos:force_original_aspect_ratio=increase,crop={W}:{H},{conv},"
                       f"tpad=stop_mode=clone:stop_duration={dur},trim=duration={dur},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v]")
             else:
                 img = src["file"]
@@ -240,6 +244,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-mbps", type=float, default=8.0, help="video bitrate ceiling in Mbit/s (0 = none). Grain is expensive: crf 18 without a cap made 163 MB for 75 s at 540x960")
     ap.add_argument("--lufs", type=float, default=-14.0)
     ap.add_argument("--no-sound", action="store_true")
+    ap.add_argument("--no-upscale", action="store_true", help="use the 480x832 motion clips with a Lanczos resize (SeedVR2 makes cracked skin on faces)")
     ap.add_argument("--no-end-card", action="store_true")
     ap.add_argument("--publishable", action="store_true", help="drop TEST ONLY from the label (only when every asset's terms are verified)")
     a = ap.parse_args(argv)
@@ -247,7 +252,7 @@ def main(argv=None) -> int:
     try:
         meta = assemble(a.episode, voices_dir=a.voices_dir, voices=not a.no_voice, auto_pick=a.auto_pick, captions=a.captions, size=(w, h),
                         fps=a.fps, fps_mode=a.fps_mode, grain=a.grain, crf=a.crf, max_mbps=a.max_mbps, lufs=a.lufs, grade=a.grade, sound=not a.no_sound,
-                        end_card=not a.no_end_card, publishable=a.publishable)
+                        end_card=not a.no_end_card, publishable=a.publishable, no_upscale=a.no_upscale)
     except core.StudioError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
