@@ -55,16 +55,16 @@
           480,
           832
         ],
-        "frames": 81,
+        "frames": 57,
         "fps": 16,
         "steps": 20,
         "cfg": 3.5,
         "shift": 5.0
       },
-      "took_s": 644.77,
+      "took_s": 396.55,
       "score": null,
       "host": "local",
-      "fingerprint": "3567cfae176b10c5",
+      "fingerprint": "9d71a8997f45ba99",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s01_qe_v1.png",
       "auto_picked": true
     },
@@ -240,16 +240,16 @@
           480,
           832
         ],
-        "frames": 81,
+        "frames": 33,
         "fps": 16,
         "steps": 4,
         "cfg": 1.0,
         "shift": 5.0
       },
-      "took_s": 75.03,
+      "took_s": 33.05,
       "score": null,
       "host": "local",
-      "fingerprint": "021bacf191fe84ce",
+      "fingerprint": "1798f9f5e92bd079",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s02_qe_v1.png",
       "auto_picked": true
     },
@@ -320,6 +320,29 @@
       "score": null,
       "host": "local",
       "fingerprint": "d8a6183552d29ba0",
+      "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s03_qe_v1.png",
+      "auto_picked": true
+    },
+    {
+      "file": "s03_nolora_qe_v1.mp4",
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06",
+      "seed": 7201,
+      "params": {
+        "path": "nolora",
+        "size": [
+          480,
+          832
+        ],
+        "frames": 57,
+        "fps": 16,
+        "steps": 20,
+        "cfg": 3.5,
+        "shift": 5.0
+      },
+      "took_s": 394.93,
+      "score": null,
+      "host": "local",
+      "fingerprint": "4c5f85f7ccb3f3bf",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s03_qe_v1.png",
       "auto_picked": true
     }
@@ -410,16 +433,16 @@
           480,
           832
         ],
-        "frames": 81,
+        "frames": 65,
         "fps": 16,
         "steps": 20,
         "cfg": 3.5,
         "shift": 5.0
       },
-      "took_s": 651.16,
+      "took_s": 473.87,
       "score": null,
       "host": "local",
-      "fingerprint": "fd2155e758a106cf",
+      "fingerprint": "064c9b5b0b8068dc",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s07_qe_v1.png",
       "auto_picked": true
     }
@@ -475,6 +498,29 @@
     }
   ],
   "s10": [
+    {
+      "file": "s10_lora4_qe_v1.mp4",
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06",
+      "seed": 7901,
+      "params": {
+        "path": "lora4",
+        "size": [
+          480,
+          832
+        ],
+        "frames": 33,
+        "fps": 16,
+        "steps": 4,
+        "cfg": 1.0,
+        "shift": 5.0
+      },
+      "took_s": 24.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "22301583d289edd0",
+      "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s10_qe_v1.png",
+      "auto_picked": true
+    },
     {
       "file": "s10_nolora_qe_v1.mp4",
       "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06",
@@ -585,16 +631,16 @@
           480,
           832
         ],
-        "frames": 81,
+        "frames": 57,
         "fps": 16,
         "steps": 20,
         "cfg": 3.5,
         "shift": 5.0
       },
-      "took_s": 650.07,
+      "took_s": 394.38,
       "score": null,
       "host": "local",
-      "fingerprint": "9e7215a4f3ba42d9",
+      "fingerprint": "eb2017c33ef2225e",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s15_qe_v1.png",
       "auto_picked": true
     }
@@ -685,17 +731,42 @@
           480,
           832
         ],
-        "frames": 81,
+        "frames": 41,
         "fps": 16,
         "steps": 4,
         "cfg": 1.0,
         "shift": 5.0
       },
-      "took_s": 75.03,
+      "took_s": 33.02,
       "score": null,
       "host": "local",
-      "fingerprint": "a27eb355e8d8497b",
+      "fingerprint": "932ebcdc14f8d4e1",
       "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s19_qe_v1.png",
+      "auto_picked": true
+    }
+  ],
+  "s21": [
+    {
+      "file": "s21_nolora_qe_v1.mp4",
+      "model": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3ed06",
+      "seed": 9001,
+      "params": {
+        "path": "nolora",
+        "size": [
+          480,
+          832
+        ],
+        "frames": 41,
+        "fps": 16,
+        "steps": 20,
+        "cfg": 3.5,
+        "shift": 5.0
+      },
+      "took_s": 222.08,
+      "score": null,
+      "host": "local",
+      "fingerprint": "794e034a5247ff61",
+      "keyframe": "/home/shubham/studio/repo/episodes/room-12/e01/work/keyframes/s21_qe_v1.png",
       "auto_picked": true
     }
   ]

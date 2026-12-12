@@ -31,10 +31,10 @@
         "steps": 1,
         "color_correction": "lab"
       },
-      "took_s": 105.05,
+      "took_s": 78.05,
       "score": null,
       "host": "local",
-      "fingerprint": "adb3e3fbf476099b",
+      "fingerprint": "b9b8c907f25b14d4",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s01_nolora_qe_v1.mp4",
       "auto_picked": true
     },
@@ -70,10 +70,10 @@
         "steps": 1,
         "color_correction": "lab"
       },
-      "took_s": 105.05,
+      "took_s": 45.02,
       "score": null,
       "host": "local",
-      "fingerprint": "3d4848847d89d748",
+      "fingerprint": "7bb67bead50907e2",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s02_lora4_qe_v1.mp4",
       "auto_picked": true
     },
@@ -173,6 +173,25 @@
       "fingerprint": "0fc1b63eb99e3855",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s03_lora4_qe_v1.mp4",
       "auto_picked": true
+    },
+    {
+      "file": "s03_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 44,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 75.04,
+      "score": null,
+      "host": "local",
+      "fingerprint": "841d46fbafbacea2",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s03_nolora_qe_v1.mp4",
+      "auto_picked": true
     }
   ],
   "s04": [
@@ -251,10 +270,10 @@
         "steps": 1,
         "color_correction": "lab"
       },
-      "took_s": 105.05,
+      "took_s": 84.09,
       "score": null,
       "host": "local",
-      "fingerprint": "9b8e8f1689a6a79d",
+      "fingerprint": "6560e2f579a856de",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s07_nolora_qe_v1.mp4",
       "auto_picked": true
     }
@@ -302,6 +321,25 @@
     }
   ],
   "s10": [
+    {
+      "file": "s10_lora4_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 51,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 45.02,
+      "score": null,
+      "host": "local",
+      "fingerprint": "39bacb95c78245f4",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s10_lora4_qe_v1.mp4",
+      "auto_picked": true
+    },
     {
       "file": "s10_nolora_qe_v1_up.mp4",
       "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
@@ -398,10 +436,10 @@
         "steps": 1,
         "color_correction": "lab"
       },
-      "took_s": 105.05,
+      "took_s": 75.05,
       "score": null,
       "host": "local",
-      "fingerprint": "664708d0e491dd3a",
+      "fingerprint": "ca98f34308431a2c",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s15_nolora_qe_v1.mp4",
       "auto_picked": true
     }
@@ -482,10 +520,10 @@
         "steps": 1,
         "color_correction": "lab"
       },
-      "took_s": 105.07,
+      "took_s": 54.03,
       "score": null,
       "host": "local",
-      "fingerprint": "5d5a87d35deae59d",
+      "fingerprint": "83687100b147a511",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s19_lora4_qe_v1.mp4",
       "auto_picked": true
     }
@@ -508,6 +546,27 @@
       "host": "local",
       "fingerprint": "b9566a77a1c99cbe",
       "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s20_lora4_qe_v1.mp4",
+      "auto_picked": true
+    }
+  ],
+  "s21": [
+    {
+      "file": "s21_nolora_qe_v1_up.mp4",
+      "model": "Comfy-Org/SeedVR2@a31b4bb015e3 (seedvr2_3b_fp8_e4m3fn)",
+      "seed": 62,
+      "params": {
+        "size": [
+          1080,
+          1920
+        ],
+        "steps": 1,
+        "color_correction": "lab"
+      },
+      "took_s": 54.03,
+      "score": null,
+      "host": "local",
+      "fingerprint": "a4843f8781766f45",
+      "clip": "/home/shubham/studio/repo/episodes/room-12/e01/work/motion/s21_nolora_qe_v1.mp4",
       "auto_picked": true
     }
   ]

@@ -13,10 +13,10 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 18.11,
+      "took_s": 21.03,
       "score": null,
       "host": "local",
-      "fingerprint": "ef4043747af8f212",
+      "fingerprint": "607b58db56009469",
       "refs": [
         "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
@@ -337,12 +337,12 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 21.02,
+      "took_s": 15.21,
       "score": null,
       "host": "local",
-      "fingerprint": "810d3344457cb7fe",
+      "fingerprint": "3dddbe862992b6cd",
       "refs": [
-        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
       "auto_picked": true
     },
@@ -383,12 +383,12 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 21.02,
+      "took_s": 18.01,
       "score": null,
       "host": "local",
-      "fingerprint": "cb3e0409d92311e4",
+      "fingerprint": "9d339cb9e2a46f15",
       "refs": [
-        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
       ],
       "auto_picked": true
     },
@@ -567,12 +567,12 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 15.02,
+      "took_s": 15.13,
       "score": null,
       "host": "local",
-      "fingerprint": "0b967416d8b674ef",
+      "fingerprint": "729bd5707b34dd27",
       "refs": [
-        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
       "auto_picked": true
     },
@@ -705,12 +705,12 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 18.02,
+      "took_s": 15.01,
       "score": null,
       "host": "local",
-      "fingerprint": "ace300201d3baf55",
+      "fingerprint": "55b35ac2908244f2",
       "refs": [
-        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
       "auto_picked": true
     },
@@ -889,10 +889,10 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 18.02,
+      "took_s": 15.02,
       "score": null,
       "host": "local",
-      "fingerprint": "24e3fe7e94fb6b92",
+      "fingerprint": "e4b75f44bbe0f1df",
       "refs": [
         "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
@@ -1073,12 +1073,12 @@
         "cfg": 1.0,
         "engine": "qwenedit"
       },
-      "took_s": 15.15,
+      "took_s": 15.1,
       "score": null,
       "host": "local",
-      "fingerprint": "1a663642312e43de",
+      "fingerprint": "8d59c4d8ea48d29d",
       "refs": [
-        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/jonah_v1.png"
       ],
       "auto_picked": true
     },
@@ -1101,6 +1101,30 @@
       "fingerprint": "d00d3bdd0f0f4fcf",
       "refs": [
         "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/ellis_v1.png"
+      ],
+      "auto_picked": true
+    }
+  ],
+  "s21": [
+    {
+      "file": "s21_qe_v1.png",
+      "model": "Comfy-Org/Qwen-Image-Edit@f68ace85e60b (qwen_image_edit_2511_fp8mixed + Lightning 4-step LoRA)",
+      "seed": 5001,
+      "params": {
+        "size": [
+          832,
+          1472
+        ],
+        "steps": 4,
+        "cfg": 1.0,
+        "engine": "qwenedit"
+      },
+      "took_s": 18.01,
+      "score": null,
+      "host": "local",
+      "fingerprint": "66da50b43d3de7b8",
+      "refs": [
+        "/home/shubham/studio/repo/episodes/room-12/e01/work/refs/mara_v1.png"
       ],
       "auto_picked": true
     }
