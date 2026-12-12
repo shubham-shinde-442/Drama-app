@@ -10,7 +10,7 @@ from pathlib import Path
 
 from studio import core
 
-INPUT_KEYS = ("refs", "keyframe", "clip")           # job.inputs entries that are files whose CONTENT feeds the job
+INPUT_KEYS = ("refs", "keyframe", "clip", "audio")           # job.inputs entries that are files whose CONTENT feeds the job
 
 
 def _sha(path) -> str:

@@ -12,6 +12,7 @@
 #   setup/gpu/n7.sh voices --wait     # same, but wait (up to 3 h) for someone else's job to leave the GPU
 #   setup/gpu/n7.sh videotest         # keyframes (Z-Image) + Wan 2.2 clips for 3 test shots; downloads ~58 GB the first time
 #   setup/gpu/n7.sh identitytest      # casting portraits -> same-face keyframes (Qwen-Image-Edit) -> clips -> 1080x1920 upscale (SeedVR2)
+#   setup/gpu/n7.sh s2vtest           # Wan 2.2 speech-to-video on 2 talking shots (SHOTS=s01,s03): does the mouth follow the voice? downloads ~17 GB
 #   setup/gpu/n7.sh logs              # last lines of the newest job log
 #   setup/gpu/n7.sh pull              # copy the voice results back and check them
 #   setup/gpu/n7.sh exec 'command'    # run any one command on the machine
@@ -239,6 +240,49 @@ cmd_videotest() {
   echo "Open it:  open $EP/review/index.html   (judge skin, motion and faces; tell Claude what you see)"
 }
 
+cmd_s2vtest() {
+  # Wan 2.2 speech-to-video on talking shots: the mouth follows the voice. Needs the identity keyframes already on the Mac (work/keyframes/sNN_qe_v1.png).
+  for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
+  export WAIT="${WAIT:-0}"
+  EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s03}"; VOICES="${VOICES_DIR:-out/voice_test/gen_out/clone}"
+  RW="~/studio/repo/$EP/work"
+  need_setup
+  say "1/7 Build the voice audio for the shots on the Mac (one 4.8 s chunk each)"
+  run "$PY" -m studio.stages.talk --episode "$EP" --shots "$SHOTS" --prep --voices-dir "$VOICES"
+  say "2/7 Is the GPU free? (about 24 GB needed)"
+  MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
+  say "3/7 Copy code and the episode"
+  run setup/gpu/sync.sh code "$NODE"
+  run setup/gpu/sync.sh push "$NODE" "$EP"
+  say "4/7 Models: Wan 2.2 S2V fp8 (16.4 GB) + wav2vec2 audio encoder (0.6 GB); the script checks free disk first"
+  remote "mkdir -p ~/studio/logs && nohup bash ~/studio/repo/setup/gpu/models_video.sh s2v > ~/studio/logs/models_s2v.log 2>&1 < /dev/null & echo started"
+  if [ "${DRY:-0}" != "1" ]; then
+    sleep 10
+    while [ "$(job_running_pat '[m]odels_video.sh')" != "no" ]; do
+      echo "$(date +%H:%M) downloading: $(remote 'du -sh ~/studio/ComfyUI/models 2>/dev/null | cut -f1' | tail -1) in ComfyUI/models"; sleep 60
+    done
+    remote "tail -4 ~/studio/logs/models_s2v.log"
+    [ "$(remote 'tail -1 ~/studio/logs/models_s2v.log' | tail -1)" = "Done." ] || { echo "model download did not finish: run 'setup/gpu/n7.sh exec \"tail -30 ~/studio/logs/models_s2v.log\"' and tell Claude"; exit 4; }
+  fi
+  say "5/7 Start ComfyUI (stopped again at the end) and run the talk stage"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh"
+  trap 'remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true' EXIT
+  PYR="~/studio-venv/bin/python -m studio.stages"
+  remote "cd ~/studio/repo && nohup bash -c '$PYR.talk --episode $EP --shots $SHOTS --auto-pick' > ~/studio/logs/s2vtest.log 2>&1 < /dev/null & echo started"
+  [ "${DRY:-0}" = "1" ] && { echo "DRY run: stopping here."; return 0; }
+  say "6/7 Wait"
+  sleep 20
+  while [ "$(job_running_pat '[s]tudio.stages')" != "no" ]; do
+    echo "$(date +%H:%M) running: $(remote "ls $RW/talk/*.mp4 2>/dev/null | wc -l" | tr '\n' ' ') clip(s) done so far"; sleep 30
+  done
+  remote "tail -15 ~/studio/logs/s2vtest.log"
+  say "7/7 Stop ComfyUI and copy results back"
+  remote "bash ~/studio/repo/setup/gpu/start_comfy.sh stop" || true
+  trap - EXIT
+  run setup/gpu/sync.sh pull "$NODE" "$EP"
+  echo "Done. Look at:  open $EP/work/talk/   (do the lips follow the words? is it the same person? is the skin clean?)  Tell Claude what you see."
+}
+
 cmd_identitytest() {
   # environment must exist (setup/gpu/n7.sh setup)
   for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
@@ -292,6 +336,7 @@ case "${1:-}" in
   voices) shift; cmd_voices "$@" ;;
   videotest) shift; cmd_videotest "$@" ;;
   identitytest) shift; cmd_identitytest "$@" ;;
+  s2vtest) shift; cmd_s2vtest "$@" ;;
   pull)   cmd_pull ;;
   logs)   remote "cd ~/$VDIR && tail -40 \$(ls -t run_*.log | head -1)" ;;
   exec)   shift; remote "$@" ;;

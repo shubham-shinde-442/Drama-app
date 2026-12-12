@@ -3,7 +3,7 @@
 # (Qwen-Image-Edit-2511 fp8 + Lightning LoRA) and upscale (SeedVR2 3B fp8) stages into ComfyUI's model folders.
 # Run ON the GPU machine after setup_node.sh:
 #     bash ~/studio/repo/setup/gpu/models_video.sh [zimage|wan|all|qwenedit|seedvr2|identity]
-# all = zimage + wan (about 58 GB); identity = qwenedit + seedvr2 (about 35 GB).
+# all = zimage + wan (about 58 GB); identity = qwenedit + seedvr2 (about 35 GB); s2v = Wan 2.2 speech-to-video fp8 + wav2vec2 audio encoder (about 17 GB new).
 # Idempotent: a file that already has the expected size is skipped, a stopped download resumes. Never deletes anything.
 # File names and sizes come from the official ComfyUI workflow templates and the Hugging Face file listings
 # (read 2026-12-10); sizes are checked after each download. Repos are taken from `main`: the repo head is printed
@@ -40,9 +40,15 @@ SEEDVR=(
   "Comfy-Org/SeedVR2|diffusion_models/seedvr2_3b_fp8_e4m3fn.safetensors|diffusion_models|3392794232"
   "Comfy-Org/SeedVR2|vae/seedvr2_ema_vae_fp16.safetensors|vae|501324814"
 )
+S2V=(
+  "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/diffusion_models/wan2.2_s2v_14B_fp8_scaled.safetensors|diffusion_models|16394832474"
+  "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/audio_encoders/wav2vec2_large_english_fp16.safetensors|audio_encoders|630997322"
+  "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors|text_encoders|6735906897"
+  "Comfy-Org/Wan_2.2_ComfyUI_Repackaged|split_files/vae/wan_2.1_vae.safetensors|vae|253815318"
+)
 case "$WHAT" in zimage) LIST=("${ZIMAGE[@]}");; wan) LIST=("${WAN[@]}");; all) LIST=("${ZIMAGE[@]}" "${WAN[@]}");;
-  qwenedit) LIST=("${QWENEDIT[@]}");; seedvr2) LIST=("${SEEDVR[@]}");; identity) LIST=("${QWENEDIT[@]}" "${SEEDVR[@]}");;
-  *) echo "usage: $0 [zimage|wan|all|qwenedit|seedvr2|identity]"; exit 2;; esac
+  qwenedit) LIST=("${QWENEDIT[@]}");; seedvr2) LIST=("${SEEDVR[@]}");; identity) LIST=("${QWENEDIT[@]}" "${SEEDVR[@]}");; s2v) LIST=("${S2V[@]}");;
+  *) echo "usage: $0 [zimage|wan|all|qwenedit|seedvr2|identity|s2v]"; exit 2;; esac
 [ -d "$M" ] || { echo "no $M: run setup_node.sh first"; exit 1; }
 
 need=0
