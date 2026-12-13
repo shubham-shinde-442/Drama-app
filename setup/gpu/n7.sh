@@ -244,11 +244,11 @@ cmd_s2vtest() {
   # Wan 2.2 speech-to-video on talking shots: the mouth follows the voice. Needs the identity keyframes already on the Mac (work/keyframes/sNN_qe_v1.png).
   for a in "$@"; do [ "$a" = "--wait" ] && WAIT=1; done
   export WAIT="${WAIT:-0}"
-  EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s03}"; VOICES="${VOICES_DIR:-out/voice_test/gen_out/clone}"
+  EP="${EP:-episodes/room-12/e01}"; SHOTS="${SHOTS:-s01,s03}"; VOICES="${VOICES_DIR:-out/voice_test/gen_out/clone}"; FRAMES="${FRAMES:---frame s01=440,490,300 --frame s03=428,410,300}"
   RW="~/studio/repo/$EP/work"
   need_setup
   say "1/7 Build the voice audio for the shots on the Mac (one 4.8 s chunk each)"
-  run "$PY" -m studio.stages.talk --episode "$EP" --shots "$SHOTS" --prep --voices-dir "$VOICES"
+  run "$PY" -m studio.stages.talk --episode "$EP" --shots "$SHOTS" --prep --voices-dir "$VOICES" $FRAMES
   say "2/7 Is the GPU free? (about 24 GB needed)"
   MAX_USED_MIB="${MAX_USED_MIB_VIDEO:-3000}"; ensure_free_gpu
   say "3/7 Copy code and the episode"

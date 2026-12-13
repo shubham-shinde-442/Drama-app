@@ -15,13 +15,14 @@ def test_workflow_placeholders_all_fill():
     wf = core.substitute(core.load_workflow(talk.WORKFLOW), vals)
     assert not [1 for n in wf.values() for v in n["inputs"].values() if isinstance(v, str) and "{{" in v]
     assert wf["8"]["inputs"]["length"] == talk.FRAMES == 77 and wf["13"]["inputs"]["steps"] == 20
+    assert wf["18"]["inputs"]["batch_index"] == talk.DROP_FIRST == 2 and wf["16"]["inputs"]["images"] == ["18", 0]
 
 
 def test_only_shots_with_dialogue_get_a_job_and_audio_is_a_fingerprint_input():
     jobs = talk.plan(PILOT, None, auto_pick=True)
     ep = core.load_episode(PILOT)
     assert {j.shot for j in jobs} == {s["id"] for s in ep["shots"] if s.get("dialogue")}
-    assert all(j.outputs[0].endswith("_s2v_qe_v1.mp4") for j in jobs)
+    assert all(j.outputs[0].endswith("_s2v_hr_v1.mp4") for j in jobs)
     from studio.stages import _comfy
     assert "audio" in _comfy.INPUT_KEYS
 

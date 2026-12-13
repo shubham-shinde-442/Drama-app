@@ -172,7 +172,7 @@
   "class_type": "CreateVideo",
   "inputs": {
    "images": [
-    "15",
+    "18",
     0
    ],
    "fps": 16.0
@@ -191,6 +191,17 @@
   },
   "_meta": {
    "title": "Save"
+  }
+ },
+ "18": {
+  "class_type": "ImageFromBatch",
+  "inputs": {
+   "image": [
+    "15",
+    0
+   ],
+   "batch_index": 2,
+   "length": 4096
   }
  }
 }
